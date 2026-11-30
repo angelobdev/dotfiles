@@ -4,6 +4,16 @@ What changed in each release of the desktop. The desktop shows the sections of t
 
 Releases are `vMAJOR.MINOR.PATCH`: a new minor version brings new features, a patch only fixes, and a new major version changes something you may have to act on (said in its notes). How a release is made: [Releasing](docs/development/releasing.md).
 
+## v1.7.1 - 2026-11-30
+
+### Added
+
+- **1Password starts at login** when it is installed, in the tray without its window, so browser fill-in, its SSH agent and Quick Access work from the start. Nothing changes when its own **Start at login** setting is already on ([integrations](docs/guide/integrations.md#electron-portals-and-screen-sharing)).
+
+### Fixed
+
+- After an update and a reboot, the bar no longer asks for a restart until the next update check: what was found before the reboot goes with it.
+
 ## v1.7.0 - 2026-11-28
 
 ### Added
