@@ -41,6 +41,24 @@ case "${1:-start}" in
         # Update checks for the bar icon: 5 minutes from now, then at 0, 6, 12 and 18 o'clock (desktop-updates.timer).
         systemctl --user start desktop-updates.timer || echo "Update checks not started." >&2
         "$HOME/.local/bin/desktop-wallpaper" --ensure || echo "Wallpaper not ensured." >&2
+        # 1Password, when installed, in the tray without its window (--silent): browser fill-in, its SSH agent and
+        # Quick Access need it running. Not when it runs already, or when systemd starts its own autostart entry
+        # (1Password's Settings → Start at login, which says --silent too): never two at once.
+        if command -v 1password >/dev/null && ! pgrep -u "$EUID" -x 1password >/dev/null; then
+            if systemctl --user -q is-active graphical-session.target; then
+                autostarted=0
+                for unit in "$XDG_RUNTIME_DIR"/systemd/generator.late/xdg-desktop-autostart.target.wants/app-*@autostart.service; do
+                    if grep -qs '^ExecStart=.*1password' "$unit"; then autostarted=1; fi
+                done
+                [[ $autostarted == 1 ]] ||
+                    systemd-run --user --unit=desktop-1password --collect --quiet --slice=app.slice \
+                        -p PartOf=graphical-session.target -p After=graphical-session.target 1password --silent ||
+                    echo "1Password not started." >&2
+            else
+                # No systemd graphical session (Hyprland started without uwsm): no XDG autostart either.
+                setsid -f 1password --silent >/dev/null 2>&1 9>&- || echo "1Password not started." >&2
+            fi
+        fi
         # The Sleep key is the desktop's (binds.lua: desktop-power suspend locks first), as under GNOME: without this
         # inhibitor logind suspends on it too, and a second suspend follows the resume. Gone at logout.
         if systemctl --user -q is-active graphical-session.target; then

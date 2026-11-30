@@ -1468,3 +1468,8 @@ Reported by the user after the merges of the day:
 - Reported: after updating and rebooting, the bar still showed the restart icon. `updates.json` was written at 16:05 with `restart: system`, the computer booted at 16:06, and the shell showed that saved answer until the first check, 5 minutes after login; `dnf needs-restarting --json` already said `reboot_required: false`.
 - Fix: `restart_state()` records the boot (`/proc/sys/kernel/random/boot_id`); `Updates.qml` shows a restart only for the current boot, and `check repository` no longer carries one over from an earlier boot. A file from before the fix has no boot and shows no restart until its next check.
 - `scripts/check.sh` passes (two new tests in `test_updates.py`). In the session, after `desktop-shell restart`, the shell loads without warnings; `desktop-updates check repository` wrote `restart: {needed: false, boot: <this boot>}` and the bar shows no restart icon.
+
+## 1Password at login, 2026-11-30
+
+- `desktop-session start` starts `1password --silent` (a `desktop-1password` user unit in a uwsm session, `setsid` otherwise) when 1Password is installed, not running, and not linked into `xdg-desktop-autostart.target.wants` by systemd's XDG autostart generator.
+- `bash -n` and `scripts/check.sh` pass. The block run alone with stubbed `systemd-run`/`pgrep`/`grep` on this machine: with 1Password running, nothing; with its own **Start at login** entry (`~/.config/autostart/com.onepassword.OnePassword.desktop`, linked by the generator), nothing; without that entry, the `systemd-run` command above. Not yet seen at a real login without the entry.
