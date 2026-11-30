@@ -1462,3 +1462,9 @@ Reported by the user after the merges of the day:
 - `scripts/wallpapers.py` drew the 16 wallpapers of Glass, Glass Light, Graphite and High Contrast (3840×2400 JPEG) and the loop (12 s) and intro (5 s) of the first of each (2560×1600 H.264): 24 files, 16 MB, in about 8 minutes of CPU. Loop seams: the last frame differs from the first by 0.45–0.65 % (RMSE) for the soft ones and by 4.4 % for Graphite's contour lines, the same as between two neighbouring frames there (4.6 %), so no jump. Stills first as WebP showed faint rings in the gradients, JPEG at 92 with 4:4:4 does not.
 - Uploaded to the `wallpapers-1` release (not marked latest: `v1.6.0` stays the latest). `theme.py fetch` of the four themes downloaded the 24 files from it with matching sha256.
 - In the session: the intro of High Contrast's sun played over the still on an empty workspace and ended on it. The loops were not watched in the session (the laptop was on battery); their videos were checked frame by frame.
+
+## Restart prompt after a reboot, 2026-11-28
+
+- Reported: after updating and rebooting, the bar still showed the restart icon. `updates.json` was written at 16:05 with `restart: system`, the computer booted at 16:06, and the shell showed that saved answer until the first check, 5 minutes after login; `dnf needs-restarting --json` already said `reboot_required: false`.
+- Fix: `restart_state()` records the boot (`/proc/sys/kernel/random/boot_id`); `Updates.qml` shows a restart only for the current boot, and `check repository` no longer carries one over from an earlier boot. A file from before the fix has no boot and shows no restart until its next check.
+- `scripts/check.sh` passes (two new tests in `test_updates.py`). In the session, after `desktop-shell restart`, the shell loads without warnings; `desktop-updates check repository` wrote `restart: {needed: false, boot: <this boot>}` and the bar shows no restart icon.

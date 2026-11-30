@@ -20,8 +20,12 @@ Singleton {
     readonly property var flatpaks: Array.isArray(data.flatpaks) ? data.flatpaks : []
     // Devices with a newer firmware (fwupd): {name, version, current}.
     readonly property var firmware: Array.isArray(data.firmware) ? data.firmware.filter(item => item && typeof item === "object") : []
+    // The id of this boot (/proc/sys/kernel/random/boot_id), empty until read.
+    property string boot: ""
     // What an update left running in its old version (updates.py restart_state): kernel, system, compositor, firmware.
-    readonly property var restartReasons: data.restart && Array.isArray(data.restart.reasons) ? data.restart.reasons.filter(reason => typeof reason === "string") : []
+    // Only the state found in this boot: the one saved before a reboot is done with, until the next check.
+    readonly property bool restartCurrent: !!data.restart && typeof data.restart.boot === "string" && boot !== "" && data.restart.boot === boot
+    readonly property var restartReasons: restartCurrent && Array.isArray(data.restart.reasons) ? data.restart.reasons.filter(reason => typeof reason === "string") : []
     readonly property bool restartNeeded: restartReasons.length > 0
     // The repository against its upstream branch: {upstream, head, behind, ahead, dirty, commits}, or {}.
     readonly property var repository: data.repository && typeof data.repository === "object" && !Array.isArray(data.repository) ? data.repository : ({})
@@ -88,6 +92,13 @@ Singleton {
         notifier.body = I18n.tr(next.compositor ? "updates.compositor" : "updates.noticeBody");
         notifier.running = false;
         notifier.running = true;
+    }
+    Process {
+        running: true
+        command: ["cat", "/proc/sys/kernel/random/boot_id"]
+        stdout: StdioCollector {
+            onStreamFinished: root.boot = text.trim()
+        }
     }
     Process {
         id: checker

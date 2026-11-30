@@ -400,6 +400,22 @@ class RestartTests(unittest.TestCase):
         self.assertTrue(updates.firmware_waiting(staged))
         self.assertFalse(updates.firmware_waiting('oops'))
 
+    def test_a_restart_found_before_a_reboot_is_not_kept(self):
+        # A check of the repository alone keeps the restart of this boot, never the one of the boot before.
+        before = {'restart': {'needed': True, 'reasons': ['system'], 'boot': 'old'}}
+        with mock.patch.object(updates, 'boot_id', return_value='new'), \
+                mock.patch.object(updates, 'repository_updates', return_value=({}, None)):
+            self.assertEqual(updates.check(before, ['repository'])['restart'], {'needed': False, 'reasons': [], 'boot': 'new'})
+            before['restart']['boot'] = 'new'
+            self.assertEqual(updates.check(before, ['repository'])['restart']['reasons'], ['system'])
+
+    def test_the_boot_id(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / 'boot_id'
+            path.write_text('abc\n')
+            self.assertEqual(updates.boot_id(path), 'abc')
+            self.assertEqual(updates.boot_id(Path(folder) / 'missing'), '')
+
     def test_failure_reasons(self):
         self.assertEqual(updates.failure_reason(['error: failed to commit transaction (conflicting files)']), 'conflict')
         self.assertEqual(updates.failure_reason(['[Errno 28] No space left on device']), 'space')

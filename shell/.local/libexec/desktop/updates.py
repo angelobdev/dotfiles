@@ -195,9 +195,18 @@ def firmware_pending_reboot():
         return False
 
 
+def boot_id(path='/proc/sys/kernel/random/boot_id'):
+    # A new one at every boot: a restart state holds the boot it was found in, and no other boot shows it.
+    try:
+        return Path(path).read_text().strip()
+    except OSError:
+        return ''
+
+
 def restart_state():
-    """{needed, reasons}: what an update left running in its old version. kernel: a new kernel is installed; system:
-    core libraries dnf names; compositor: Hyprland's binary was replaced; firmware: an update waits for the reboot."""
+    """{needed, reasons, boot}: what an update left running in its old version, in this boot. kernel: a new kernel is
+    installed; system: core libraries dnf names; compositor: Hyprland's binary was replaced; firmware: an update waits
+    for the reboot."""
     reasons = []
     if release_id() == 'arch':
         if kernel_replaced():
@@ -211,7 +220,7 @@ def restart_state():
         reasons.append('compositor')
     if firmware_pending_reboot():
         reasons.append('firmware')
-    return {'needed': bool(reasons), 'reasons': reasons}
+    return {'needed': bool(reasons), 'reasons': reasons, 'boot': boot_id()}
 
 
 def flatpak_updates(output):
@@ -314,7 +323,11 @@ def check(before=None, only=None):
     checked = round(time.time(), 3) if reached and only is None else before.get('checked')
     # errors: what the panel shows; failed: the same by source, for a check of only some of them.
     # Asked at every check: an update made outside the panel (dnf in a terminal) needs the restart just as well.
-    restart = restart_state() if only is None else before.get('restart', {'needed': False, 'reasons': []})
+    # A check of only some sources keeps the restart found before, unless a reboot came in between.
+    found = before.get('restart') if isinstance(before.get('restart'), dict) else {}
+    if only is not None and (not found.get('boot') or found.get('boot') != boot_id()):
+        found = {'needed': False, 'reasons': [], 'boot': boot_id()}
+    restart = restart_state() if only is None else found
     return dict(result, checked=checked, compositor=any(package.get('name') in COMPOSITOR for package in result['packages']),
                 restart=restart, errors=list(failures.values()), failed=failures)
 
