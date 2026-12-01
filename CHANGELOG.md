@@ -4,6 +4,12 @@ What changed in each release of the desktop. The desktop shows the sections of t
 
 Releases are `vMAJOR.MINOR.PATCH`: a new minor version brings new features, a patch only fixes, and a new major version changes something you may have to act on (said in its notes). How a release is made: [Releasing](docs/development/releasing.md).
 
+## v1.7.2 - 2026-12-01
+
+### Fixed
+
+- The 1Password icon no longer disappears from the tray when the shell restarts (`desktop-shell restart`, or a change that restarts it): 1Password starts again in the tray once the new shell is up, unless one of its windows is open. After a shell crash, start 1Password again to get the icon back.
+
 ## v1.7.1 - 2026-11-30
 
 ### Added
