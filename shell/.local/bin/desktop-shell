@@ -85,6 +85,48 @@ case "${1:-start}" in
             *) echo 'Usage: desktop-shell restart [theming theme|layout|wallpaper|font|icons|cursors]' >&2; exit 2 ;;
         esac
         old=$(qs list --json -p "$config" 2>/dev/null | grep -o '"pid": *[0-9]*' | grep -o '[0-9]*$' || true)
+        # The shell owns the tray (org.kde.StatusNotifierWatcher). 1Password, an Electron app, registers its icon
+        # once at start and not with a new watcher, so it loses the icon with every restart: it starts again too,
+        # once the new watcher is there. Not while one of its windows is open, which a restart would close.
+        password_pid=$(pgrep -o -u "$EUID" -x 1password || true)
+        if [[ -n $password_pid ]] && hyprctl clients -j 2>/dev/null | grep -q '"class": *"1Password"'; then
+            password_pid=''
+        fi
+        if [[ -n $password_pid ]]; then
+            # The watcher's bus name now: the new shell's differs (waited for up to 15 seconds).
+            watcher() {
+                busctl --user call org.freedesktop.DBus /org/freedesktop/DBus org.freedesktop.DBus GetNameOwner \
+                    s org.kde.StatusNotifierWatcher 2>/dev/null || true
+            }
+            old_watcher=$(watcher)
+            (
+                now_watcher=''
+                for wait in {1..150}; do
+                    now_watcher=$(watcher)
+                    [[ -n $now_watcher && $now_watcher != "$old_watcher" ]] && break
+                    now_watcher=''
+                    sleep 0.1
+                done
+                [[ -n $now_watcher ]] || exit 0
+                unit=$(ps -o uunit= -p "$password_pid" 2>/dev/null || true)
+                unit=${unit// /}
+                if [[ $unit == *.service ]]; then
+                    # Its Start at login entry (app-…@autostart.service) or desktop-session's desktop-1password.
+                    systemctl --user restart "$unit" || echo "1Password not restarted." >&2
+                else
+                    # Started from the launcher (a scope): ended and started the way desktop-session does.
+                    kill "$password_pid" 2>/dev/null || true
+                    for wait in {1..100}; do kill -0 "$password_pid" 2>/dev/null || break; sleep 0.1; done
+                    if systemctl --user -q is-active graphical-session.target; then
+                        systemd-run --user --unit=desktop-1password --collect --quiet --slice=app.slice \
+                            -p PartOf=graphical-session.target -p After=graphical-session.target 1password --silent ||
+                            echo "1Password not started." >&2
+                    else
+                        setsid -f 1password --silent >/dev/null 2>&1 || echo "1Password not started." >&2
+                    fi
+                fi
+            ) </dev/null >/dev/null 2>&1 &
+        fi
         qs kill -p "$config" 2>/dev/null || true
         # Wait until the old instance is gone before starting again: its lock goes first, but it releases its
         # polkit agent and the notification server only as its process exits, and the new one would start
