@@ -25,16 +25,16 @@ One shell, no external applets: bar, launcher, Control Center, dock, notificatio
 ### Settings for the whole desktop
 
 <p align="center">
-  <img alt="Settings going through its sections: themes, wallpapers, desktop, displays, sound, keyboard, tablet, updates and the installer profiles" src="docs/screenshots/settings.webp">
+  <img alt="Settings going through its sections: themes, wallpapers, desktop, default apps, displays, sound, keyboard, tablet, updates and the installer profiles" src="docs/screenshots/settings.webp">
 </p>
 
-`Super + Ctrl + Space` opens one Settings panel for network, Bluetooth, displays, sound, power, appearance, the desktop, the AI assistant, keyboard, tablet and privacy. Its **System** section looks after the system with no terminal: it checks for updates and applies them, adds and removes [installer profiles](docs/guide/installation.md#profiles-in-settings) and rebuilds the [Hyprland plugins](docs/guide/plugins.md), in the background, behind one prompt. That prompt is the shell's own Polkit agent: on a machine with a fingerprint reader it asks for the fingerprint first, and **Use password** is one tap away.
+`Super + Ctrl + Space` opens one Settings panel for network, Bluetooth, displays, sound, power, appearance, the desktop, default apps, the AI assistant, keyboard, tablet and privacy. Its **System** section looks after the system with no terminal: it checks for updates and applies them, adds and removes [installer profiles](docs/guide/installation.md#profiles-in-settings) and rebuilds the [Hyprland plugins](docs/guide/plugins.md), in the background, behind one prompt. That prompt is the shell's own Polkit agent: on a machine with a fingerprint reader it asks for the fingerprint first, and **Use password** is one tap away.
 
 ### An installer in profiles
 
 | | |
 | --- | --- |
-| ![The guided installer's profiles, with the hardware and app parts open](docs/screenshots/installer.webp) | ![Settings → System → Profiles, with the hardware and app parts open](docs/screenshots/settings-profiles.webp) |
+| ![The guided installer's profiles, with the hardware and app parts open](docs/screenshots/installer.webp) | ![Settings → System → Profiles, with the hardware parts open](docs/screenshots/settings-profiles.webp) |
 | **Guided installer.** Pick profiles and parts, review every change, then apply. | **Profiles in Settings.** Add or remove them later, part by part. |
 
 The [installer](docs/guide/installation.md) comes in profiles: `core` is the desktop itself, then `hardware`, `tablet`, `plugins`, `apps`, `utils`, `assistant`, `containers`, `radio` and `gaming`, each yours to take or leave. Profiles with parts let you pick them one by one: the hardware this machine has, each Hyprland plugin, each app and command-line tool, Steam and gamescope. What a missing part or profile drives, such as a plugin's shortcuts or the whole AI block, is hidden. The same tool [checks for updates](docs/guide/installation.md#checking-for-updates): system packages, pinned plugins and, on Arch, AUR packages.
@@ -43,10 +43,10 @@ The [installer](docs/guide/installation.md) comes in profiles: `core` is the des
 
 | | |
 | --- | --- |
-| ![The application launcher](docs/screenshots/launcher.webp) | ![The Control Center](docs/screenshots/control-center.webp) |
-| **Launcher.** Apps as you type, then files, sums and unit conversions. | **Control Center.** Network, audio, brightness, media and switches. |
+| ![The launcher on its command categories](docs/screenshots/launcher.webp) | ![The Control Center](docs/screenshots/control-center.webp) |
+| **[Launcher and commands](docs/features/commands.md).** Apps and everything the desktop can do, by category or as you type, with files, sums and unit conversions. | **Control Center.** Network, audio, brightness, media and switches. |
 | ![Settings → Appearance, with the theme cards](docs/screenshots/theming.webp) | ![The Radio panel: the station list filtered as you type, then the video of the DJ set playing inside the panel](docs/screenshots/radio.webp) |
-| **[Themes that reach everything](docs/features/theming.md).** Shell, terminal, GTK and Qt apps, lock screen, wallpapers, fonts and icons in one click: eight themes, liquid Glass and High Contrast among them, plus one drawn from your wallpaper, and cursor and icon themes from the KDE Store. | **[Radio and music](docs/features/radio.md).** `Super + M`: web radio stations and vinyl DJ sets, YouTube mixes and playlists found as you type, and the ones you save. The sound plays in an mpv of its own, on MPRIS like any other player, and the video, when you want it, in the panel. |
+| **[Themes that reach everything](docs/features/theming.md).** Shell, terminal, GTK and Qt apps, lock screen, wallpapers, fonts and icons in one click: 27 themes, Omarchy's 23 and liquid Glass among them, plus one drawn from your wallpaper, wallpapers that move, and cursor and icon themes from the KDE Store. | **[Radio and music](docs/features/radio.md).** `Super + M`: web radio stations and vinyl DJ sets, YouTube mixes and playlists found as you type, and the ones you save. The sound plays in an mpv of its own, on MPRIS like any other player, and the video, when you want it, in the panel. |
 | ![Notifications stacked in decks](docs/screenshots/notifications.webp) | ![The emoji picker](docs/screenshots/emoji.webp) |
 | **[Notifications in decks](docs/features/notifications.md).** One deck per app, or per site for browsers, opened on hover or tap. | **Emoji.** Search by name or browse by group, and paste into the focused window. |
 | ![The on-screen keyboard with word suggestions](docs/screenshots/keyboard.webp) | ![The AI console: the Herdr app with Claude Code answering a question](docs/screenshots/console.webp) |
