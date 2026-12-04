@@ -4,6 +4,12 @@ What changed in each release of the desktop. The desktop shows the sections of t
 
 Releases are `vMAJOR.MINOR.PATCH`: a new minor version brings new features, a patch only fixes, and a new major version changes something you may have to act on (said in its notes). How a release is made: [Releasing](docs/development/releasing.md).
 
+## v1.7.4 - 2026-12-04
+
+### Fixed
+
+- Closing the assistant console over an empty workspace no longer leaves it in charge: the bar showed its name and menu, the dock stayed hidden, and window shortcuts such as **Super + Q**, **Super + V** or **Super + F** (and the launcher's window commands) could act on the console out of sight. Now the desktop behaves as with no window focused.
+
 ## v1.7.3 - 2026-12-04
 
 ### Fixed
