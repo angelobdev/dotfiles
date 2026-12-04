@@ -83,14 +83,16 @@ if installed("assistant") then
 end
 
 -- System (Hyprland)
-bind("SUPER + Q", hl.dsp.window.close(), "Close window")
-bind("SUPER + V", hl.dsp.window.float({ action = "toggle" }), "Toggle floating window")
-bind("SUPER + CTRL + P", hl.dsp.window.pseudo(), "Toggle pseudotiling")
+-- The window ones go through util.on_window: nothing when the focus is on the hidden console.
+local on_window = util.on_window
+bind("SUPER + Q", on_window(hl.dsp.window.close()), "Close window")
+bind("SUPER + V", on_window(hl.dsp.window.float({ action = "toggle" })), "Toggle floating window")
+bind("SUPER + CTRL + P", on_window(hl.dsp.window.pseudo()), "Toggle pseudotiling")
 bind("SUPER + J", hl.dsp.layout("togglesplit"), "Toggle split orientation")
 -- Tiling, scrolling or floating for the focused workspace (config/workspace_layouts.lua).
 local workspace_layouts = require("config.workspace_layouts")
 bind("SUPER + CTRL + L", workspace_layouts.cycle, "Workspace layout")
-bind("SUPER + F", hl.dsp.window.fullscreen(), "Fullscreen")
+bind("SUPER + F", on_window(hl.dsp.window.fullscreen()), "Fullscreen")
 
 -- Window tricks: a window popped out over the others on every workspace, a see-through one, no gaps on one
 -- workspace, maximized and tiled-fullscreen windows, and a full-screen desktop without the bar or any gaps.
@@ -105,7 +107,7 @@ local function confirm(name, on)
     hl.dispatch(hl.dsp.event("desktop-osd " .. name .. " " .. (on and "on" or "off")))
 end
 local function pop_out()
-    local window = hl.get_active_window()
+    local window = util.active_window()
     if not window then
         return
     end
@@ -140,7 +142,7 @@ local function pop_out()
     confirm("popOut", true)
 end
 local function transparency()
-    local window = hl.get_active_window()
+    local window = util.active_window()
     if not window then
         return
     end
@@ -167,7 +169,7 @@ local function workspace_gaps()
     confirm("workspaceGaps", not gapless[id]:is_enabled())
 end
 local function tiled_fullscreen()
-    local window = hl.get_active_window()
+    local window = util.active_window()
     if window then
         -- The app is told it is fullscreen (client 2) while the window keeps its tile (internal 0).
         hl.dispatch(hl.dsp.window.fullscreen_state({ internal = 0, client = window.fullscreen_client == 2 and 0 or 2 }))
@@ -196,7 +198,7 @@ end
 bind("SUPER + O", pop_out, "Pop window out")
 bind("SUPER + BackSpace", transparency, "Window transparency")
 bind("SUPER + SHIFT + BackSpace", workspace_gaps, "Gaps on this workspace")
-bind("SUPER + ALT + F", hl.dsp.window.fullscreen({ mode = "maximized" }), "Maximize window")
+bind("SUPER + ALT + F", on_window(hl.dsp.window.fullscreen({ mode = "maximized" })), "Maximize window")
 bind("SUPER + CTRL + SHIFT + F", tiled_fullscreen, "Tiled fullscreen")
 bind("SUPER + CTRL + ALT + F", fullscreen_desktop, "Full-screen desktop")
 -- The bar (services/BarVisibility.qml) hears it as a custom event: no process started for it.
@@ -258,7 +260,7 @@ end
 -- Directional Binds
 for _, direction in ipairs({ "left", "right", "up", "down" }) do
     bind("SUPER + " .. direction, hl.dsp.focus({ direction = direction }), "Focus " .. direction)
-    bind("SUPER + SHIFT + " .. direction, hl.dsp.window.move({ direction = direction }), "Move " .. direction)
+    bind("SUPER + SHIFT + " .. direction, on_window(hl.dsp.window.move({ direction = direction })), "Move " .. direction)
 end
 -- Resize the focused window 40 px at a time, held down to keep going: wider and narrower on the sides, taller
 -- and shorter below and above (a tiled one moves its split).
@@ -268,14 +270,14 @@ for _, step in ipairs({
     { key = "down", x = 0, y = 40, description = "Window taller" },
     { key = "up", x = 0, y = -40, description = "Window shorter" },
 }) do
-    bind("SUPER + CTRL + " .. step.key, hl.dsp.window.resize({ x = step.x, y = step.y, relative = true }), step.description, { repeating = true })
+    bind("SUPER + CTRL + " .. step.key, on_window(hl.dsp.window.resize({ x = step.x, y = step.y, relative = true })), step.description, { repeating = true })
 end
 
 -- Workspaces
 for i = 1, 10 do
     local key = i % 10
     bind("SUPER + " .. key, hl.dsp.focus({ workspace = i }), "Workspace " .. i)
-    bind("SUPER + SHIFT + " .. key, hl.dsp.window.move({ workspace = i }), "Move to workspace " .. i)
+    bind("SUPER + SHIFT + " .. key, on_window(hl.dsp.window.move({ workspace = i })), "Move to workspace " .. i)
 end
 
 -- Window Management (Cursor)

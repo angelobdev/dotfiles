@@ -26,9 +26,9 @@ RowLayout {
     // before the title and opens the same menu with a tap.
     BarButton {
         id: windowButton
-        visible: (root.bar.width <= 1100 || Tablet.active) && Hyprland.activeToplevel !== null
-        iconSource: Quickshell.iconPath(DesktopEntries.heuristicLookup(Hyprland.activeToplevel?.wayland?.appId ?? "")?.icon ?? "", "application-x-executable")
-        tooltip: Hyprland.activeToplevel?.title ?? ""
+        visible: (root.bar.width <= 1100 || Tablet.active) && Agent.activeWindow !== null
+        iconSource: Quickshell.iconPath(DesktopEntries.heuristicLookup(Agent.activeWindow?.wayland?.appId ?? "")?.icon ?? "", "application-x-executable")
+        tooltip: Agent.activeWindow?.title ?? ""
         onClicked: root.bar.windowMenu.popup(this, 0, root.bar.stripHeight)
         Accessible.name: I18n.tr("windowMenu.title")
     }
@@ -37,7 +37,7 @@ RowLayout {
         Layout.fillWidth: true
         Layout.minimumWidth: 0
         Layout.leftMargin: 12
-        text: Hyprland.activeToplevel?.title ?? I18n.tr("bar.desktop")
+        text: Agent.activeWindow?.title ?? I18n.tr("bar.desktop")
         elide: Text.ElideRight
         textFormat: Text.PlainText
         color: BarStyle.muted
@@ -49,7 +49,7 @@ RowLayout {
         MouseArea {
             width: Math.min(parent.width, parent.paintedWidth)
             height: parent.height
-            enabled: Hyprland.activeToplevel !== null
+            enabled: Agent.activeWindow !== null
             acceptedButtons: Qt.LeftButton | Qt.RightButton
             pressAndHoldInterval: 500
             onPressAndHold: root.bar.windowMenu.popup(windowTitle, 0, root.bar.stripHeight)

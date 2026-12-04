@@ -38,4 +38,31 @@ assert(ran[1] == "close-dispatcher" and ran[2] == "first" and ran[3] == "notes",
 desktop_run_bind("Drag window")
 desktop_run_bind("Nothing like this")
 assert(#ran == 3, "mouse binds and unknown descriptions do nothing")
-print("util.lua: 5 checks passed")
+
+-- active_window and on_window: a window on a special workspace not shown (the console closed over an empty
+-- workspace keeps the focus) counts as no window.
+local active = nil
+hl.get_active_window = function()
+    return active
+end
+local function window(workspace, shown)
+    return { workspace = { name = workspace }, monitor = { active_special_workspace = shown and { name = shown } or nil } }
+end
+active = window("1")
+assert(util.active_window() == active, "a window on a normal workspace")
+active = window("special:ai", "special:ai")
+assert(util.active_window() == active, "a window in the console shown")
+active = window("special:ai")
+assert(util.active_window() == nil, "a window in the console hidden")
+active = window("special:ai", "special:other")
+assert(util.active_window() == nil, "a window in a special workspace not the one shown")
+local close = util.on_window("close-hidden")
+close()
+assert(ran[#ran] ~= "close-hidden", "a window shortcut does nothing on the hidden console")
+active = window("2")
+close()
+assert(ran[#ran] == "close-hidden", "and acts on a window shown")
+active = nil
+close()
+assert(#ran == 4, "nor with no window at all")
+print("util.lua: 12 checks passed")

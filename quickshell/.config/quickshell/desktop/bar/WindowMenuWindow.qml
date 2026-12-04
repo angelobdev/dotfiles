@@ -3,6 +3,7 @@ import Quickshell
 import Quickshell.Hyprland
 import ".."
 import "../components"
+import "../services"
 
 // Actions on the active window, from a long press or right click on its title in the bar (or on the app
 // button that replaces the title on a narrow bar): touch has no Super+Q, Super+Shift+F or Super+V.
@@ -11,7 +12,7 @@ MenuLayer {
     property point origin: Qt.point(0, 0)
     onDismissRequested: dismiss()
     function popup(item, x, y) {
-        if (!Hyprland.activeToplevel)
+        if (!Agent.activeWindow)
             return;
         // lastIpcObject (floating) is only filled by a refresh; the entries follow when it arrives.
         Hyprland.refreshToplevels();
@@ -26,7 +27,7 @@ MenuLayer {
         Hyprland.dispatch(command);
     }
     function entries() {
-        const window = Hyprland.activeToplevel;
+        const window = Agent.activeWindow;
         if (!window)
             return [];
         return [

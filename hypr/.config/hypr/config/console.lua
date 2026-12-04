@@ -123,7 +123,7 @@ end
 -- Super + Shift + A: the active window goes into the console without showing it, or back out of it to
 -- the normal workspace of its monitor, which the console then uncovers.
 function desktop_console_move()
-    local window = hl.get_active_window()
+    local window = require("config.util").active_window()
     if not window or not window.workspace then
         return
     end

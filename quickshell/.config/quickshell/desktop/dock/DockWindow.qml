@@ -14,7 +14,7 @@ PanelWindow {
     readonly property bool compositorHidden: BarVisibility.hidden(screen.name)
     readonly property bool fullscreen: workspace?.hasFullscreen ?? false
     // A focused special-workspace window (the AI assistant) covers an empty workspace.
-    readonly property bool specialFocused: Hyprland.activeToplevel?.activated === true && Hyprland.activeToplevel.monitor === monitor && (Hyprland.activeToplevel.workspace?.name ?? "").startsWith("special:")
+    readonly property bool specialFocused: Agent.activeWindow?.activated === true && Agent.activeWindow.monitor === monitor && (Agent.activeWindow.workspace?.name ?? "").startsWith("special:")
     readonly property bool emptyWorkspace: workspace !== null && workspace.toplevels.values.length === 0 && !specialFocused
     readonly property var request: Dock.requested[screen.name]
     // Mapping the window creates it, and Quickshell announces its screen again while visible is being set:

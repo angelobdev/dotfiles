@@ -118,7 +118,7 @@ Singleton {
         function onRawEvent(event) {
             if (event.name === "configreloaded")
                 root.applyFocus();
-            if (["activewindowv2", "openwindow", "closewindow", "movewindowv2", "workspacev2", "focusedmonv2", "windowtitlev2", "changefloatingmode", "fullscreen", "configreloaded"].includes(event.name))
+            if (["activewindowv2", "activespecial", "openwindow", "closewindow", "movewindowv2", "workspacev2", "focusedmonv2", "windowtitlev2", "changefloatingmode", "fullscreen", "configreloaded"].includes(event.name))
                 refreshDelay.restart();
         }
     }
@@ -154,6 +154,10 @@ Singleton {
     }
     // The window of each monitor, and a menu asked for each one whose app or title changed.
     function plan(all, monitors, active) {
+        // A window on a special workspace not shown is the hidden console keeping the focus (Agent.activeWindow).
+        const special = active.workspace?.name ?? "";
+        if (special.startsWith("special:") && !monitors.some(monitor => monitor.specialWorkspace?.name === special))
+            active = {};
         clients = all.filter(client => client.mapped !== false && ((client.workspace?.id ?? -1) > 0 || client.address === active.address));
         const next = {};
         for (const monitor of monitors) {

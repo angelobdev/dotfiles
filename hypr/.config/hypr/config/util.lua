@@ -29,6 +29,28 @@ function M.bind(keys, dispatcher, description, flags)
     flags.description = description
     return hl.bind(keys, dispatcher, flags)
 end
+-- The focused window, or nil when it sits on a special workspace that is not shown: the console closed over an
+-- empty workspace leaves Hyprland's focus on its hidden window (0.57 has no way to clear it), and a window shortcut
+-- would act on a window out of sight.
+function M.active_window()
+    local window = hl.get_active_window()
+    local name = window and window.workspace and window.workspace.name or ""
+    if name:sub(1, 8) == "special:" then
+        local special = window.monitor and window.monitor.active_special_workspace
+        if not special or special.name ~= name then
+            return nil
+        end
+    end
+    return window
+end
+-- A dispatcher on the focused window, which does nothing then.
+function M.on_window(dispatcher)
+    return function()
+        if M.active_window() then
+            hl.dispatch(dispatcher)
+        end
+    end
+end
 function desktop_run_bind(description)
     local action = actions[description]
     if type(action) == "function" then

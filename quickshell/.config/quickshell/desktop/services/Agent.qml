@@ -55,6 +55,13 @@ Singleton {
     // The screen showing the console, or "" while it is hidden.
     property string consoleScreen: ""
     readonly property bool consoleOpen: consoleScreen !== ""
+    // Hyprland.activeToplevel, but null for a console window while the console is hidden: closed over an empty
+    // workspace, it keeps the focus in Hyprland (nothing can take it), and the bar, the dock and the window menu would
+    // follow a window out of sight.
+    readonly property var activeWindow: {
+        const window = Hyprland.activeToplevel;
+        return window && window.workspace?.name === "special:ai" && consoleScreen !== (window.monitor?.name ?? "") ? null : window;
+    }
     property var record: ({})
     // The first read (a shell start) only takes the state: notifications are for changes after it.
     property bool recordLoaded: false
