@@ -9,7 +9,7 @@ import sys
 
 PLUGINS = {
     'Hyprspace': ('KZDKM/Hyprspace', '258b7b8bcea177e99da74946cf5cddd1dfe0e1ab', 'Hyprspace.so'),
-    'hyprgrass': ('horriblename/hyprgrass', '36c38e3ed7de9dd7b304b5a45dd4b52f274713a9', 'build/src/libhyprgrass.so'),
+    'hyprgrass': ('horriblename/hyprgrass', 'ea826d73c1c3e00e8332e11d90da10afbecdefbb', 'build/src/libhyprgrass.so'),
     'hyprglass': ('hyprnux/hyprglass', '56714382e7ee6a46826bc8586f6d68b662c60c8a', 'hyprglass.so'),
     'HyprCapture': ('gfhdhytghd/HyprCapture', '654dac5b598c94a8e69d44d7c3194b9040825450', 'build/libhyprcapture.so'),
 }

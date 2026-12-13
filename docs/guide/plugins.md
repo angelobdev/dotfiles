@@ -6,7 +6,7 @@ Configuration: [`plugins.lua`](../../hypr/.config/hypr/config/plugins.lua). Scre
 
 ## Installation
 
-Verified builds: **Hyprland and hyprland-devel 0.57.2-2.fc45.x86_64** (0.57.2-1 and 0.57.1-1 are still accepted), from the [`lionheartp/Hyprland`](https://copr.fedorainfracloud.org/coprs/lionheartp/Hyprland) COPR that the Hyprland wiki recommends for Fedora, and on Arch **hyprland 0.57.2-2** (0.57.2-1 and 0.57.1-1 are still accepted) from `extra`, which also holds the headers (compiled in a container; not yet loaded in an Arch session). The `plugins` profile of the [installer](installation.md#automated-installation) has the build tools and Hyprland's headers, and one part per plugin: `plugins.hyprspace`, `plugins.hyprglass` and `plugins.hyprcapture`. The last brings the CMake, Qt, OpenSSL, ICU, PipeWire and FFmpeg headers only HyprCapture needs (it builds its own OpenCV), with FFmpeg from RPM Fusion on Fedora. Hyprgrass comes with `tablet`. Only the plugins of the installed parts are built (`bundle.selected()`), and the installer runs this step at the first login.
+Verified builds: **Hyprland and hyprland-devel 0.57.2-3.fc45.x86_64** (0.57.2-2, 0.57.2-1 and 0.57.1-1 are still accepted), from the [`lionheartp/Hyprland`](https://copr.fedorainfracloud.org/coprs/lionheartp/Hyprland) COPR that the Hyprland wiki recommends for Fedora, and on Arch **hyprland 0.57.2-2** (0.57.2-1 and 0.57.1-1 are still accepted) from `extra`, which also holds the headers (compiled in a container; not yet loaded in an Arch session). The `plugins` profile of the [installer](installation.md#automated-installation) has the build tools and Hyprland's headers, and one part per plugin: `plugins.hyprspace`, `plugins.hyprglass` and `plugins.hyprcapture`. The last brings the CMake, Qt, OpenSSL, ICU, PipeWire and FFmpeg headers only HyprCapture needs (it builds its own OpenCV), with FFmpeg from RPM Fusion on Fedora. Hyprgrass comes with `tablet`. Only the plugins of the installed parts are built (`bundle.selected()`), and the installer runs this step at the first login.
 
 Without its part, what a plugin drives is not shown either. The installer writes its units to `~/.local/state/dotfiles/units`, which Hyprland (`config/installed.lua`) and the shell (`services/Installed.qml`) read:
 - without `plugins.hyprspace`, no overview corner on the bar, no Overview in the assist button, and no four-finger gesture in the hints;
@@ -29,7 +29,7 @@ Packaging in [`scripts/hyprpm`](../../scripts/hyprpm) downloads the four origina
 | Plugin / source | Pinned revision |
 | --- | --- |
 | [Hyprspace](https://github.com/KZDKM/Hyprspace) | `258b7b8bcea177e99da74946cf5cddd1dfe0e1ab` |
-| [Hyprgrass](https://github.com/horriblename/hyprgrass) | `36c38e3ed7de9dd7b304b5a45dd4b52f274713a9` |
+| [Hyprgrass](https://github.com/horriblename/hyprgrass) | `ea826d73c1c3e00e8332e11d90da10afbecdefbb` |
 | [Hyprglass](https://github.com/hyprnux/hyprglass) | `56714382e7ee6a46826bc8586f6d68b662c60c8a` (v1.2.0) |
 | [HyprCapture](https://github.com/gfhdhytghd/HyprCapture) | `654dac5b598c94a8e69d44d7c3194b9040825450` (v0.7.0) |
 
