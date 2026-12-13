@@ -8,7 +8,8 @@ hl.env("XCURSOR_THEME", cursor.cursorTheme)
 
 -- qt6ct also registers the qt5ct key, so one value serves both Qt generations.
 hl.env("QT_QPA_PLATFORMTHEME", "qt5ct")
-hl.env("QT_QUICK_CONTROLS_STYLE", "Basic")
+-- No QT_QUICK_CONTROLS_STYLE: KDE applications choose org.kde.desktop (colours from the theme's KDE scheme), the
+-- others Qt's default Fusion (the qtXct palette). The shell sets Basic for itself (shell.qml).
 hl.env("QT_QPA_PLATFORM", "wayland;xcb")
 
 -- The desktop commands, for the shell and everything it starts: desktop entries name them without a path,

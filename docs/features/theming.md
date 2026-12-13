@@ -105,7 +105,7 @@ Only `palette` (bg, base, raised, border, fg, muted, dim, accent, accentFg, link
 Colours are `#rrggbb` or `#rrggbbaa`. Shipped themes live in `~/.local/share/desktop/themes/<id>/` (from `shell/.local/share/desktop/themes/`). Themes in `~/.config/desktop/themes/<id>/` take precedence.
 
 `desktop-theme` (run at every login) renders the current theme with the templates in `~/.local/share/desktop/templates/` into `~/.local/state/desktop-theme/`. It writes:
-- `quickshell.json`, `hyprland.lua`, `kitty.conf`, `gtk.css`, `qt-colors.conf` and `hyprlock.conf`;
+- `quickshell.json`, `hyprland.lua`, `kitty.conf`, `gtk.css`, `qt-colors.conf`, `kdeglobals` and `hyprlock.conf`;
 - the GSettings values, and `current.json` (`{"theme": "<id>"}`).
 
 The stowed configs only point at those files:
@@ -114,6 +114,7 @@ The stowed configs only point at those files:
 - `kitty.conf` ends with an `include`.
 - `gtk.css` is a single relative `@import`.
 - qt5ct/qt6ct: `qtct.conf.tpl` is rendered to `~/.config/qt5ct/qt5ct.conf` and `~/.config/qt6ct/qt6ct.conf`; nothing Qt is stowed any more (the old `qt` package and its `colors/desktop.conf`, which showed up in the qtXct GUI as a stale Graphite scheme, are gone). The rendered file sets the fonts, icon pack, Fusion style and `color_scheme_path` to `qt-colors.conf`. Settings saved from the qt5ct/qt6ct GUI land in that file and are replaced on the next theme change; set fonts and icons in the Theming panel instead.
+- KDE applications: `kdeglobals.tpl` is the KDE colour scheme "Desktop", installed as `~/.local/share/color-schemes/Desktop.colors`; its groups (`[General]`, `[UiSettings] ColorScheme=Desktop`, `[Icons]`, every `[Colors:*]`, `[WM]`) replace their namesakes in `~/.config/kdeglobals`, and the groups the applications write there stay. Outside Plasma, KF6's `KColorSchemeManager` activates the scheme `kdeglobals` names and otherwise picks Breeze Light or Dark, which is why Kirigami applications (Discover, Elisa, System Monitor…) used to come up in Breeze. A running KDE application takes a new theme when it restarts.
 - `desktop-power lock` passes `--config` to hyprlock when the themed file exists.
 
 Each consumer keeps Graphite as its fallback, so a missing state directory changes nothing. GTK is the exception: it falls back to plain adw-gtk3-dark until the next `desktop-theme` run.
@@ -243,6 +244,6 @@ State data is excluded from Git and follows this repository's standard XDG layou
 
 Dark glass theme: translucent graphite surfaces in Quickshell, Hyprland blur, and opaque text. Shell surfaces use the native palette's RGB values (`#191a1d`, `#202226`, `#292b30`) with separate alpha. Selected elements use opaque dark text for contrast. Kitty uses a 94% opaque background, Adwaita Mono, and matching ANSI colors; text stays opaque. Hyprland window borders remain disabled and inactive window opacity stays at 0.92.
 
-The palette uses graphite gray, neutral primary `#d4d6dc`, light text, Adwaita Sans, and Papirus-Dark icons. GTK, Qt, and hyprlock share the palette; GSettings uses the slate accent. GTK 3 uses adw-gtk3-dark (`adw-gtk3-theme`: Fedora 44 no longer ships the GTK 3 Adwaita-dark, and GTK 3 falls back to light Adwaita for a theme it cannot find) and CSS colors; GTK 4/libadwaita receives the dark preference through GSettings/the portal and named colors. Qt Widgets uses Fusion and custom palettes for both generations. The installed qt6ct plugin also accepts `qt5ct`, so `QT_QPA_PLATFORMTHEME=qt5ct` covers Qt 5/6. Qt Quick Controls uses Basic; applications with their own styling may ignore these preferences.
+The palette uses graphite gray, neutral primary `#d4d6dc`, light text, Adwaita Sans, and Papirus-Dark icons. GTK, Qt, and hyprlock share the palette; GSettings uses the slate accent. GTK 3 uses adw-gtk3-dark (`adw-gtk3-theme`: Fedora 44 no longer ships the GTK 3 Adwaita-dark, and GTK 3 falls back to light Adwaita for a theme it cannot find) and CSS colors; GTK 4/libadwaita receives the dark preference through GSettings/the portal and named colors. Qt Widgets uses Fusion and custom palettes for both generations. The installed qt6ct plugin also accepts `qt5ct`, so `QT_QPA_PLATFORMTHEME=qt5ct` covers Qt 5/6. The session sets no Qt Quick Controls style: KDE applications pick `org.kde.desktop` (`kf6-qqc2-desktop-style`, coloured by the KDE scheme above), the others Qt's default Fusion with the qtXct palette; the shell keeps Basic for itself through `//@ pragma Env` in `shell.qml` and `share.qml`. Applications with their own styling may ignore these preferences.
 
 `desktop-theme` applies GSettings and imports Qt variables into D-Bus/systemd; on its first run it saves previous values to `~/.local/state/dotfiles/interface-before-theme.ini`. Restart open applications to adopt the theme; the next login also applies the full environment. Flatpak applications depend on sandbox runtimes/themes and may not follow every CSS override.

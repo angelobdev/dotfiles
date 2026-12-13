@@ -53,6 +53,32 @@ class GraphiteTests(unittest.TestCase):
         active = groups['active_colors'].split(', ')
         self.assertEqual((active[0], active[10], active[12]), ('#fff0f0f2', '#ff191a1d', '#ffd4d6dc'))
 
+    def test_kde_scheme_names_itself_and_fills_every_colour_set(self):
+        groups = theme_apps.kde_groups(self.out['kdeglobals'])
+        self.assertEqual(''.join(groups['[General]']).split(), ['[General]', 'ColorScheme=Desktop', 'Name=Desktop'])
+        self.assertIn('ColorScheme=Desktop\n', groups['[UiSettings]'])
+        sets = ('Window', 'View', 'Button', 'Selection', 'Tooltip', 'Complementary', 'Header', 'Header][Inactive')
+        for name in sets:
+            keys = dict(line.strip().split('=', 1) for line in groups[f'[Colors:{name}]'][1:] if line.strip())
+            self.assertEqual(len(keys), 12, name)
+            for value in keys.values():
+                self.assertRegex(value, r'^#[0-9a-f]{6}$')
+        self.assertIn('BackgroundNormal=#191a1d\n', groups['[Colors:Window]'])
+
+    def test_kdeglobals_keeps_the_applications_groups(self):
+        with tempfile.TemporaryDirectory() as directory, \
+                mock.patch.object(theme_paths, 'KDEGLOBALS', Path(directory) / 'kdeglobals'), \
+                mock.patch.object(theme_paths, 'KDE_SCHEME', Path(directory) / 'color-schemes/Desktop.colors'):
+            theme_paths.KDEGLOBALS.write_text('[KFileDialog Settings]\nShow hidden files=true\n\n[Colors:View]\nBackgroundNormal=239,240,241\n')
+            theme_apps.apply_kde(self.out['kdeglobals'])
+            written = theme_paths.KDEGLOBALS.read_text()
+            self.assertEqual(theme_paths.KDE_SCHEME.read_text(), self.out['kdeglobals'])
+            self.assertTrue(written.startswith('[KFileDialog Settings]\nShow hidden files=true\n\n[General]\n'))
+            self.assertNotIn('239,240,241', written)
+            self.assertNotIn('# Generated', written)
+            theme_apps.apply_kde(self.out['kdeglobals'])
+            self.assertEqual(theme_paths.KDEGLOBALS.read_text(), written)
+
     def test_kitty_matches_the_values_in_kitty_conf(self):
         stowed = {}
         for line in (REPO / 'kitty/.config/kitty/kitty.conf').read_text(encoding='utf-8').splitlines():

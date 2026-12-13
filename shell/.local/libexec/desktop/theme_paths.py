@@ -30,6 +30,15 @@ BTOP = Path(os.environ.get('XDG_CONFIG_HOME') or HOME / '.config') / 'btop'
 QTCT = tuple(Path(os.environ.get('XDG_CONFIG_HOME') or HOME / '.config') / f'{v}/{v}.conf' for v in ('qt5ct', 'qt6ct'))
 
 
+# KDE applications (Kirigami, KColorScheme) take their colours from a named scheme, which KColorSchemeManager
+# activates outside Plasma: without one it picks Breeze Light or Dark. The theme is that scheme, and kdeglobals
+# names it; the other groups of kdeglobals (written by the applications themselves) stay.
+KDEGLOBALS = Path(os.environ.get('XDG_CONFIG_HOME') or HOME / '.config') / 'kdeglobals'
+
+
+KDE_SCHEME = Path(os.environ.get('XDG_DATA_HOME') or HOME / '.local/share') / 'color-schemes/Desktop.colors'
+
+
 VSCODE = Path(os.environ.get('XDG_CONFIG_HOME') or HOME / '.config') / 'Code/User/settings.json'
 
 

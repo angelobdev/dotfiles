@@ -315,6 +315,7 @@ def apply(name):
         for config in theme_paths.QTCT:
             install(config, outputs['qtct.conf'])
     best_effort(theme_apps.apply_btop, outputs.get('btop.theme'))
+    best_effort(theme_apps.apply_kde, outputs.get('kdeglobals'))
     best_effort(theme_apps.apply_herdr, theme_core.complete(theme))
     best_effort(theme_apps.apply_gsettings, theme)
     best_effort(theme_apps.apply_cursor, theme)

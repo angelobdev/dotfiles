@@ -39,6 +39,39 @@ def apply_btop(text):
         write_atomic(config, ''.join(changed))
 
 
+# KConfig groups by their header line ("[Colors:Header][Inactive]" is one group); lines before the first header
+# belong to the group None.
+def kde_groups(text):
+    groups, name = {}, None
+    for line in text.splitlines(keepends=True):
+        if line.startswith('['):
+            name = line.strip()
+        if not line.startswith('#') or name is not None:
+            groups.setdefault(name, []).append(line)
+    return groups
+
+
+# The rendered groups replace their namesakes in kdeglobals; the groups the applications wrote stay first.
+def kde_globals(current, scheme):
+    ours = kde_groups(scheme)
+    kept = [lines for name, lines in kde_groups(current).items() if name not in ours]
+    chunks = [''.join(lines).rstrip('\n') + '\n' for lines in kept + [ours[name] for name in ours if name]]
+    return '\n'.join(chunks)
+
+
+def apply_kde(text):
+    if text is None:
+        return
+    write_atomic(theme_paths.KDE_SCHEME, text)
+    try:
+        current = theme_paths.KDEGLOBALS.read_text(encoding='utf-8')
+    except FileNotFoundError:
+        current = ''
+    wanted = kde_globals(current, text)
+    if wanted != current:
+        write_atomic(theme_paths.KDEGLOBALS, wanted)
+
+
 def herdr_theme(theme):
     palette = theme['palette']
     hex6 = lambda value: '#' + theme_core.split_color(value, 'herdr')[0]

@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
 export QT_QPA_PLATFORMTHEME=qt5ct
-export QT_QUICK_CONTROLS_STYLE=Basic
 helper="$HOME/.local/libexec/desktop/theme.py"
 case "${1:-apply}" in
     apply)

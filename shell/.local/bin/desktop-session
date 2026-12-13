@@ -19,7 +19,15 @@ case "${1:-start}" in
         export QT_QPA_PLATFORM='wayland;xcb'
         # The one export of the session environment (hypr/config/session.lua and ~/.config/desktop/hypr.lua set it) to systemd
         # user units and D-Bus activated services, before the portals and daemons below start.
-        dbus-update-activation-environment --systemd GDK_BACKEND QT_QPA_PLATFORM QT_QPA_PLATFORMTHEME QT_QUICK_CONTROLS_STYLE SDL_VIDEODRIVER CLUTTER_BACKEND HYPRCURSOR_SIZE HYPRCURSOR_THEME XCURSOR_THEME PATH WAYLAND_DISPLAY DISPLAY XDG_CURRENT_DESKTOP XDG_SESSION_TYPE HYPRLAND_INSTANCE_SIGNATURE DESKTOP_AI_LANGUAGE
+        exported=(GDK_BACKEND QT_QPA_PLATFORM QT_QPA_PLATFORMTHEME SDL_VIDEODRIVER CLUTTER_BACKEND HYPRCURSOR_SIZE HYPRCURSOR_THEME XCURSOR_THEME PATH WAYLAND_DISPLAY DISPLAY XDG_CURRENT_DESKTOP XDG_SESSION_TYPE HYPRLAND_INSTANCE_SIGNATURE DESKTOP_AI_LANGUAGE)
+        # The session no longer forces a Qt Quick style (KDE applications pick theirs); one set in hypr.lua is still
+        # exported, and the Basic of an earlier session is cleared from the units' environment.
+        if [[ -n ${QT_QUICK_CONTROLS_STYLE:-} ]]; then
+            exported+=(QT_QUICK_CONTROLS_STYLE)
+        else
+            systemctl --user unset-environment QT_QUICK_CONTROLS_STYLE || true
+        fi
+        dbus-update-activation-environment --systemd "${exported[@]}"
         # State outside the repository moved to its current form (migrations/), before anything reads it.
         python3 "$HOME/.local/libexec/desktop/migrations.py" run || echo "A migration did not finish." >&2
         # A theme or wallpaper failure must not keep the idle lock, the wallpaper daemon and udiskie down.

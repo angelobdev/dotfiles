@@ -1,4 +1,6 @@
 //@ pragma UseQApplication
+//@ pragma Env QT_QUICK_CONTROLS_STYLE=Basic
+// The shell styles its controls on Basic; the session leaves the style to each application (KDE ones pick theirs).
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts

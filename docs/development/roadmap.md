@@ -158,6 +158,8 @@ Planned on October 29, 2026 after a research review (Omarchy 4.x, end-4, noctali
   - [x] Panels, the assistant console and translucent terminals showed a frozen copy of what was behind them: Hyprglass missed the changes, so `force_live_resample` is on for layers and `background_cache` is off for windows; measure its battery cost over a day and report it upstream if it holds.
   - [x] Top-level shell surfaces take exactly the window radius (aligned with windows and their glass); Glass popup notifications get a denser `shell.notice` fill.
   - [x] Dynamic palette styles dropped (they worked, but mostly moved the accent, and only showed while the dynamic theme was current); the mode stays.
+- [x] KDE applications (2026-12-13): the theme is also the KDE colour scheme "Desktop" (`kdeglobals.tpl` → `color-schemes/Desktop.colors`, named in `kdeglobals`), and the session no longer forces the Basic Qt Quick style (the shell keeps it by pragma), so Discover and other Kirigami apps follow the theme instead of Breeze.
+  - [ ] Confirm after the next login (no `QT_QUICK_CONTROLS_STYLE` in the session) and with a light theme.
 
 ### Shell state and shortcuts
 
