@@ -4,6 +4,13 @@ What changed in each release of the desktop. The desktop shows the sections of t
 
 Releases are `vMAJOR.MINOR.PATCH`: a new minor version brings new features, a patch only fixes, and a new major version changes something you may have to act on (said in its notes). How a release is made: [Releasing](docs/development/releasing.md).
 
+## v1.7.5 - 2026-12-13
+
+### Fixed
+
+- **KDE applications follow your theme.** Discover, Elisa, System Monitor and other KDE apps came up half in light Breeze and half in the theme's dark colours, with some text unreadable. They now take the colours, icons and selection colour of the current theme, like the rest of the desktop; an app already open picks up a theme change when you start it again. Log out and back in once after updating.
+- **Hyprland plugins load again after the latest Hyprland update** (0.57.2-3): the overview, touch gestures, the glass effect and the screenshot editor were off until now. They are rebuilt at the next login, with Hyprgrass's latest fixes: no crash when the configuration reloads, fast swipes no longer dropped, and swipes from the screen edge recognised as edge gestures.
+
 ## v1.7.4 - 2026-12-04
 
 ### Fixed
