@@ -49,6 +49,15 @@ The Theming panel is the **Appearance** section of **Settings**; `Super + Ctrl +
 
 Font, size, icon pack, cursor, shell icons and bar style are your preferences: they apply to every theme. GTK applications follow them at once, and Kitty reloads. Qt applications follow them when reopened. The shell reads fonts and icons only at start, so after a font or icon change the panel shows a **Restart shell** banner. The restart reopens the panel on the same tab; open notifications stay in the history as archived entries.
 
+### The Appearance app (other desktops)
+
+On a desktop without the shell (GNOME, Plasma), **Appearance** in the app menu (`desktop-appearance`) opens the same Theme, Wallpaper, Font, Icons and Cursors tabs in a window of their own (`appearance.qml`, a second Quickshell entry like the screen-share picker). Every change goes through `desktop-theme` as in the panel, so GTK, Qt and KDE applications and the Hyprland session follow the same theme. On Hyprland, with the shell running, the entry opens Settings → Appearance instead.
+
+- Layout and the glass page are left out (they are Hyprland settings), and so is the **Restart shell** banner.
+- **Custom…** in the Wallpaper tab opens a file chooser.
+- The wallpaper goes to that desktop's background: on GNOME `org.gnome.desktop.background` (`picture-uri`, `picture-uri-dark`) and the lock screen's `org.gnome.desktop.screensaver picture-uri`, on Plasma `plasma-apply-wallpaperimage`, both with the rendered copy `wallpaper.py` keeps. It is remembered for the theme as usual, so Hyprland shows it at its next login.
+- GNOME Tweaks and GNOME Settings → Appearance write the same GSettings keys (`gtk-theme`, `icon-theme`, fonts, cursor, accent) that `desktop-theme` sets, and Tweaks replaces the `gtk-3.0`/`gtk-4.0` `settings.ini` links with plain files: use this app for those and keep Tweaks for the rest.
+
 ## Themes
 
 The palette above is the **Graphite** theme. 26 more ship with the dotfiles: the desktop's own Glass, Glass Light and High Contrast, and the 23 themes of Omarchy, converted by `scripts/omarchy-themes.py` (below):

@@ -160,6 +160,8 @@ Planned on October 29, 2026 after a research review (Omarchy 4.x, end-4, noctali
   - [x] Dynamic palette styles dropped (they worked, but mostly moved the accent, and only showed while the dynamic theme was current); the mode stays.
 - [x] KDE applications (2026-12-13): the theme is also the KDE colour scheme "Desktop" (`kdeglobals.tpl` → `color-schemes/Desktop.colors`, named in `kdeglobals`), and the session no longer forces the Basic Qt Quick style (the shell keeps it by pragma), so Discover and other Kirigami apps follow the theme instead of Breeze.
   - [ ] Confirm after the next login (no `QT_QUICK_CONTROLS_STYLE` in the session) and with a light theme.
+- [x] Appearance app (2026-12-14): `desktop-appearance` / `appearance.qml` opens the Theme, Wallpaper, Font, Icons and Cursors tabs in a window on any Wayland desktop (GNOME, Plasma); on Hyprland it opens Settings → Appearance. `wallpaper.py` sets the GNOME or Plasma background outside Hyprland.
+  - [ ] Try it on Plasma, and the app on Hyprland when the shell is not running.
 
 ### Shell state and shortcuts
 

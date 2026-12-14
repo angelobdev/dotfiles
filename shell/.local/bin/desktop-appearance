@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+set -euo pipefail
+# The Appearance app: theme, wallpaper, fonts, icons and cursors. With the desktop shell running (Hyprland) it is
+# Settings → Appearance; on another desktop (GNOME, Plasma) the same pages open in a window of their own.
+config="${XDG_CONFIG_HOME:-$HOME/.config}/quickshell/desktop"
+if [[ ":${XDG_CURRENT_DESKTOP:-}:" == *:Hyprland:* ]] && qs ipc -p "$config" call desktop status >/dev/null 2>&1; then
+    exec "$HOME/.local/bin/desktop-shell" toggle settings appearance
+fi
+# One window at a time: a second launch leaves the open one.
+exec qs -p "$config/appearance.qml" --no-duplicate

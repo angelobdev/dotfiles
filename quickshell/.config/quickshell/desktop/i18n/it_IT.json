@@ -1513,6 +1513,9 @@
     "interfaceFont": "Interfaccia",
     "monospaceFont": "Monospace",
     "navigationHint": "Ctrl+Tab|scheda successiva; ←→↑↓|seleziona; Invio|applica; Ctrl+F|cerca nelle impostazioni; Esc|chiudi",
+    "appNavigationHint": "Ctrl+Tab|scheda successiva; ←→↑↓|seleziona; Invio|applica; Esc|chiudi",
+    "chooseImage": "Scegli uno sfondo",
+    "imageFilter": "Immagini",
     "notDownloaded": "Non ancora scaricato",
     "openCursors": "Apri la cartella dei cursori",
     "openFonts": "Apri la cartella dei font",
@@ -1615,6 +1618,7 @@
       "setFailed": "Impossibile impostare lo sfondo.",
       "usage": "Uso: desktop-wallpaper [IMMAGINE | --reset | --ensure]",
       "applyFailed": "hyprpaper non ha applicato lo sfondo. Controlla desktop-session status. %1",
+      "backgroundFailed": "Il desktop non ha accettato lo sfondo. %1",
       "decode": "Impossibile decodificare l’immagine: %1"
     },
     "folderPlaceholder": "Percorso di una cartella",

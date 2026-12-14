@@ -1513,6 +1513,9 @@
     "interfaceFont": "Interface",
     "monospaceFont": "Monospace",
     "navigationHint": "Ctrl+Tab|next tab; ←→↑↓|select; Enter|apply; Ctrl+F|search settings; Esc|close",
+    "appNavigationHint": "Ctrl+Tab|next tab; ←→↑↓|select; Enter|apply; Esc|close",
+    "chooseImage": "Choose a wallpaper",
+    "imageFilter": "Images",
     "notDownloaded": "Not downloaded yet",
     "openCursors": "Open cursors folder",
     "openFonts": "Open fonts folder",
@@ -1615,6 +1618,7 @@
       "setFailed": "Could not set the wallpaper.",
       "usage": "Usage: desktop-wallpaper [IMAGE | --reset | --ensure]",
       "applyFailed": "hyprpaper did not apply the wallpaper. Check desktop-session status. %1",
+      "backgroundFailed": "The desktop did not take the wallpaper. %1",
       "decode": "Could not decode the image: %1"
     },
     "folderPlaceholder": "Folder path",

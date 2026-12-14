@@ -13,6 +13,10 @@ ColumnLayout {
     property string title: ""
     // The section is on screen: Ctrl+Tab and the Theming refresh are for it only.
     property bool active: false
+    // The Appearance app (appearance.qml), on any desktop: no Layout tab and no glass page (Hyprland settings), no shell
+    // to restart, and Custom... asks the app for an image (imageRequested) instead of opening the shell picker.
+    property bool standalone: false
+    signal imageRequested
     property string tab: ShellState.recall("theming/tab", "theme")
     // Tabs shown at least once: their pages are loaded and stay. Added before the tab changes (showTab), so a
     // loader depends on this list alone.
@@ -23,6 +27,8 @@ ColumnLayout {
     // "store" is a page of the Cursors or Icons tab: the KDE Store, for cursor or icon themes (Store.kind).
     readonly property var tabs: ["theme", "layout", "wallpaper", "font", "icons", "cursors", "glass", "store"]
     readonly property var cycle: ["theme", "layout", "wallpaper", "font", "icons", "cursors"]
+    // The tabs on show: the app has no Layout (Hyprland window settings).
+    readonly property var shown: standalone ? cycle.filter(name => name !== "layout") : cycle
     // The tab a page belongs to: glass to Theme, the store to the kind it shows.
     readonly property string shownTab: tab === "glass" ? "theme" : tab === "store" ? (Store.kind === "cursors" ? "cursors" : "icons") : tab
     spacing: 14
@@ -49,7 +55,7 @@ ColumnLayout {
         if (name === "store-icons" || name === "store-cursors") {
             Theming.refresh();
             openStore(name.slice(6));
-        } else if (cycle.includes(name)) {
+        } else if (shown.includes(name)) {
             Theming.refresh();
             showTab(name);
         } else {
@@ -62,9 +68,16 @@ ColumnLayout {
         Store.refreshInstalled();
         showTab("store");
     }
+    // Custom... on the wallpaper page: the shell picker, or the file dialog of the app.
+    function chooseImage() {
+        if (standalone)
+            imageRequested();
+        else
+            ShellState.toggle("wallpaper");
+    }
     function cycleTab(step) {
-        const from = Math.max(0, cycle.indexOf(shownTab));
-        showTab(cycle[(from + step + cycle.length) % cycle.length]);
+        const from = Math.max(0, shown.indexOf(shownTab));
+        showTab(shown[(from + step + shown.length) % shown.length]);
     }
     // Labels of the glass options theme.py offers (GLASS_TUNING); an unknown one shows its own name.
     function glassLabel(option) {
@@ -134,7 +147,7 @@ ColumnLayout {
                 name: "cursors",
                 label: I18n.tr("theming.tabs.cursors")
             }
-        ]
+        ].filter(option => root.shown.includes(option.name))
         current: root.shownTab
         onChosen: name => root.showTab(name)
     }
@@ -216,7 +229,7 @@ ColumnLayout {
     // Fonts and icons reach the shell after a restart; the rest of the desktop has them already.
     Rectangle {
         Layout.fillWidth: true
-        visible: Theming.restartTab !== ""
+        visible: Theming.restartTab !== "" && !root.standalone
         implicitHeight: restartRow.implicitHeight + 16
         radius: Theme.corner(12)
         color: Theme.tile
@@ -263,6 +276,6 @@ ColumnLayout {
     }
     KeyHints {
         visible: !Theming.busy && !Tablet.active
-        hints: I18n.tr("theming.navigationHint")
+        hints: I18n.tr(root.standalone ? "theming.appNavigationHint" : "theming.navigationHint")
     }
 }

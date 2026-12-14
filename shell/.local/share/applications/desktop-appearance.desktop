@@ -1,0 +1,10 @@
+[Desktop Entry]
+Name=Appearance
+Comment=Theme, wallpaper, fonts, icons and cursors of the desktop
+Exec=desktop-appearance
+TryExec=desktop-appearance
+Icon=preferences-desktop-theme
+Terminal=false
+Type=Application
+Categories=Settings;DesktopSettings;
+Keywords=appearance;theme;wallpaper;background;font;icons;cursor;dark;light;

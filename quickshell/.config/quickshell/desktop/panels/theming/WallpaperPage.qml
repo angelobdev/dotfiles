@@ -48,7 +48,7 @@ ColumnLayout {
             if (!item)
                 return;
             if (item.custom)
-                ShellState.toggle("wallpaper");
+                page.panel.chooseImage();
             else if (item.downloaded)
                 Theming.setWallpaper(item.path);
         }
