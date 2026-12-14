@@ -13,6 +13,8 @@ end
 hl = stub()
 rawset(hl, "plugin", {})
 rawset(hl, "get_monitors", function() return {} end)
+-- Lists walked with ipairs: a stub would never end (each index makes another one).
+rawset(hl, "get_workspace_windows", function() return {} end)
 rawset(hl, "bind", function(keys, dispatcher, flags)
     if type(flags) == "table" and type(flags.description) == "string" then
         print(flags.description)
