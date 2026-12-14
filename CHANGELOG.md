@@ -4,6 +4,12 @@ What changed in each release of the desktop. The desktop shows the sections of t
 
 Releases are `vMAJOR.MINOR.PATCH`: a new minor version brings new features, a patch only fixes, and a new major version changes something you may have to act on (said in its notes). How a release is made: [Releasing](docs/development/releasing.md).
 
+## v1.8.0 - 2026-12-14
+
+### Added
+
+- **Appearance app, also on GNOME and Plasma.** If you keep another desktop next to Hyprland, open **Appearance** from its app menu to change the theme, wallpaper, fonts, icons and cursor of the desktop, with the same pages as **Settings → Appearance**. GTK, Qt and KDE apps follow, and so does Hyprland at its next login. The wallpaper you choose there becomes that desktop's background and lock screen, and **Custom…** lets you pick any image file. On Hyprland the same entry opens Settings → Appearance.
+
 ## v1.7.5 - 2026-12-13
 
 ### Fixed
