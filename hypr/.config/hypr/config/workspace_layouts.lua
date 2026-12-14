@@ -66,7 +66,16 @@ local function apply(id, mode)
     if mode == "scrolling" then
         rules[id] = hl.workspace_rule({ workspace = id, layout = "scrolling" })
     elseif mode == "floating" then
-        rules[id] = hl.window_rule({ name = "desktop-floating-workspace-" .. id, match = { workspace = id }, float = true })
+        -- What opens there floats in the middle of the screen at 60% of its width and height, as on other desktops.
+        -- The size is decided as the window opens, on what it was before any rule: dialogs and other child
+        -- windows, which Hyprland floats by itself, keep their own size and place.
+        rules[id] = hl.window_rule({
+            name = "desktop-floating-workspace-" .. id,
+            match = { workspace = id, float = false },
+            float = true,
+            size = { "monitor_w*0.6", "monitor_h*0.6" },
+            center = true,
+        })
         for _, window in ipairs(windows(id)) do
             if not window.floating then
                 floated[window.address] = true
