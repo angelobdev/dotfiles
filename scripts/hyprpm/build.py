@@ -12,9 +12,15 @@ PLUGINS = {
     'hyprgrass': ('horriblename/hyprgrass', 'ea826d73c1c3e00e8332e11d90da10afbecdefbb', 'build/src/libhyprgrass.so'),
     'hyprglass': ('hyprnux/hyprglass', '56714382e7ee6a46826bc8586f6d68b662c60c8a', 'hyprglass.so'),
     'HyprCapture': ('gfhdhytghd/HyprCapture', '654dac5b598c94a8e69d44d7c3194b9040825450', 'build/libhyprcapture.so'),
+    'hyprbars': ('hyprwm/hyprland-plugins', '2e03a09a92ba8b0adcd2840a69d84ffc2174b886', 'hyprbars/hyprbars.so'),
 }
-# One finger works as the pointer on clients without touch (hold_touches is upstream since the pin above).
-HYPRGRASS_PATCH = Path(__file__).resolve().with_name('hyprgrass-touch-as-pointer.patch')
+# Local changes, applied on top of the pins above. Hyprgrass: one finger works as the pointer on clients without touch
+# (hold_touches is upstream since its pin). Hyprbars: a bar only for windows without a title bar of their own, and the
+# minimize and maximize that applications ask for (windows.lua).
+PATCHES = {
+    'hyprgrass': Path(__file__).resolve().with_name('hyprgrass-touch-as-pointer.patch'),
+    'hyprbars': Path(__file__).resolve().with_name('hyprbars-title-bars.patch'),
+}
 # The Hyprland builds these pins were verified against are in bundle.py, outside the bundle and its digest.
 # Finished builds, one directory per plugin and key: hyprpm rebuilds the whole bundle, unchanged plugins come from here.
 CACHE = Path.home() / '.cache/dotfiles/hyprpm-build'
@@ -51,8 +57,8 @@ def cache_key(name):
     # A build is reused until its Hyprland, its pin, its patch or the build steps change: the other pins do not count.
     repo, revision, artifact = PLUGINS[name]
     parts = [package_version('hyprland'), repo, revision, artifact, inspect.getsource(build)]
-    if name == 'hyprgrass':
-        parts.append(HYPRGRASS_PATCH.read_text())
+    if name in PATCHES:
+        parts.append(PATCHES[name].read_text())
     return hashlib.sha256('\0'.join(parts).encode()).hexdigest()[:20]
 
 
@@ -83,13 +89,16 @@ def build(name):
         run('git', 'fetch', '--depth', '1', 'origin', revision, cwd=cache)
         run('git', 'checkout', '--detach', revision, cwd=cache)
         run('git', 'submodule', 'update', '--init', '--recursive', '--depth', '1', cwd=cache)
-        if name == 'hyprgrass':
+        if name in PATCHES:
             # A build that stopped halfway has already patched this checkout.
             run('git', 'checkout', '--', '.', cwd=cache)
-            run('git', 'apply', str(HYPRGRASS_PATCH), cwd=cache)
+            run('git', 'apply', str(PATCHES[name]), cwd=cache)
         jobs = '2'  # Keep desktop responsiveness and memory use predictable.
         if name in ('Hyprspace', 'hyprglass'):
             run('make', '-j' + jobs, cwd=cache)
+        elif name == 'hyprbars':
+            # One plugin of hyprwm's collection, built in its own folder.
+            run('make', '-j' + jobs, cwd=cache / 'hyprbars')
         elif name == 'hyprgrass':
             run('meson', 'setup', 'build', '--reconfigure', cwd=cache) if (cache / 'build/build.ninja').exists() else run('meson', 'setup', 'build', cwd=cache)
             run('ninja', '-C', 'build', '-j' + jobs, cwd=cache)
@@ -116,6 +125,11 @@ def build(name):
                 shutil.copy2(source, licenses / source.name)
         # The OpenCV it builds and links in statically.
         shutil.copy2(cache / 'build/opencv-LICENSE', licenses / 'opencv-LICENSE')
+    elif name == 'hyprbars':
+        # BSD-3-Clause asks for its notice with binary copies.
+        licenses = Path.home() / '.local/share/licenses/hyprbars'
+        licenses.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(cache / 'LICENSE', licenses / 'LICENSE')
 
 
 if __name__ == '__main__':

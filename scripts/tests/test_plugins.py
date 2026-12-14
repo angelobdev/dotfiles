@@ -106,7 +106,7 @@ class StatusTests(Home):
     def test_the_bundle_is_what_hyprpm_builds_from(self):
         manifest = (bundle.PACKAGING / 'hyprpm.toml').read_text()
         self.assertIn('python3 build.py', manifest)
-        self.assertEqual(set(bundle.FILES), {'build.py', 'hyprpm.toml', build.HYPRGRASS_PATCH.name})
+        self.assertEqual(set(bundle.FILES), {'build.py', 'hyprpm.toml', *(patch.name for patch in build.PATCHES.values())})
 
     def test_verify_refuses_other_builds(self):
         with mock.patch.object(bundle, 'package_version', side_effect=lambda package: '0.58.0-1.fc45.x86_64'):
@@ -318,7 +318,12 @@ class SelectionTests(unittest.TestCase):
         self.assertEqual(bundle.selected(), ('hyprglass',))
         # A version 3 record: plugins was every plugin.
         self.record({'profiles': ['core', 'plugins'], 'profiles_version': 3})
-        self.assertEqual(bundle.selected(), ('Hyprspace', 'hyprglass', 'HyprCapture'))
+        self.assertEqual(bundle.selected(), ('Hyprspace', 'hyprglass', 'HyprCapture', 'hyprbars'))
+        # A version 4 record had no title bars yet: they come with plugins, as on a new install.
+        self.record({'profiles': ['core', 'plugins', 'plugins.hyprglass'], 'profiles_version': 4})
+        self.assertEqual(bundle.selected(), ('hyprglass', 'hyprbars'))
+        self.record({'profiles': ['core'], 'profiles_version': 4})
+        self.assertEqual(bundle.selected(), ())
 
     def test_a_record_from_before_the_tablet_profile_keeps_hyprgrass(self):
         # hardware held what tablet holds now.
@@ -380,14 +385,14 @@ class CacheTests(unittest.TestCase):
         self.assertEqual({k: v for k, v in before.items() if k != 'Hyprspace'},
                          {k: v for k, v in after.items() if k != 'Hyprspace'})
 
-    def test_the_patch_counts_only_for_hyprgrass(self):
+    def test_a_patch_counts_only_for_its_plugin(self):
         before = self.keys()
         patch = self.cache / 'other.patch'
         patch.write_text('another patch\n')
-        with mock.patch.object(build, 'HYPRGRASS_PATCH', patch):
-            after = self.keys()
-        self.assertNotEqual(before['hyprgrass'], after['hyprgrass'])
-        self.assertEqual(before['Hyprspace'], after['Hyprspace'])
+        for name in build.PATCHES:
+            with mock.patch.dict(build.PATCHES, {name: patch}):
+                after = self.keys()
+            self.assertEqual([other for other in build.PLUGINS if before[other] != after[other]], [name])
 
     def test_another_hyprland_changes_every_key(self):
         before = self.keys()

@@ -48,6 +48,7 @@ DESCRIPTIONS = {
     'plugins.hyprspace': 'Hyprspace: the overview (the corner of the bar, four fingers up).',
     'plugins.hyprglass': 'Hyprglass: liquid glass on the shell and the windows.',
     'plugins.hyprcapture': 'HyprCapture: screenshots with an editor (Super + Shift + S, Print), and what building it needs.',
+    'plugins.hyprbars': 'Hyprbars: title bars with minimize, maximize and close on floating windows.',
     'apps': 'Desktop apps, one by one.',
     'apps.zen': 'Zen Browser.',
     'apps.onepassword': '1Password, allowed to fill in Zen.',

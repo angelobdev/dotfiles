@@ -246,9 +246,9 @@ class StatusTests(unittest.TestCase):
         # Without the hardware the parts detect, hardware brings only its firmware updates.
         with mock.patch.dict(install_plan.DETECT, {name: (lambda: False) for name in install_plan.DETECT}):
             with mock.patch.object(install_plan, 'touch_hardware', return_value=False):
-                self.assertEqual(tui.preselected({**FRESH, 'apps': tui.Status([], 2)}), ('core', 'hardware', 'hardware.firmware', 'plugins', 'plugins.hyprspace', 'plugins.hyprglass', 'plugins.hyprcapture'))
+                self.assertEqual(tui.preselected({**FRESH, 'apps': tui.Status([], 2)}), ('core', 'hardware', 'hardware.firmware', 'plugins', 'plugins.hyprspace', 'plugins.hyprglass', 'plugins.hyprcapture', 'plugins.hyprbars'))
             with mock.patch.object(install_plan, 'touch_hardware', return_value=True):
-                self.assertEqual(tui.preselected(FRESH), ('core', 'hardware', 'hardware.firmware', 'tablet', 'plugins', 'plugins.hyprspace', 'plugins.hyprglass', 'plugins.hyprcapture'))
+                self.assertEqual(tui.preselected(FRESH), ('core', 'hardware', 'hardware.firmware', 'tablet', 'plugins', 'plugins.hyprspace', 'plugins.hyprglass', 'plugins.hyprcapture', 'plugins.hyprbars'))
 
     def test_a_partial_profile_names_what_is_missing(self):
         self.assertEqual(tui.status_text(tui.Status(['a', 'b'], 5)), 'Partly installed (3/5); missing: a, b.')

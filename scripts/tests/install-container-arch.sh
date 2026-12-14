@@ -5,13 +5,13 @@
 #   git ls-files -co --exclude-standard -z | tar --null -T - -c | docker run -i --rm archlinux:latest \
 #       bash -c 'mkdir /src && tar -x -C /src && exec bash /src/scripts/tests/install-container-arch.sh'
 #
-# Environment: PROFILES (default core,hardware,hardware.intel,hardware.audio,hardware.camera,hardware.fingerprint,hardware.firmware,tablet,plugins,plugins.hyprspace,plugins.hyprglass,plugins.hyprcapture,assistant,gaming.steam-hidpi,radio), COMPILE=1 also builds the plugins (slow). apps builds the
+# Environment: PROFILES (default core,hardware,hardware.intel,hardware.audio,hardware.camera,hardware.fingerprint,hardware.firmware,tablet,plugins,plugins.hyprspace,plugins.hyprglass,plugins.hyprcapture,plugins.hyprbars,assistant,gaming.steam-hidpi,radio), COMPILE=1 also builds the plugins (slow). apps builds the
 # AUR packages with makepkg and gaming enables multilib. The container runs no systemd, so the Flatpak and login
 # steps skip themselves: only a VM covers those.
 set -euo pipefail
 
 source=${1:-/src}
-profiles=${PROFILES:-core,hardware,hardware.intel,hardware.audio,hardware.camera,hardware.fingerprint,hardware.firmware,tablet,plugins,plugins.hyprspace,plugins.hyprglass,plugins.hyprcapture,assistant,gaming.steam-hidpi,radio}
+profiles=${PROFILES:-core,hardware,hardware.intel,hardware.audio,hardware.camera,hardware.fingerprint,hardware.firmware,tablet,plugins,plugins.hyprspace,plugins.hyprglass,plugins.hyprcapture,plugins.hyprbars,assistant,gaming.steam-hidpi,radio}
 user=ci
 home=/home/$user
 repo=$home/.dotfiles
@@ -143,7 +143,7 @@ if [[ ${COMPILE:-} == 1 ]]; then
     section 'Compile the plugins against this Hyprland'
     as_user python3 -c "import sys; sys.path.insert(0, 'scripts/hyprpm'); import bundle; print('verified:', bundle.verify())"
     build=$(as_user mktemp -d)
-    for plugin in Hyprspace hyprgrass hyprglass HyprCapture; do
+    for plugin in Hyprspace hyprgrass hyprglass HyprCapture hyprbars; do
         echo "-- $plugin"
         as_user bash -c "cd '$build' && python3 '$repo/scripts/hyprpm/build.py' '$plugin'" >"$build-$plugin.log" 2>&1 || {
             tail -30 "$build-$plugin.log"

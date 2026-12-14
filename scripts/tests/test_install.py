@@ -1860,7 +1860,7 @@ class PartTests(unittest.TestCase):
         table = install_plan.flatten_parts(copy.deepcopy(MANIFEST['fedora']))
         with mock.patch.object(install_plan, 'touch_hardware', return_value=False), \
                 mock.patch.dict(install_plan.DETECT, {name: (lambda: False) for name in install_plan.DETECT}):
-            self.assertEqual(install_plan.default_profiles(table), 'core,hardware,hardware.firmware,plugins,plugins.hyprspace,plugins.hyprglass,plugins.hyprcapture')
+            self.assertEqual(install_plan.default_profiles(table), 'core,hardware,hardware.firmware,plugins,plugins.hyprspace,plugins.hyprglass,plugins.hyprcapture,plugins.hyprbars')
 
     def test_detection(self):
         with tempfile.TemporaryDirectory() as folder:

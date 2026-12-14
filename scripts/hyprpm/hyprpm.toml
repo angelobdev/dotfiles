@@ -22,3 +22,9 @@ build = ["python3 build.py hyprglass"]
 description = "Screenshots (gfhdhytghd/HyprCapture), without optional AEC runtime"
 output = "out/HyprCapture.so"
 build = ["python3 build.py HyprCapture"]
+
+# Title bars on floating windows that have none of their own (a local patch: hyprbars-title-bars.patch).
+[hyprbars]
+description = "Title bars (hyprwm/hyprland-plugins hyprbars)"
+output = "out/hyprbars.so"
+build = ["python3 build.py hyprbars"]

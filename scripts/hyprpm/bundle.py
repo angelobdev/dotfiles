@@ -15,7 +15,7 @@ from build import PLUGINS, release_id
 
 PACKAGING = Path(__file__).resolve().parent
 # What hyprpm builds from: a change to any of these is a new bundle, rebuilt at the next login.
-FILES = ('build.py', 'hyprpm.toml', 'hyprgrass-touch-as-pointer.patch')
+FILES = ('build.py', 'hyprpm.toml', 'hyprgrass-touch-as-pointer.patch', 'hyprbars-title-bars.patch')
 REPOSITORY = 'dotfiles-desktop'
 # Builds of Hyprland and its headers the pins in build.py were verified against: Fedora's RPM, Arch's package.
 VERIFIED = ('0.57.1-1.fc45.x86_64', '0.57.2-1.fc45.x86_64', '0.57.2-2.fc45.x86_64', '0.57.2-3.fc45.x86_64', '0.57.1-1', '0.57.2-1', '0.57.2-2')
@@ -25,12 +25,12 @@ STAMP = Path.home() / '.local/state/dotfiles/hypr-plugins.json'
 RECORD = Path(os.environ.get('XDG_STATE_HOME') or Path.home() / '.local/state') / 'dotfiles/install.json'
 # The unit of the installer each plugin comes with: a part of plugins, and the touchscreen gestures with tablet.
 PROFILE_OF = {'Hyprspace': 'plugins.hyprspace', 'hyprgrass': 'tablet', 'hyprglass': 'plugins.hyprglass',
-              'HyprCapture': 'plugins.hyprcapture'}
+              'HyprCapture': 'plugins.hyprcapture', 'hyprbars': 'plugins.hyprbars'}
 # Records say which profiles they name. 2: tablet left hardware. 3: profiles have parts (profile.part), herdr became
 # assistant, media radio, codecs went into core, steam-hidpi into gaming, and apps split into apps and utils. 4: the
-# plugins are parts of plugins.
-PROFILES_VERSION = 4
-PLUGIN_PARTS = ['plugins.hyprspace', 'plugins.hyprglass', 'plugins.hyprcapture']
+# plugins are parts of plugins. 5: the title bars (hyprbars) joined them.
+PROFILES_VERSION = 5
+PLUGIN_PARTS = ['plugins.hyprspace', 'plugins.hyprglass', 'plugins.hyprcapture', 'plugins.hyprbars']
 # A version 2 profile as the units of version 3 that hold what it installed.
 UNITS_OF_V2 = {
     'hardware': ['hardware', 'hardware.intel', 'hardware.audio', 'hardware.camera', 'hardware.fingerprint', 'hardware.firmware'],
@@ -93,6 +93,10 @@ def migrate(record):
     # Version 3: plugins built every plugin.
     if version == 3 and 'plugins' in units and not any(unit in units for unit in PLUGIN_PARTS):
         units[units.index('plugins') + 1:units.index('plugins') + 1] = PLUGIN_PARTS
+    # Version 4: the title bars are a new part, checked by default; plugins brings them as it would on a new install.
+    if version == 4 and 'plugins' in units and 'plugins.hyprbars' not in units:
+        last = max(units.index(unit) for unit in ['plugins', *PLUGIN_PARTS] if unit in units)
+        units.insert(last + 1, 'plugins.hyprbars')
     record['profiles'] = units
     record['profiles_version'] = PROFILES_VERSION
     return record

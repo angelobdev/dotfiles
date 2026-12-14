@@ -76,7 +76,7 @@ def hyprland_running():
 def plugin_paths():
     home = Path.home()
     return [home / '.local/share/dotfiles/hyprpm', home / '.cache/dotfiles/hyprpm-build', home / '.local/bin/hyprcapture-ui',
-            home / '.local/share/licenses/hyprcapture', bundle.STAMP]
+            home / '.local/share/licenses/hyprcapture', home / '.local/share/licenses/hyprbars', bundle.STAMP]
 
 
 def unplugins_pending(plan):

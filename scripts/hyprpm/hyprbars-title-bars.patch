@@ -1,0 +1,85 @@
+diff --git a/hyprbars/barDeco.cpp b/hyprbars/barDeco.cpp
+index 218b809..b966286 100644
+--- a/hyprbars/barDeco.cpp
++++ b/hyprbars/barDeco.cpp
+@@ -30,6 +30,32 @@
+ #include "BarPassElement.hpp"
+ 
+ #include <climits>
++#include <cstring>
++#include <hyprland/src/protocols/core/Compositor.hpp>
++#include <hyprland/src/ipc/s2/S2.hpp>
++
++// dotfiles: Hyprland answers server-side decoration to every client that asks through xdg-decoration (Qt, kitty, ...),
++// so only those, and X11 windows that do not refuse decorations, lack a title bar of their own; GTK, browsers and
++// Electron never ask and draw theirs. The others get no bar, so none has two.
++static wl_iterator_result findDecoration(wl_resource* resource, void* found) {
++    if (std::strcmp(wl_resource_get_class(resource), "zxdg_toplevel_decoration_v1") == 0) {
++        *static_cast<bool*>(found) = true;
++        return WL_ITERATOR_STOP;
++    }
++    return WL_ITERATOR_CONTINUE;
++}
++
++static bool drawsOwnBar(PHLWINDOW window) {
++    const auto& backend = window->backend();
++    if (backend.isX11())
++        return backend.traits().suggestsNoBorder;
++    const auto surface = backend.surface();
++    if (!surface || !surface->client())
++        return false;
++    bool found = false;
++    wl_client_for_each_resource(surface->client(), findDecoration, &found);
++    return !found;
++}
+ 
+ using namespace Render::GL;
+ 
+@@ -52,6 +78,23 @@ CHyprBar::CHyprBar(PHLWINDOW pWindow) : IHyprWindowDecoration(pWindow) {
+     m_pTouchMoveCallback = Event::bus()->m_events.input.touch.motion.listen([&](ITouch::SMotionEvent e, Event::SCallbackInfo& info) { onTouchMove(info, e); });
+     m_pMouseMoveCallback = Event::bus()->m_events.input.mouse.move.listen([&](Vector2D c, Event::SCallbackInfo& info) { onMouseMove(c); });
+ 
++    // dotfiles: Hyprland drops the minimize an application asks for (xdg_toplevel.set_minimized, an X11 iconify),
++    // so a minimize button drawn by the application did nothing: announce it like a taskbar request. The
++    // desktop suppresses maximize requests (rules.lua) since a tiled window has nowhere to grow; a floating
++    // one is maximized here instead, as the maximize button of its bar does.
++    m_pStateRequestCallback = pWindow->backend().m_events.stateRequest.listen([this](const Desktop::View::SBackendStateRequest& request) {
++        const auto PWINDOW = m_pWindow.lock();
++        if (!PWINDOW)
++            return;
++        if (request.minimized.value_or(false)) {
++            IPC::Socket2::sock()->postEvent({.event = "minimized", .data = std::format("{:x},1", rc<uintptr_t>(PWINDOW.get()))});
++            Event::bus()->m_events.window.minimize.emit(PWINDOW, true);
++        }
++        if (request.maximized.has_value() && PWINDOW->isFloating())
++            Config::Supplementary::executor()->spawn(std::format("hyprctl dispatch 'hl.dsp.window.fullscreen({{ mode = \"maximized\", action = \"{}\", window = \"address:0x{:x}\" }})'",
++                                                                 *request.maximized ? "set" : "unset", rc<uintptr_t>(PWINDOW.get())));
++    });
++
+     Animation::mgr()->createAnimation(configColor(g_pGlobalState->config.barColor->value()), m_cRealBarColor, Config::animationTree()->getAnimationPropertyConfig("border"),
+                                       pWindow, AVARDAMAGE_NONE);
+     m_cRealBarColor->setUpdateCallback([&](auto) { damageEntire(); });
+@@ -732,9 +775,9 @@ void CHyprBar::updateRules() {
+ 
+     m_bForcedBarColor   = std::nullopt;
+     m_bForcedTitleColor = std::nullopt;
+-    m_hidden            = false;
++    m_hidden            = drawsOwnBar(PWINDOW);
+ 
+-    if (PWINDOW->m_ruleApplicator->m_otherProps.props.contains(g_pGlobalState->nobarRuleIdx))
++    if (!m_hidden && PWINDOW->m_ruleApplicator->m_otherProps.props.contains(g_pGlobalState->nobarRuleIdx))
+         m_hidden = truthy(PWINDOW->m_ruleApplicator->m_otherProps.props.at(g_pGlobalState->nobarRuleIdx)->effect);
+     if (PWINDOW->m_ruleApplicator->m_otherProps.props.contains(g_pGlobalState->barColorRuleIdx))
+         m_bForcedBarColor = CHyprColor(Config::ParserUtils::parseColor(PWINDOW->m_ruleApplicator->m_otherProps.props.at(g_pGlobalState->barColorRuleIdx)->effect).value_or(0));
+diff --git a/hyprbars/barDeco.hpp b/hyprbars/barDeco.hpp
+index 5b6a35e..96e98b9 100644
+--- a/hyprbars/barDeco.hpp
++++ b/hyprbars/barDeco.hpp
+@@ -107,6 +107,7 @@ class CHyprBar : public IHyprWindowDecoration {
+ 
+     CHyprSignalListener m_pTouchMoveCallback;
+     CHyprSignalListener m_pMouseMoveCallback;
++    CHyprSignalListener m_pStateRequestCallback;
+ 
+     std::string         m_szLastTitle;
+     int                 m_iLastScaledTextSize = 0;
