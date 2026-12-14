@@ -4,6 +4,16 @@ What changed in each release of the desktop. The desktop shows the sections of t
 
 Releases are `vMAJOR.MINOR.PATCH`: a new minor version brings new features, a patch only fixes, and a new major version changes something you may have to act on (said in its notes). How a release is made: [Releasing](docs/development/releasing.md).
 
+## v1.9.0 - 2026-12-14
+
+### Added
+
+- **Floating windows behave as on other desktops.** A floating window gets a title bar in the theme colours with minimize, maximize and close: drag it by the bar to move it, drag its edges to resize it, double-click the bar to maximize it and again to give back its size. Apps that draw their own title bar (GNOME apps, browsers) keep it, and their buttons now work too; GTK apps show minimize and maximize as well. Tiled windows have no bar.
+- **Minimize.** The title bar button, **Super + H**, the window menu and the launcher's **Minimize window** hide a window; click its app in the dock, pick it in the dock menu or in **Alt + Tab** to bring it back where it was. The dock's dot fades when all of an app's windows are minimized.
+- **New windows on a floating workspace open centred**, at 60% of the screen's width and height; dialogs keep their own size.
+
+The title bars come from a new plugin part, **Hyprbars**, built at the next login. Log out and back in once after updating.
+
 ## v1.8.0 - 2026-12-14
 
 ### Added
