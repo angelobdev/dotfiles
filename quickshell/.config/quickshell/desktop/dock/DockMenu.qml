@@ -68,9 +68,9 @@ MenuLayer {
                     text: I18n.tr("dock.menu.windows")
                 }
             ].concat(item.toplevels.map(t => ({
-                        text: t.title || root.label,
+                        text: Dock.isMinimized(t) ? I18n.tr("dock.menu.minimized", [t.title || root.label]) : t.title || root.label,
                         checked: t.activated,
-                        action: () => t.wayland?.activate()
+                        action: () => Dock.focusWindow(t)
                     }))));
         const actions = item.entry?.actions ?? [];
         if (actions.length > 0)

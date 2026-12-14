@@ -65,6 +65,7 @@ Singleton {
         return result.map((item, index) => Object.assign(item, {
                 separatorBefore: index > 0 && index === firstRunning,
                 running: item.toplevels.length > 0,
+                minimized: item.toplevels.length > 0 && item.toplevels.every(t => isMinimized(t)),
                 active: item.toplevels.some(t => t.activated),
                 urgent: item.toplevels.some(t => t.urgent)
             }));
@@ -166,15 +167,32 @@ Singleton {
         const current = windows.findIndex(t => t.activated);
         // A second click on the focused app cycles through its windows.
         const target = current === -1 ? preferred(windows) : windows[(current + 1) % windows.length];
-        if (target.wayland)
-            target.wayland.activate();
-        else if (target.workspace)
-            Hyprland.dispatch("hl.dsp.focus({ workspace = " + target.workspace.id + " })");
+        focusWindow(target);
     }
-    // Prefer a window already visible on the focused monitor so focusing does not switch workspaces.
+    // Prefer a window already visible on the focused monitor so focusing does not switch workspaces, then one that
+    // is not minimized: a minimized window comes back only when the app has nothing else open.
     function preferred(windows) {
         const workspace = Hyprland.focusedMonitor?.activeWorkspace;
-        return windows.find(t => t.workspace === workspace) ?? windows[0];
+        return windows.find(t => t.workspace === workspace) ?? windows.find(t => !isMinimized(t)) ?? windows[0];
+    }
+    // Minimized windows wait in this special workspace, never shown (hypr/.config/hypr/config/windows.lua).
+    function isMinimized(toplevel) {
+        return toplevel?.workspace?.name === "special:minimized";
+    }
+    // The focused window without an address. Hyprland addresses come with or without 0x: Lua takes both.
+    function minimize(address) {
+        Quickshell.execDetached(["hyprctl", "eval", "if desktop_window_minimize then desktop_window_minimize(" + (address ? JSON.stringify(address) : "") + ") end"]);
+    }
+    // A minimized window goes back to its workspace first; the others are activated where they are.
+    function focusWindow(toplevel) {
+        if (!toplevel)
+            return;
+        if (isMinimized(toplevel))
+            Quickshell.execDetached(["hyprctl", "eval", "if desktop_window_restore then desktop_window_restore(" + JSON.stringify(toplevel.address) + ") end"]);
+        else if (toplevel.wayland)
+            toplevel.wayland.activate();
+        else if (toplevel.workspace)
+            Hyprland.dispatch("hl.dsp.focus({ workspace = " + toplevel.workspace.id + " })");
     }
     function launchNew(item) {
         if (item.entry)

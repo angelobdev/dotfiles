@@ -14,4 +14,8 @@ return {
     cursorTheme = {{ system.cursorTheme | lua }},
     cursorSize = {{ system.cursorSize }},
     reduceEffects = {{ preferences.reduceEffects | bool }},
+    titleBar = "rgba({{ hyprland.titleBar | rgba }})",
+    titleText = "rgba({{ hyprland.titleText | rgba }})",
+    titleButton = "rgba({{ hyprland.titleButton | rgba }})",
+    titleFont = {{ fonts.sans | lua }},
 }

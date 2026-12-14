@@ -36,6 +36,10 @@ MenuLayer {
                 text: window.title || window.wayland?.appId || ""
             },
             {
+                text: I18n.tr("windowMenu.minimize"),
+                action: () => Dock.minimize(window.address)
+            },
+            {
                 text: I18n.tr("windowMenu.fullscreen"),
                 action: () => root.dispatch("hl.dsp.window.fullscreen()")
             },

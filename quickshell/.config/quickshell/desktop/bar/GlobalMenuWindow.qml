@@ -124,6 +124,11 @@ MenuLayer {
                     action: () => root.dispatch("hl.dsp.window.fullscreen({ " + root.target() + " })")
                 },
                 {
+                    text: I18n.tr("commands.windows.minimize"),
+                    hint: keys("Minimize window"),
+                    action: () => Dock.minimize(root.window.address)
+                },
+                {
                     text: I18n.tr("commands.windows.maximize"),
                     hint: keys("Maximize window"),
                     action: () => root.dispatch("hl.dsp.window.fullscreen({ mode = \"maximized\", " + root.target() + " })")

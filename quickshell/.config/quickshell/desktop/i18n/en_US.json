@@ -396,6 +396,7 @@
     "transparency": "Window transparency",
     "workspaceGaps": "Gaps on this workspace",
     "maximize": "Maximize window",
+    "minimize": "Minimize window",
     "tiledFullscreen": "Tiled fullscreen",
     "fullscreenDesktop": "Full-screen desktop",
     "toggleBar": "Show or hide the bar",
@@ -566,6 +567,7 @@
       "float": "Float or tile the window",
       "fullscreen": "Fullscreen",
       "maximize": "Maximize window",
+      "minimize": "Minimize window",
       "popOut": "Pop window out",
       "transparency": "Window transparency",
       "workspaceGaps": "Gaps on this workspace",
@@ -658,7 +660,8 @@
       "newWindow": "New window",
       "pin": "Pin to dock",
       "unpin": "Unpin from dock",
-      "windows": "Windows"
+      "windows": "Windows",
+      "minimized": "%1 (minimized)"
     },
     "remove": "Remove",
     "title": "Dock"
@@ -1257,7 +1260,7 @@
         "system": {
           "about": "release, version, changelog, what's new, computer, hardware, model, processor, cpu, memory, ram, kernel, distribution, hyprland, quickshell, repository",
           "advanced": "configuration, config errors, own settings, hypr.lua, shell.json, folder, files, reset, defaults",
-          "plugins": "plugin, hyprland plugins, hyprspace, hyprgrass, hyprglass, hyprcapture, rebuild, build cache",
+          "plugins": "plugin, hyprland plugins, hyprspace, hyprgrass, hyprglass, hyprcapture, hyprbars, title bars, rebuild, build cache",
           "profiles": "installer, install, remove, packages, apps, gaming, components",
           "updates": "update, upgrade, packages, flatpak, software, check for updates"
         }
@@ -1360,7 +1363,7 @@
         "core": "Hyprland, Quickshell, GDM with the hyprland-uwsm session, portals, audio, network, fonts, zsh and the codecs (from RPM Fusion on Fedora): the desktop itself.",
         "hardware": "A laptop, in parts checked where the hardware is found: Intel, sound, camera, fingerprint reader, firmware updates.",
         "tablet": "A 2-in-1: screen rotation, stylus, sign-in without the fingerprint reader while folded, touchscreen gestures (Hyprgrass).",
-        "plugins": "The Hyprland plugins, one by one: Hyprspace (overview), Hyprglass (liquid glass), HyprCapture (screenshots), with the tools and headers building them needs.",
+        "plugins": "The Hyprland plugins, one by one: Hyprspace (overview), Hyprglass (liquid glass), HyprCapture (screenshots), Hyprbars (title bars), with the tools and headers building them needs.",
         "apps": "Desktop apps, one by one: Zen Browser, 1Password, VS Code, and Loupe, Papers and Showtime for images, PDFs and videos.",
         "utils": "Command-line tools, one by one: Neovim, gcc, xclip, unrar, FUSE, gh, glab, uv, wev, Tailscale and the tool that installs the Microsoft fonts from your Windows ISO.",
         "assistant": "The AI Assistant: Super + A, its bar icon and its section here, with the Herdr app and herdr-core in ~/.local, which update themselves.",
@@ -1416,7 +1419,8 @@
         "plugins": {
           "hyprspace": "Hyprspace (overview)",
           "hyprglass": "Hyprglass (liquid glass)",
-          "hyprcapture": "HyprCapture (screenshots)"
+          "hyprcapture": "HyprCapture (screenshots)",
+          "hyprbars": "Hyprbars (title bars)"
         }
       },
       "parts": "Parts",
@@ -1758,6 +1762,7 @@
     "title": "Window menu",
     "fullscreen": "Fullscreen",
     "floating": "Floating",
+    "minimize": "Minimize",
     "movePrevious": "Move to previous workspace",
     "moveNext": "Move to next workspace",
     "close": "Close window"

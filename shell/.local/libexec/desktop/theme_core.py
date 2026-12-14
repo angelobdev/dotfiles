@@ -177,6 +177,10 @@ def complete(theme):
     hyprland.setdefault('borderSize', 0)
     hyprland.setdefault('gapsIn', 4)
     hyprland.setdefault('gapsOut', 4)
+    # The title bar of floating windows (windows.lua) looks like a GTK header bar (gtk.css.tpl).
+    hyprland.setdefault('titleBar', palette['raised'])
+    hyprland.setdefault('titleText', palette['fg'])
+    hyprland.setdefault('titleButton', mix(palette['raised'], palette['fg'], 0.12))
     theme.setdefault('terminal', {}).setdefault('opacity', 0.94)
     # Shell options the user sets in the Theming panel; these are the defaults.
     preferences = theme.setdefault('preferences', {})

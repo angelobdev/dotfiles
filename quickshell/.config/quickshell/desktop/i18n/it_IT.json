@@ -396,6 +396,7 @@
     "transparency": "Trasparenza della finestra",
     "workspaceGaps": "Spazi su questo workspace",
     "maximize": "Massimizza la finestra",
+    "minimize": "Minimizza la finestra",
     "tiledFullscreen": "Schermo intero nella griglia",
     "fullscreenDesktop": "Desktop a schermo intero",
     "toggleBar": "Mostra o nascondi la barra",
@@ -566,6 +567,7 @@
       "float": "Finestra mobile o affiancata",
       "fullscreen": "Schermo intero",
       "maximize": "Massimizza la finestra",
+      "minimize": "Minimizza la finestra",
       "popOut": "Finestra in primo piano",
       "transparency": "Trasparenza della finestra",
       "workspaceGaps": "Spazi in questo spazio di lavoro",
@@ -658,7 +660,8 @@
       "newWindow": "Nuova finestra",
       "pin": "Fissa nella dock",
       "unpin": "Rimuovi dalla dock",
-      "windows": "Finestre"
+      "windows": "Finestre",
+      "minimized": "%1 (minimizzata)"
     },
     "remove": "Rimuovi",
     "title": "Dock"
@@ -1257,7 +1260,7 @@
         "system": {
           "about": "versione, rilascio, changelog, novità, computer, hardware, modello, processore, cpu, memoria, ram, kernel, distribuzione, hyprland, quickshell, repository",
           "advanced": "configurazione, errori di configurazione, impostazioni personali, hypr.lua, shell.json, cartella, file, ripristina, predefiniti",
-          "plugins": "plugin, plugin di hyprland, hyprspace, hyprgrass, hyprglass, hyprcapture, ricompila, cache di compilazione",
+          "plugins": "plugin, plugin di hyprland, hyprspace, hyprgrass, hyprglass, hyprcapture, hyprbars, barre del titolo, ricompila, cache di compilazione",
           "profiles": "installer, installa, rimuovi, pacchetti, app, gaming, giochi, componenti",
           "updates": "update, aggiorna, aggiornamento, pacchetti, flatpak, software, cerca aggiornamenti"
         }
@@ -1360,7 +1363,7 @@
         "core": "Hyprland, Quickshell, GDM con la sessione hyprland-uwsm, portali, audio, rete, font, zsh e i codec (da RPM Fusion su Fedora): il desktop stesso.",
         "hardware": "Un portatile, a parti spuntate dove l’hardware c’è: Intel, audio, fotocamera, lettore di impronte, aggiornamenti firmware.",
         "tablet": "Un 2 in 1: rotazione dello schermo, penna, accesso senza lettore di impronte da piegato, gesti sul touchscreen (Hyprgrass).",
-        "plugins": "I plugin di Hyprland, uno per uno: Hyprspace (panoramica), Hyprglass (vetro liquido), HyprCapture (screenshot), con gli strumenti e gli header che servono per compilarli.",
+        "plugins": "I plugin di Hyprland, uno per uno: Hyprspace (panoramica), Hyprglass (vetro liquido), HyprCapture (screenshot), Hyprbars (barre del titolo), con gli strumenti e gli header che servono per compilarli.",
         "apps": "App desktop, una per una: Zen Browser, 1Password, VS Code, e Loupe, Papers e Showtime per immagini, PDF e video.",
         "utils": "Strumenti da riga di comando, uno per uno: Neovim, gcc, xclip, unrar, FUSE, gh, glab, uv, wev, Tailscale e lo strumento che installa i font Microsoft dalla tua ISO di Windows.",
         "assistant": "L’assistente AI: Super + A, la sua icona nella barra e la sua sezione qui, con l’app Herdr e herdr-core in ~/.local, che si aggiornano da sole.",
@@ -1416,7 +1419,8 @@
         "plugins": {
           "hyprspace": "Hyprspace (panoramica)",
           "hyprglass": "Hyprglass (vetro liquido)",
-          "hyprcapture": "HyprCapture (screenshot)"
+          "hyprcapture": "HyprCapture (screenshot)",
+          "hyprbars": "Hyprbars (barre del titolo)"
         }
       },
       "parts": "Parti",
@@ -1758,6 +1762,7 @@
     "title": "Menu finestra",
     "fullscreen": "Schermo intero",
     "floating": "Flottante",
+    "minimize": "Minimizza",
     "movePrevious": "Sposta al workspace precedente",
     "moveNext": "Sposta al workspace successivo",
     "close": "Chiudi finestra"

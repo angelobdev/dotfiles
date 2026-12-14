@@ -26,6 +26,7 @@
   "windows.float": { "label": "commands.windows.float", "bind": "Toggle floating window", "icon": "window", "run": ["hyprctl", "eval", "desktop_run_bind(\"Toggle floating window\")"] },
   "windows.fullscreen": { "label": "commands.windows.fullscreen", "bind": "Fullscreen", "icon": "fullscreen", "run": ["hyprctl", "eval", "desktop_run_bind(\"Fullscreen\")"] },
   "windows.maximize": { "label": "commands.windows.maximize", "bind": "Maximize window", "icon": "fullscreen", "run": ["hyprctl", "eval", "desktop_run_bind(\"Maximize window\")"] },
+  "windows.minimize": { "label": "commands.windows.minimize", "bind": "Minimize window", "icon": "window", "run": ["hyprctl", "eval", "desktop_run_bind(\"Minimize window\")"] },
   "windows.popOut": { "label": "commands.windows.popOut", "bind": "Pop window out", "icon": "pip", "run": ["hyprctl", "eval", "desktop_window_trick(\"popOut\")"] },
   "windows.transparency": { "label": "commands.windows.transparency", "bind": "Window transparency", "icon": "eye", "run": ["hyprctl", "eval", "desktop_window_trick(\"transparency\")"] },
   "windows.workspaceGaps": { "label": "commands.windows.workspaceGaps", "bind": "Gaps on this workspace", "icon": "split", "run": ["hyprctl", "eval", "desktop_window_trick(\"workspaceGaps\")"] },

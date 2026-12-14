@@ -36,7 +36,7 @@ NetworkManager, BlueZ, PipeWire/WirePlumber, UPower, Polkit, and power-profiles-
 | `Super + Shift + F` | File manager (Files, Nautilus, by default) |
 | `Super + Alt + Enter` / `Super + Alt + Shift + F` | Terminal / Files in the folder of the focused terminal (its shell's working directory); elsewhere, as the keys above |
 | Settings → Apps | The browser, password manager and file manager keys bring the app forward when a window of it is open (the most recently used), and open it otherwise. The app each of the four keys opens: one of the installed apps of its kind, the default, or a command typed by hand; read at every press, so a change applies at once. The browser and the file manager are also what other apps open links and folders with (`xdg-open`), and **Open files** chooses the apps for text, images, PDF, video, music and mail the same way: each list holds the installed apps that declare those files, and a choice is written to `~/.config/mimeapps.list`. Where nothing was chosen there, each login sets the desktop's own: Files for folders, Loupe, Papers, Showtime and the browser chosen here (`apps.py defaults`); a default chosen before, by Settings or by an app, is kept |
-| `Alt + Tab` / `Alt + Shift + Tab` | Window switcher: thumbnails of the windows from the most recently used, on the focused monitor; Tab, Shift + Tab or the arrows move, releasing the left `Alt` (or `Return`) focuses the selected one and moves the pointer onto it, `Esc`, any other key or a click outside cancels, a click on a thumbnail picks it. Windows on special workspaces (the assistant console) are left out |
+| `Alt + Tab` / `Alt + Shift + Tab` | Window switcher: thumbnails of the windows from the most recently used, on the focused monitor; Tab, Shift + Tab or the arrows move, releasing the left `Alt` (or `Return`) focuses the selected one and moves the pointer onto it, `Esc`, any other key or a click outside cancels, a click on a thumbnail picks it. Windows on special workspaces (the assistant console) are left out, minimized ones excepted: choosing one restores it |
 | `Super + A` | AI assistant: the drop-down console with the primary coding agent (Settings → Assistant; Claude Code: hold `Space` to dictate); a click or tap outside closes it |
 | `Super + Shift + A` | Move the active window into the assistant console, or back out |
 | `Super + Q` | Close window |
@@ -44,6 +44,7 @@ NetworkManager, BlueZ, PipeWire/WirePlumber, UPower, Polkit, and power-profiles-
 | `Super + Backspace` | Window transparency: the window at 85% opacity, focused or not; again makes it opaque |
 | `Super + Shift + Backspace` | Gaps on this workspace: none between its windows and to the edges; again brings them back |
 | `Super + Alt + F` | Maximize the window (the bar and gaps stay) |
+| `Super + H` | Minimize the window: the dock, its menu or `Alt + Tab` bring it back |
 | `Super + Ctrl + L` | Workspace layout: the focused workspace goes from tiling to scrolling to floating and back, with an OSD; a click on its pill in the bar does the same |
 | `Super + Ctrl + Shift + F` | Tiled fullscreen: the app is told it is fullscreen (video players, presentations) while the window keeps its tile |
 | `Super + Ctrl + Alt + F` | Full-screen desktop: every bar hidden and no gaps anywhere; again brings both back |
@@ -125,11 +126,17 @@ Each workspace has its own layout (`config/workspace_layouts.lua`): **tiling** (
 
 In `Config.qml`: `minimumWorkspaces: 2` (minimum 2, maximum 10), `workspaceScroll: true` and `workspaceNumbers: false`. Turning `workspaceNumbers` on (Settings → Desktop → Bar, "Show workspace numbers") draws each workspace's number inside the active pill and in place of the other dots; the bar height does not change.
 
+## Floating windows
+
+Floating windows work as on other desktops (`config/windows.lua`). Those without a title bar of their own get one with the [hyprbars](plugins.md#behavior) plugin: minimize, maximize and close, drag to move, double click to maximize. GTK apps, browsers and Electron keep theirs, with the same three buttons (`desktop-theme` sets GNOME's `button-layout` to `appmenu:minimize,maximize,close`). Every edge resizes the window under the pointer, without `Super`. Maximize fills the screen between the bar and the dock and a second press gives the window its size and place back; on a tiled window an application's own maximize does nothing, since its tile is its place.
+
+Minimize (the button, `Super + H`, the window menu of the bar or the global menu) hides the window in the special workspace `special:minimized`. Its app stays in the dock with a fainter dot; a click on it, the window in its menu (marked "minimized") or the window in `Alt + Tab` brings it back to the workspace it left, which comes to the front. Where each window came from survives a reload of the configuration (`$XDG_RUNTIME_DIR/desktop-minimized`).
+
 ## Dock
 
 A dock sits at the bottom of every monitor, hidden by default and reserving no space. Push the pointer against the bottom edge (a 3 px strip that leaves 64 px free at each corner for the hot corner and gestures) and it slides up after 120 ms; it slides away 400 ms after the pointer leaves. It also shows by itself on an empty workspace, for about a second after `Super + Alt + N`, and for about three seconds when a window asks for attention (its icon pulses and its dot turns red). It never shows over a fullscreen window or during the Hyprspace overview.
 
-Pinned apps come first, then a separator and the other running apps, grouped by desktop entry (the `zen` window class belongs to `zen-browser`); apps without a desktop entry keep their window class and a generic icon. A dot marks running apps and widens for the focused one. Icons near the pointer magnify (up to 1.4× under it) and the dock widens around them. Left click opens a pinned app, focuses a running one (a window on the current workspace first), or, when it is already focused, cycles through its windows; middle click opens a new instance.
+Pinned apps come first, then a separator and the other running apps, grouped by desktop entry (the `zen` window class belongs to `zen-browser`); apps without a desktop entry keep their window class and a generic icon. A dot marks running apps, widens for the focused one and fades when every window of the app is minimized. Icons near the pointer magnify (up to 1.4× under it) and the dock widens around them. Left click opens a pinned app, focuses a running one (a window on the current workspace first, a minimized one only when the app has nothing else open, which restores it), or, when it is already focused, cycles through its windows; middle click opens a new instance.
 
 Right click opens the app menu: its windows (choose one to focus it; the focused one is marked), the actions its desktop entry declares (for example a private window), New window, Pin to dock / Unpin from dock, and Close, or "Close all N windows" with a confirmation. Arrow keys, Enter and Esc work in the menu; an outside click closes it.
 

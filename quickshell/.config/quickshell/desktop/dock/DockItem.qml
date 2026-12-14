@@ -215,6 +215,8 @@ Row {
             height: 4
             radius: 2
             color: root.modelData.urgent ? Theme.danger : root.modelData.active ? Theme.accent : Theme.muted
+            // Every window of the app minimized: a fainter dot, as the app is open but out of sight.
+            opacity: root.modelData.minimized && !root.modelData.urgent ? 0.4 : 1
             Behavior on width {
                 NumberAnimation {
                     duration: Theme.motionFast

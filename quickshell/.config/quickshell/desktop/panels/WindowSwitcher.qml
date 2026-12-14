@@ -26,7 +26,8 @@ PanelWindow {
     readonly property string screenName: screen?.name ?? ""
 
     function candidates() {
-        const all = Hyprland.toplevels.values.filter(t => !(t.workspace?.name ?? "").startsWith("special:"));
+        // Minimized windows take part, as on other desktops: choosing one restores it.
+        const all = Hyprland.toplevels.values.filter(t => !(t.workspace?.name ?? "").startsWith("special:") || Dock.isMinimized(t));
         const rank = t => {
             const index = recent.indexOf(t.address);
             return index === -1 ? recent.length : index;
@@ -81,6 +82,7 @@ PanelWindow {
         if (!target?.address)
             return false;
         focusLater.address = target.address.startsWith("0x") ? target.address : "0x" + target.address;
+        focusLater.minimized = Dock.isMinimized(target);
         focusLater.restart();
         return true;
     }
@@ -115,8 +117,14 @@ PanelWindow {
     Timer {
         id: focusLater
         property string address: ""
+        property bool minimized: false
         interval: 60
-        onTriggered: Hyprland.dispatch("hl.dsp.focus({ window = \"address:" + address + "\" })")
+        onTriggered: {
+            if (minimized)
+                Quickshell.execDetached(["hyprctl", "eval", "if desktop_window_restore then desktop_window_restore(" + JSON.stringify(address) + ") end"]);
+            else
+                Hyprland.dispatch("hl.dsp.focus({ window = \"address:" + address + "\" })");
+        }
     }
     // A switcher left open (the Alt release lost to a lock screen, say) commits by itself instead of staying up.
     Timer {

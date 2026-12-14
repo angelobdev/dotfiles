@@ -29,6 +29,7 @@ var bindKeys = {
     "Window transparency": "bindings.transparency",
     "Gaps on this workspace": "bindings.workspaceGaps",
     "Maximize window": "bindings.maximize",
+    "Minimize window": "bindings.minimize",
     "Tiled fullscreen": "bindings.tiledFullscreen",
     "Full-screen desktop": "bindings.fullscreenDesktop",
     "Show or hide the bar": "bindings.toggleBar",

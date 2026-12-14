@@ -199,6 +199,12 @@ bind("SUPER + O", pop_out, "Pop window out")
 bind("SUPER + BackSpace", transparency, "Window transparency")
 bind("SUPER + SHIFT + BackSpace", workspace_gaps, "Gaps on this workspace")
 bind("SUPER + ALT + F", on_window(hl.dsp.window.fullscreen({ mode = "maximized" })), "Maximize window")
+-- As on GNOME; the dock, its menu or Alt + Tab bring the window back (windows.lua).
+bind("SUPER + H", function()
+    if desktop_window_minimize then
+        desktop_window_minimize()
+    end
+end, "Minimize window")
 bind("SUPER + CTRL + SHIFT + F", tiled_fullscreen, "Tiled fullscreen")
 bind("SUPER + CTRL + ALT + F", fullscreen_desktop, "Full-screen desktop")
 -- The bar (services/BarVisibility.qml) hears it as a custom event: no process started for it.

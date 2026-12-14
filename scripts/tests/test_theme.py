@@ -405,6 +405,16 @@ class GsettingsTests(unittest.TestCase):
         sets = [call.args[0][3:] for call in called.call_args_list if call.args[0][1] == 'set']
         self.assertEqual(sets, [['font-name', 'Sans 11']])
 
+    def test_gtk_draws_minimize_maximize_and_close(self):
+        listings = {theme_apps.SCHEMA: "org.gnome.desktop.interface color-scheme 'prefer-dark'\n",
+                    theme_apps.WM_SCHEMA: "org.gnome.desktop.wm.preferences button-layout 'appmenu:close'\n"}
+        def run(command, **_):
+            return mock.Mock(stdout=listings[command[2]]) if command[1] == 'list-recursively' else mock.Mock()
+        with mock.patch('subprocess.run', side_effect=run) as called:
+            theme_apps.apply_gsettings(dict(GRAPHITE, mode='dark'))
+        sets = [call.args[0][2:] for call in called.call_args_list if call.args[0][1] == 'set']
+        self.assertEqual(sets, [[theme_apps.WM_SCHEMA, 'button-layout', 'appmenu:minimize,maximize,close']])
+
 
 class CursorTests(unittest.TestCase):
     def test_the_chosen_cursor_reaches_gsettings_and_hyprland(self):

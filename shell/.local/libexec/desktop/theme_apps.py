@@ -9,6 +9,10 @@ import theme_paths
 
 
 SCHEMA = 'org.gnome.desktop.interface'
+# The buttons GTK draws in its own title bar, as the title bars of the other windows have them (windows.lua); GNOME
+# reads the same key.
+WM_SCHEMA = 'org.gnome.desktop.wm.preferences'
+BUTTON_LAYOUT = 'appmenu:minimize,maximize,close'
 
 
 def apply_cursor(theme):
@@ -188,13 +192,8 @@ def gsettings_values(text):
 
 
 def apply_gsettings(theme):
-    # One call for the keys and their values; only a value that differs is set, so an apply that changes one
-    # setting writes one key (each write makes running GTK apps re-read their settings).
-    try:
-        current = gsettings_values(subprocess.run(['gsettings', 'list-recursively', SCHEMA], capture_output=True, text=True,
-                                                  check=True, timeout=5).stdout)
-    except (OSError, subprocess.SubprocessError):
-        return
+    # One call per schema for the keys and their values; only a value that differs is set, so an apply that changes
+    # one setting writes one key (each write makes running GTK apps re-read their settings).
     fonts = theme.get('fonts', {})
     system = theme.get('system', {})
     values = {
@@ -207,6 +206,12 @@ def apply_gsettings(theme):
         'cursor-size': system.get('cursorSize'),
         'accent-color': system.get('accentColor'),
     }
-    for key, value in values.items():
-        if key in current and value not in (None, '') and current[key] != str(value):
-            subprocess.run(['gsettings', 'set', SCHEMA, key, str(value)], check=False, timeout=5)
+    for schema, wanted in ((SCHEMA, values), (WM_SCHEMA, {'button-layout': BUTTON_LAYOUT})):
+        try:
+            current = gsettings_values(subprocess.run(['gsettings', 'list-recursively', schema], capture_output=True,
+                                                      text=True, check=True, timeout=5).stdout)
+        except (OSError, subprocess.SubprocessError):
+            return
+        for key, value in wanted.items():
+            if key in current and value not in (None, '') and current[key] != str(value):
+                subprocess.run(['gsettings', 'set', schema, key, str(value)], check=False, timeout=5)

@@ -19,6 +19,11 @@ local defaults = {
     cursorSize = 24,
     -- Reduce effects in the Theming panel: no animations, blur, shadows or glass (appearance.lua, plugins.lua).
     reduceEffects = false,
+    -- The title bar of floating windows (windows.lua), the colours of a GTK header bar.
+    titleBar = "rgba(292b30ff)",
+    titleText = "rgba(f0f0f2ff)",
+    titleButton = "rgba(414347ff)",
+    titleFont = "Adwaita Sans",
 }
 
 local state = require("config.util").state_home()
