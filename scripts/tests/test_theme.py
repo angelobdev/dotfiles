@@ -416,6 +416,31 @@ class GsettingsTests(unittest.TestCase):
         self.assertEqual(sets, [[theme_apps.WM_SCHEMA, 'button-layout', 'appmenu:minimize,maximize,close']])
 
 
+class BarExtensionTests(unittest.TestCase):
+    """The GNOME bar extension is turned on once, and never against the user's choice."""
+
+    def enable(self, enabled, disabled='@as []', installed=True, gnome=True):
+        lists = {'enabled-extensions': enabled, 'disabled-extensions': disabled}
+        def run(command, **_):
+            return mock.Mock(stdout=lists.get(command[3], '')) if command[1] == 'get' else mock.Mock()
+        with tempfile.TemporaryDirectory() as folder, \
+                mock.patch('subprocess.run', side_effect=run) as called, \
+                mock.patch('shutil.which', return_value='/usr/bin/gnome-shell' if gnome else None):
+            theme_apps.enable_bar_extension(Path(folder) if installed else Path(folder) / 'missing')
+        return [call.args[0][2:] for call in called.call_args_list if call.args[0][1] == 'set']
+
+    def test_added_to_the_extensions_on(self):
+        self.assertEqual(self.enable("['dash-to-dock@micxgx.gmail.com']"),
+                         [[theme_apps.SHELL_SCHEMA, 'enabled-extensions', "['dash-to-dock@micxgx.gmail.com', 'desktop-bar@dotfiles']"]])
+        self.assertEqual(self.enable('@as []'), [[theme_apps.SHELL_SCHEMA, 'enabled-extensions', "['desktop-bar@dotfiles']"]])
+
+    def test_left_alone_when_on_turned_off_or_not_there(self):
+        self.assertEqual(self.enable("['desktop-bar@dotfiles']"), [])
+        self.assertEqual(self.enable('@as []', "['desktop-bar@dotfiles']"), [])
+        self.assertEqual(self.enable('@as []', installed=False), [])
+        self.assertEqual(self.enable('@as []', gnome=False), [])
+
+
 class CursorTests(unittest.TestCase):
     def test_the_chosen_cursor_reaches_gsettings_and_hyprland(self):
         merged = theme_core.with_preferences(GRAPHITE, {'cursor': {'theme': 'Bibata', 'size': 32}})

@@ -1,0 +1,7 @@
+{
+  "uuid": "desktop-bar@dotfiles",
+  "name": "Desktop bar style",
+  "description": "GNOME's top bar in the bar style chosen in Appearance (shaded, floating, pills or transparent), with the colours of the theme.",
+  "shell-version": ["49", "50", "51"],
+  "url": "https://github.com/angelobdev/dotfiles"
+}

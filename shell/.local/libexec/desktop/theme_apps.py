@@ -1,8 +1,12 @@
 """The applications a theme reaches besides its templates: btop, Herdr, VS Code, GNOME's interface settings and
 the cursor of the running Hyprland. Each one is best effort for theme.py (best_effort)."""
+import ast
 from common import write_atomic
 import json
+import os
+from pathlib import Path
 import re
+import shutil
 import subprocess
 import theme_core
 import theme_paths
@@ -13,6 +17,9 @@ SCHEMA = 'org.gnome.desktop.interface'
 # reads the same key.
 WM_SCHEMA = 'org.gnome.desktop.wm.preferences'
 BUTTON_LAYOUT = 'appmenu:minimize,maximize,close'
+# GNOME Shell's top bar in the bar style of Appearance (shell/.local/share/gnome-shell/extensions/desktop-bar@dotfiles).
+SHELL_SCHEMA = 'org.gnome.shell'
+BAR_EXTENSION = 'desktop-bar@dotfiles'
 
 
 def apply_cursor(theme):
@@ -189,6 +196,31 @@ def gsettings_values(text):
                 value = value[1:-1].replace("\\'", "'")
             current[parts[1]] = value
     return current
+
+
+def gsettings_list(text):
+    # A list of strings as gsettings prints it: "['a', 'b']", or "@as []" when empty.
+    value = ast.literal_eval(text.strip().removeprefix('@as').strip() or '[]')
+    return [str(item) for item in value] if isinstance(value, list) else []
+
+
+def enable_bar_extension(folder=None):
+    """Turns on the bar extension of GNOME once, when GNOME Shell is installed and the extension is linked; never
+    again once it is on, or after it was turned off (GNOME lists it in disabled-extensions). GNOME Shell takes it at
+    its next login."""
+    data = Path(os.environ.get('XDG_DATA_HOME') or Path.home() / '.local/share')
+    folder = folder or data / 'gnome-shell/extensions' / BAR_EXTENSION
+    if not folder.is_dir() or not shutil.which('gnome-shell'):
+        return
+
+    def listed(key):
+        return gsettings_list(subprocess.run(['gsettings', 'get', SHELL_SCHEMA, key], capture_output=True, text=True,
+                                             check=True, timeout=5).stdout)
+    enabled = listed('enabled-extensions')
+    if BAR_EXTENSION in enabled or BAR_EXTENSION in listed('disabled-extensions'):
+        return
+    subprocess.run(['gsettings', 'set', SHELL_SCHEMA, 'enabled-extensions', str(enabled + [BAR_EXTENSION])],
+                   check=False, timeout=5)
 
 
 def apply_gsettings(theme):
