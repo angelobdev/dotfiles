@@ -4,6 +4,12 @@ What changed in each release of the desktop. The desktop shows the sections of t
 
 Releases are `vMAJOR.MINOR.PATCH`: a new minor version brings new features, a patch only fixes, and a new major version changes something you may have to act on (said in its notes). How a release is made: [Releasing](docs/development/releasing.md).
 
+## v1.10.0 - 2026-12-15
+
+### Added
+
+- **Settings → Mouse and touchpad.** Choose the pointer speed, mouse acceleration, the primary button (left-handed), natural scrolling, scroll speed and middle-click paste. With a touchpad you also get its own pointer speed, a switch to turn it off, tap to click, tap and drag, drag lock, secondary click with two fingers or in the corner, scrolling with two fingers or at the edge, its scroll speed and disable while typing. Changes apply at once; everything starts as it was before, and **Reset** gives each option back.
+
 ## v1.9.0 - 2026-12-14
 
 ### Added
