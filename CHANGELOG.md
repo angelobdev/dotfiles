@@ -4,6 +4,12 @@ What changed in each release of the desktop. The desktop shows the sections of t
 
 Releases are `vMAJOR.MINOR.PATCH`: a new minor version brings new features, a patch only fixes, and a new major version changes something you may have to act on (said in its notes). How a release is made: [Releasing](docs/development/releasing.md).
 
+## v1.11.0 - 2026-12-15
+
+### Added
+
+- **The bar style also on GNOME.** If you keep GNOME next to Hyprland, the **Bar** style you choose in **Appearance** (shaded, floating, pills or transparent) now restyles GNOME's top bar too, in your theme's colours, rounding and margins, and changes it at once while GNOME runs. It is turned on for you and takes effect at your next GNOME login. If you use Blur my Shell, turn off its **Panel → Blur**, which draws its own bar behind it.
+
 ## v1.10.0 - 2026-12-15
 
 ### Added
