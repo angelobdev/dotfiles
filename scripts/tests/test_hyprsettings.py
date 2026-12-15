@@ -78,6 +78,53 @@ class RenderTests(unittest.TestCase):
             self.assertEqual((text, skipped), ('', ['monitors.DP-1']), fields)
         self.assertEqual(hyprsettings.render({'monitors': {'DP 1; os.exit()': {'scale': 1}}}, {})[1], ['monitors.DP 1; os.exit()'])
 
+    def test_pointer_options_go_to_input_and_the_touchpads(self):
+        text, skipped = hyprsettings.render({'pointer': {
+            'mousePrimary': 'right', 'mouseSpeed': 0.3, 'mouseAcceleration': False, 'mouseScrollSpeed': 1.5,
+            'middleClickPaste': True, 'touchpadTapToClick': True, 'touchpadClickMethod': 'areas',
+            'touchpadDragLock': True, 'touchpadScrollMethod': 'edge'}}, {}, ['syna-touchpad'])
+        self.assertEqual(skipped, [])
+        self.assertIn('hl.config({ input = { accel_profile = "flat", left_handed = true, scroll_factor = 1.5, sensitivity = 0.3, '
+                      'touchpad = { clickfinger_behavior = false, drag_lock = 1, tap_to_click = true } }, '
+                      'misc = { middle_click_paste = true } })', text)
+        # The mouse's speed and acceleration are every pointer's: the touchpad keeps its own.
+        self.assertIn('require("config.input").touchpads({ scroll_method = "edge", sensitivity = 0, accel_profile = "adaptive" }, '
+                      '{ "syna-touchpad" })', text)
+
+    def test_touchpad_settings_alone(self):
+        text, skipped = hyprsettings.render({'pointer': {'touchpadEnabled': False, 'touchpadSpeed': -0.5}})
+        self.assertEqual(skipped, [])
+        self.assertNotIn('hl.config', text)
+        self.assertIn('require("config.input").touchpads({ enabled = false, sensitivity = -0.5 }, {})', text)
+
+    def test_pointer_values_out_of_range_or_type_are_left_out(self):
+        for pointer in ({'mouseSpeed': 2}, {'mouseSpeed': True}, {'mouseSpeed': '0.5'}, {'mouseSpeed': float('nan')},
+                        {'touchpadDragLock': 1}, {'mousePrimary': 'middle'}, {'mouseNaturalScroll': 'yes'},
+                        {'touchpadScrollSpeed': 0}, {'nonsense': 1}):
+            text, skipped = hyprsettings.render({'pointer': pointer})
+            self.assertEqual((text, skipped), ('', [f'pointer.{next(iter(pointer))}']), pointer)
+        self.assertEqual(hyprsettings.render({'pointer': [1]}), ('', ['pointer']))
+
+    @unittest.skipUnless(__import__('shutil').which('lua'), 'lua not installed')
+    def test_touchpads_lua_sets_each_touchpad(self):
+        import subprocess
+        text, _ = hyprsettings.render({'pointer': {'touchpadSpeed': 0.4, 'mouseNaturalScroll': True}}, {}, ['known-touchpad'])
+        stub = (
+            'local out = {}\n'
+            'hl = { config = function(t) out[#out + 1] = "natural=" .. tostring(t.input.natural_scroll) end,\n'
+            '       gesture = function() end, exec_cmd = function() end,\n'
+            '       get_devices = function() return { { name = "syna-touchpad", type = "pointer" }, { name = "a-mouse", type = "pointer" },\n'
+            '                                          { name = "touchpad-switch", type = "switch" } } end,\n'
+            '       device = function(t) out[#out + 1] = t.name .. "=" .. t.sensitivity end }\n'
+            'package.preload["config.util"] = function() return { shell = "shell" } end\n'
+            'package.preload["config.input"] = function() return dofile(arg[1]) end\n')
+        script = stub + text + '\nprint(table.concat(out, "\\n"))'
+        result = subprocess.run(['lua', '-', str(REPO / 'hypr/.config/hypr/config/input.lua')], input=script,
+                                capture_output=True, text=True, check=True)
+        # settings.lua's hl.config, then input.lua's own (loaded here by require), then each touchpad once: the one
+        # known when saved and the one Hyprland lists, not the mouse or a switch.
+        self.assertEqual(result.stdout.splitlines(), ['natural=true', 'natural=nil', 'known-touchpad=0.4', 'syna-touchpad=0.4'])
+
     def test_write_only_on_change_and_remove_when_empty(self):
         with tempfile.TemporaryDirectory() as folder:
             target = Path(folder) / 'desktop/settings.lua'

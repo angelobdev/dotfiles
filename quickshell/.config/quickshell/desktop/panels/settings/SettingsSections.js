@@ -67,6 +67,12 @@ var sections = [
         group: "input"
     },
     {
+        name: "mouse",
+        icon: "mouse",
+        labelKey: "settings.sections.mouse",
+        group: "input"
+    },
+    {
         name: "tablet",
         icon: "rotate",
         labelKey: "settings.sections.tablet",

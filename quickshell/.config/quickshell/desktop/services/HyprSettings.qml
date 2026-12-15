@@ -6,7 +6,8 @@ import ".."
 import "BindKeys.js" as BindKeys
 import "DeviceNames.js" as DeviceNames
 
-// Hyprland settings chosen in Settings: the keyboard layout, personal shortcuts and the language of the assistant.
+// Hyprland settings chosen in Settings: the keyboard layout, personal shortcuts, the language of the assistant, the
+// monitors and the mouse and touchpad.
 // They are kept under "hyprland" in ~/.config/desktop/shell.json (Config.set) and rendered into
 // ~/.config/desktop/settings.lua by hyprsettings.py; hyprland.lua loads that before hypr.lua of the user, and
 // Hyprland reloads it on its own.
@@ -19,6 +20,10 @@ Singleton {
     readonly property var binds: Array.isArray(current.binds) ? current.binds : []
     // Per monitor name: { mode, position, scale } as chosen in Settings → Displays.
     readonly property var monitors: (current.monitors && typeof current.monitors === "object" && !Array.isArray(current.monitors)) ? current.monitors : ({})
+    // The options of Settings → Mouse & Touchpad that differ from config/input.lua, by SettingsSchema.js key.
+    readonly property var pointer: (current.pointer && typeof current.pointer === "object" && !Array.isArray(current.pointer)) ? current.pointer : ({})
+    // A touchpad is connected (hyprctl devices, read by readDevices()): Settings shows its options.
+    property bool hasTouchpad: false
     // What hyprsettings.py left out as not valid, by name (keyboard, assistantLanguage, binds.N).
     property var skipped: []
     property string error: ""
@@ -58,6 +63,8 @@ Singleton {
             cleaned.binds = next.binds;
         if (Object.keys(next.monitors ?? {}).length > 0)
             cleaned.monitors = next.monitors;
+        if (Object.keys(next.pointer ?? {}).length > 0)
+            cleaned.pointer = next.pointer;
         if (!Config.set("hyprland", cleaned, {})) {
             error = I18n.tr("settings.unreadable", [Config.directory + "/shell.json"]);
             return;
@@ -149,6 +156,26 @@ Singleton {
         secondsLeft = 0;
         monitorsReverted();
     }
+    // A pointer option; its default removes it, so shell.json keeps only what was changed.
+    function setPointer(key, value, fallback) {
+        const next = Object.assign({}, pointer);
+        if (JSON.stringify(value) === JSON.stringify(fallback))
+            delete next[key];
+        else
+            next[key] = value;
+        save(Object.assign({}, current, {
+            pointer: next
+        }));
+    }
+    // Every pointer option back to its default (Settings → System → Advanced).
+    function resetPointer() {
+        save(Object.assign({}, current, {
+            pointer: {}
+        }));
+    }
+    function readDevices() {
+        deviceReader.request();
+    }
     function setBinds(list) {
         save(Object.assign({}, current, {
             binds: list
@@ -194,6 +221,19 @@ Singleton {
         }
         // Hyprland reloads settings.lua by itself; the layout it then uses is read again.
         onExited: activeLater.restart()
+    }
+    CoalescedProcess {
+        id: deviceReader
+        command: ["hyprctl", "devices", "-j"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                try {
+                    root.hasTouchpad = (JSON.parse(text).mice ?? []).some(mouse => String(mouse.name).includes("touchpad"));
+                } catch (failure) {
+                    root.hasTouchpad = false;
+                }
+            }
+        }
     }
     CoalescedProcess {
         id: monitorLister

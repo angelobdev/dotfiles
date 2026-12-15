@@ -14,7 +14,7 @@ ColumnLayout {
     property string title: ""
     readonly property Item focusItem: scroll
     // The keyboard: up and down pick a row, Space or Enter changes it, left and right adjust it.
-    readonly property var flat: Schema.forSection(section)
+    readonly property var flat: Schema.forSection(section).filter(option => shows(option))
     property int current: 0
     property var rows: ({})
     // The option reveal() centers once more at the next frame, "" when none.
@@ -24,6 +24,12 @@ ColumnLayout {
     // A row a section adds at the end of the card of one of its groups, by group name (Privacy → Launcher: Clear).
     property var groupRows: ({})
     spacing: 14
+    // An option for a touchpad shows only while one is connected.
+    function shows(option) {
+        return option.needs !== "touchpad" || HyprSettings.hasTouchpad;
+    }
+    Component.onCompleted: if (Schema.forSection(section).some(option => option.needs === "touchpad"))
+        HyprSettings.readDevices()
     function move(step) {
         current = Math.max(0, Math.min(flat.length - 1, current + step));
         const item = rows[flat[current].key];
@@ -116,7 +122,10 @@ ColumnLayout {
             width: scroll.availableWidth
             spacing: 18
             Repeater {
-                model: Schema.groups(root.section)
+                model: Schema.groups(root.section).map(group => ({
+                            name: group.name,
+                            options: group.options.filter(option => root.shows(option))
+                        })).filter(group => group.options.length > 0)
                 ColumnLayout {
                     id: group
                     required property var modelData

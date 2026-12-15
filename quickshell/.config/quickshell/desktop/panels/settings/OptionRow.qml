@@ -8,7 +8,8 @@ import "../../SettingsSchema.js" as Schema
 import "../../bar/ClockFormats.js" as ClockFormats
 
 // One shell option of SettingsSchema.js: its label (and hint), the control its type asks for, and Reset when
-// shell.json changes it. Every change goes through Config.set, which writes ~/.config/desktop/shell.json.
+// shell.json changes it. Every change goes through Config.set, which writes ~/.config/desktop/shell.json; a pointer
+// option goes through HyprSettings, which keeps it for Hyprland.
 Item {
     id: row
     required property var option
@@ -16,12 +17,21 @@ Item {
     property bool current: false
     // Text and time fields hand the focus back here when they are left.
     property Item keyTarget: null
-    readonly property var value: Config[option.key]
-    readonly property bool changed: Config.isSet(option.key)
+    readonly property var value: option.pointer ? (HyprSettings.pointer[option.key] ?? option.fallback) : Config[option.key]
+    readonly property bool changed: option.pointer ? HyprSettings.pointer[option.key] !== undefined : Config.isSet(option.key)
     implicitWidth: line.implicitWidth
     implicitHeight: line.implicitHeight
     function apply(value) {
-        Config.set(option.key, value, option.fallback);
+        if (option.pointer)
+            HyprSettings.setPointer(option.key, value, option.fallback);
+        else
+            Config.set(option.key, value, option.fallback);
+    }
+    function reset() {
+        if (option.pointer)
+            HyprSettings.setPointer(option.key, option.fallback, option.fallback);
+        else
+            Config.reset(option.key);
     }
     // Space or Enter: a switch flips, a choice moves to the next one, a field takes the focus.
     function activate() {
@@ -62,6 +72,8 @@ Item {
         return option.unit ? (option.unit === "×" || option.unit === "%" ? text + option.unit : text + " " + option.unit) : text;
     }
     function choiceLabel(name) {
+        if (option.labels)
+            return I18n.tr(Schema.choiceKey(option, name));
         if (option.assist)
             return Assist.catalog[name]?.label ?? name;
         if (option.clock)
@@ -101,8 +113,8 @@ Item {
             visible: row.changed
             compact: true
             text: I18n.tr("settings.reset")
-            tooltip: I18n.tr("settings.resetHint", [row.shown(row.option.fallback === "" ? "—" : row.option.fallback)])
-            onClicked: Config.reset(row.option.key)
+            tooltip: I18n.tr("settings.resetHint", [row.option.labels ? row.choiceLabel(row.option.fallback) : row.shown(row.option.fallback === "" ? "—" : row.option.fallback)])
+            onClicked: row.reset()
         }
         Loader {
             id: control

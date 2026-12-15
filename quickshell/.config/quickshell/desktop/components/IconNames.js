@@ -39,6 +39,7 @@ var names = {
     "hotspot": ["network-wireless-hotspot-symbolic"],
     "image": ["image-x-generic-symbolic"],
     "keyboard": ["input-keyboard-symbolic"],
+    "mouse": ["input-mouse-symbolic", "input-touchpad-symbolic"],
     "leaf": ["power-profile-power-saver-symbolic"],
     "lock": ["system-lock-screen-symbolic", "changes-prevent-symbolic"],
     "logout": ["system-log-out-symbolic"],

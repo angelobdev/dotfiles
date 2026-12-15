@@ -1,5 +1,7 @@
 local shell = require("config.util").shell
 
+local M = {}
+
 -- The keyboard layout the system has (localectl set-x11-keymap writes it for X11 and Wayland sessions alike), else
 -- the console's keymap, else us. ~/.config/desktop/hypr.lua can set another one.
 local function system_layout()
@@ -27,6 +29,7 @@ end
 
 local layout, variant = system_layout()
 
+-- The pointer defaults of Settings → Mouse & Touchpad (SettingsSchema.js) are these values: change both together.
 hl.config({
     input = {
         kb_layout = layout,
@@ -45,6 +48,35 @@ hl.config({
         middle_click_paste = false
     }
 })
+
+-- The touchpad's own settings from Settings → Mouse & Touchpad (settings.lua, written by hyprsettings.py): its
+-- speed, acceleration, switch and scroll method, which input would give every pointer. Set on each touchpad by
+-- name: those Hyprland lists now, and those connected when the settings were saved (known), as Hyprland may not
+-- list devices yet when it loads its configuration at login.
+function M.touchpads(fields, known)
+    local names = {}
+    for _, name in ipairs(known or {}) do
+        names[name] = true
+    end
+    for _, device in ipairs(hl.get_devices and hl.get_devices() or {}) do
+        local name = device.name
+        if device.type == "pointer" and type(name) == "string" and name:find("touchpad", 1, true) then
+            names[name] = true
+        end
+    end
+    local sorted = {}
+    for name in pairs(names) do
+        sorted[#sorted + 1] = name
+    end
+    table.sort(sorted)
+    for _, name in ipairs(sorted) do
+        local spec = { name = name }
+        for key, value in pairs(fields) do
+            spec[key] = value
+        end
+        hl.device(spec)
+    end
+end
 
 hl.gesture({
     fingers = 3,
@@ -86,3 +118,5 @@ hl.gesture({
         hl.exec_cmd(shell .. " zoom out")
     end
 })
+
+return M

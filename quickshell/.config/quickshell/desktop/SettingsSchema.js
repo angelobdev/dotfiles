@@ -6,7 +6,11 @@
 // catalogs; settings.hints.<key> adds a line under the label when it exists (hint: true), and
 // settings.placeholders.<key> is the text of an empty text field (placeholder: true).
 // type: bool (switch), number (slider: min, max, step, unit), choice (options; labels from the assist
-// catalog with assist: true, the clock itself in that format with clock: true), text, time (HH:MM).
+// catalog with assist: true, the clock itself in that format with clock: true, settings.choices.<key>.<name>
+// with labels: true), text, time (HH:MM).
+// pointer: true keeps an option for Hyprland under "hyprland" → "pointer" in shell.json (services/HyprSettings.qml,
+// rendered by hyprsettings.py), not as a property of Config.qml; its default is config/input.lua's. needs: "touchpad"
+// shows it only while a touchpad is connected.
 // Options left out are lists and maps (dock pins, Control Center modules, DNS presets, assist pages…),
 // still set in ~/.config/desktop/shell.json by hand.
 const options = [
@@ -50,6 +54,22 @@ const options = [
     { key: "oskLearning", section: "keyboard", group: "osk", type: "bool", fallback: true, hint: true },
     { key: "oskTouchStats", section: "keyboard", group: "osk", type: "bool", fallback: true, hint: true },
     // Tablet and touch
+    { key: "mousePrimary", section: "mouse", group: "mouse", type: "choice", fallback: "left", options: ["left", "right"], labels: true, pointer: true, hint: true },
+    { key: "mouseSpeed", section: "mouse", group: "mouse", type: "number", fallback: 0, min: -1, max: 1, step: 0.1, pointer: true },
+    { key: "mouseAcceleration", section: "mouse", group: "mouse", type: "bool", fallback: true, pointer: true, hint: true },
+    { key: "mouseNaturalScroll", section: "mouse", group: "mouse", type: "bool", fallback: false, pointer: true, hint: true },
+    { key: "mouseScrollSpeed", section: "mouse", group: "mouse", type: "number", fallback: 1, min: 0.2, max: 3, step: 0.1, unit: "×", pointer: true },
+    { key: "middleClickPaste", section: "mouse", group: "mouse", type: "bool", fallback: false, pointer: true, hint: true },
+    { key: "touchpadEnabled", section: "mouse", group: "touchpad", type: "bool", fallback: true, pointer: true, needs: "touchpad", hint: true },
+    { key: "touchpadSpeed", section: "mouse", group: "touchpad", type: "number", fallback: 0, min: -1, max: 1, step: 0.1, pointer: true, needs: "touchpad" },
+    { key: "touchpadTapToClick", section: "mouse", group: "touchpad", type: "bool", fallback: false, pointer: true, needs: "touchpad", hint: true },
+    { key: "touchpadTapAndDrag", section: "mouse", group: "touchpad", type: "bool", fallback: true, pointer: true, needs: "touchpad", hint: true },
+    { key: "touchpadDragLock", section: "mouse", group: "touchpad", type: "bool", fallback: false, pointer: true, needs: "touchpad", hint: true },
+    { key: "touchpadClickMethod", section: "mouse", group: "touchpad", type: "choice", fallback: "fingers", options: ["fingers", "areas"], labels: true, pointer: true, needs: "touchpad", hint: true },
+    { key: "touchpadNaturalScroll", section: "mouse", group: "touchpad", type: "bool", fallback: true, pointer: true, needs: "touchpad", hint: true },
+    { key: "touchpadScrollMethod", section: "mouse", group: "touchpad", type: "choice", fallback: "twoFinger", options: ["twoFinger", "edge"], labels: true, pointer: true, needs: "touchpad" },
+    { key: "touchpadScrollSpeed", section: "mouse", group: "touchpad", type: "number", fallback: 1, min: 0.2, max: 3, step: 0.1, unit: "×", pointer: true, needs: "touchpad" },
+    { key: "touchpadDisableWhileTyping", section: "mouse", group: "touchpad", type: "bool", fallback: true, pointer: true, needs: "touchpad" },
     { key: "touchScale", section: "tablet", group: "touch", type: "number", fallback: 1.25, min: 1, max: 1.6, step: 0.05, unit: "×", hint: true },
     { key: "assistLongPress", section: "tablet", group: "touch", type: "choice", fallback: "keyboard", assist: true,
       options: ["keyboard", "assistant", "launcher", "overview", "controls", "notifications", "window"] },
@@ -69,6 +89,9 @@ function hintKey(option) {
 }
 function placeholderKey(option) {
     return "settings.placeholders." + option.key;
+}
+function choiceKey(option, name) {
+    return "settings.choices." + option.key + "." + name;
 }
 function groupKey(group) {
     return "settings.groups." + group;

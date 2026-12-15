@@ -3,10 +3,13 @@
 import json
 from pathlib import Path
 import re
+import sys
 import unittest
 
 REPO = Path(__file__).resolve().parents[2]
 SHELL = REPO / 'quickshell/.config/quickshell/desktop'
+sys.path.insert(0, str(REPO / 'shell/.local/libexec/desktop'))
+import hyprsettings  # noqa: E402
 
 
 def schema():
@@ -49,6 +52,8 @@ class SchemaTests(unittest.TestCase):
 
     def test_defaults_match_config(self):
         for option in self.options:
+            if option.get('pointer'):
+                continue
             self.assertIn(option['key'], self.defaults, option['key'])
             self.assertEqual(option['fallback'], self.defaults[option['key']], option['key'])
 
@@ -77,6 +82,8 @@ class SchemaTests(unittest.TestCase):
                 keys.add(f'settings.hints.{option["key"]}')
             if option.get('placeholder'):
                 keys.add(f'settings.placeholders.{option["key"]}')
+            if option.get('labels'):
+                keys |= {f'settings.choices.{option["key"]}.{name}' for name in option['options']}
         for name, catalog in self.catalogs.items():
             for key in sorted(keys):
                 self.assertIsInstance(lookup(catalog, key), str, f'{name}: {key}')
@@ -84,6 +91,36 @@ class SchemaTests(unittest.TestCase):
         hinted = {option['key'] for option in self.options if option.get('hint')}
         for name, catalog in self.catalogs.items():
             self.assertEqual(set(catalog['settings']['hints']), hinted, name)
+
+    def test_pointer_options_are_what_hyprsettings_renders(self):
+        pointer = {option['key']: option for option in self.options if option.get('pointer')}
+        self.assertEqual(set(pointer), set(hyprsettings.POINTER))
+        for key, option in pointer.items():
+            kind = hyprsettings.POINTER[key][2]
+            for value in option.get('options', []) + [option['fallback']]:
+                self.assertIsNotNone(hyprsettings.pointer_value(kind, value), key)
+            if option['type'] == 'number':
+                self.assertEqual((option['min'], option['max']), kind, key)
+
+    def test_pointer_defaults_are_those_of_input_lua(self):
+        # What config/input.lua sets: each option's default renders the same value (the others are Hyprland's own).
+        text = (REPO / 'hypr/.config/hypr/config/input.lua').read_text(encoding='utf-8')
+        config = text[text.index('hl.config({'):text.index('\n})', text.index('hl.config({'))]
+        touchpad = config[config.index('touchpad = {'):]
+        literal = {'true': True, 'false': False}
+        checked = 0
+        for option in self.options:
+            if not option.get('pointer'):
+                continue
+            place, name, kind = hyprsettings.POINTER[option['key']]
+            scope = {'input': config.replace(touchpad, ''), 'touchpad': touchpad, 'misc': config}.get(place)
+            found = re.search(rf'\b{name} = (true|false|-?[0-9.]+)', scope or '')
+            if found:
+                expected = literal.get(found[1], None)
+                expected = float(found[1]) if expected is None else expected
+                self.assertEqual(hyprsettings.pointer_value(kind, option['fallback']), expected, option['key'])
+                checked += 1
+        self.assertGreaterEqual(checked, 6)
 
     def test_every_section_is_in_the_sidebar(self):
         panel = (SHELL / 'panels/settings/SettingsSections.js').read_text(encoding='utf-8')

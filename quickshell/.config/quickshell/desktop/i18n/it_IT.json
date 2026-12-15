@@ -1103,7 +1103,9 @@
       "osk": "Tastiera a schermo",
       "touch": "Tocco",
       "clipboard": "Clipboard",
-      "recording": "Registrazione schermo"
+      "recording": "Registrazione schermo",
+      "mouse": "Mouse",
+      "touchpad": "Touchpad"
     },
     "hints": {
       "barClockFormat": "Un clic destro sull’orologio li fa scorrere.",
@@ -1125,7 +1127,17 @@
       "oskTouchStats": "Solo i totali di quanto i tocchi cadono lontano da ogni tasto, mai quale tasto o quando.",
       "touchScale": "In modalità tablet barra, pulsanti, righe e icone del dock crescono di tanto.",
       "clipboardEnabled": "Testi e immagini che copi, tenuti su questo computer.",
-      "launcherHistory": "Dal launcher e dal dock, tenute su questo computer, perché il launcher le mostri per prime."
+      "launcherHistory": "Dal launcher e dal dock, tenute su questo computer, perché il launcher le mostri per prime.",
+      "mousePrimary": "Il pulsante per fare clic; l'altro apre i menu. Vale anche per il touchpad.",
+      "mouseAcceleration": "I movimenti rapidi portano il puntatore più lontano. Disattivata: si sposta esattamente quanto il mouse.",
+      "mouseNaturalScroll": "Il contenuto si muove con la rotella, come su uno schermo touch.",
+      "middleClickPaste": "Il pulsante centrale incolla l'ultimo testo selezionato.",
+      "touchpadEnabled": "Disattivato: il puntatore si muove solo con un mouse.",
+      "touchpadTapToClick": "Un tocco fa clic; un tocco con due dita apre i menu.",
+      "touchpadTapAndDrag": "Tocca, poi tocca di nuovo e tieni premuto per trascinare.",
+      "touchpadDragLock": "Il trascinamento continua per un attimo dopo aver sollevato il dito, per arrivare più lontano.",
+      "touchpadClickMethod": "Fai clic con due dita, oppure premi l'angolo in basso a destra.",
+      "touchpadNaturalScroll": "Il contenuto si muove con le dita, come su uno schermo touch."
     },
     "hypr": {
       "add": "Aggiungi una scorciatoia",
@@ -1230,7 +1242,23 @@
       "clipboardEnabled": "Tieni una cronologia della clipboard",
       "clipboardMaxItems": "Elementi conservati",
       "launcherHistory": "Ricorda le app che apri",
-      "recordingFramerate": "Fotogrammi al secondo"
+      "recordingFramerate": "Fotogrammi al secondo",
+      "mousePrimary": "Pulsante principale",
+      "mouseSpeed": "Velocità del puntatore",
+      "mouseAcceleration": "Accelerazione del mouse",
+      "mouseNaturalScroll": "Scorrimento naturale",
+      "mouseScrollSpeed": "Velocità di scorrimento",
+      "middleClickPaste": "Incolla con il clic centrale",
+      "touchpadEnabled": "Touchpad",
+      "touchpadSpeed": "Velocità del puntatore",
+      "touchpadTapToClick": "Tocca per fare clic",
+      "touchpadTapAndDrag": "Tocca e trascina",
+      "touchpadDragLock": "Blocco del trascinamento",
+      "touchpadClickMethod": "Clic secondario",
+      "touchpadNaturalScroll": "Scorrimento naturale",
+      "touchpadScrollMethod": "Scorrimento",
+      "touchpadScrollSpeed": "Velocità di scorrimento",
+      "touchpadDisableWhileTyping": "Disattiva durante la digitazione"
     },
     "pageDetailsHint": "Ctrl+F|cerca nelle impostazioni; Esc|indietro",
     "pageHint": "Ctrl+F|cerca nelle impostazioni; Esc|chiudi",
@@ -1263,7 +1291,8 @@
           "plugins": "plugin, plugin di hyprland, hyprspace, hyprgrass, hyprglass, hyprcapture, hyprbars, barre del titolo, ricompila, cache di compilazione",
           "profiles": "installer, installa, rimuovi, pacchetti, app, gaming, giochi, componenti",
           "updates": "update, aggiorna, aggiornamento, pacchetti, flatpak, software, cerca aggiornamenti"
-        }
+        },
+        "mouse": "mouse, touchpad, trackpad, puntatore, velocità, sensibilità, accelerazione, scorrimento, scorrere, rotella, tocco, tocca, clic, mancino, pulsanti"
       },
       "noResults": "Nessuna impostazione corrisponde a “%1”",
       "placeholder": "Cerca nelle impostazioni…",
@@ -1282,7 +1311,8 @@
       "sound": "Audio",
       "system": "Sistema",
       "tablet": "Tablet e touch",
-      "apps": "App"
+      "apps": "App",
+      "mouse": "Mouse e touchpad"
     },
     "sidebar": {
       "connections": "Connessioni",
@@ -1457,7 +1487,21 @@
       "clearAll": "Rimuovi tutto…",
       "clearAllConfirm": "Rimuovi tutto: la prossima ricompilazione compila ogni plugin"
     },
-    "timePlaceholder": "HH:MM"
+    "timePlaceholder": "HH:MM",
+    "choices": {
+      "mousePrimary": {
+        "left": "Sinistro",
+        "right": "Destro"
+      },
+      "touchpadClickMethod": {
+        "fingers": "Due dita",
+        "areas": "Angolo"
+      },
+      "touchpadScrollMethod": {
+        "twoFinger": "Due dita",
+        "edge": "Bordo"
+      }
+    }
   },
   "sharing": {
     "chooseSourceHint": "Scegli il monitor o la finestra da rendere visibile all’applicazione.",

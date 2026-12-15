@@ -1103,7 +1103,9 @@
       "osk": "On-screen keyboard",
       "touch": "Touch",
       "clipboard": "Clipboard",
-      "recording": "Screen recording"
+      "recording": "Screen recording",
+      "mouse": "Mouse",
+      "touchpad": "Touchpad"
     },
     "hints": {
       "barClockFormat": "A right click on the clock steps through these.",
@@ -1125,7 +1127,17 @@
       "oskTouchStats": "Only totals of how far touches land from each key, never which key or when.",
       "touchScale": "In tablet mode the bar, buttons, rows and dock icons grow by this much.",
       "clipboardEnabled": "Text and images you copy, kept on this computer.",
-      "launcherHistory": "From the launcher and the dock, kept on this computer, so the launcher lists them first."
+      "launcherHistory": "From the launcher and the dock, kept on this computer, so the launcher lists them first.",
+      "mousePrimary": "The button for clicking; the other one opens menus. For the touchpad too.",
+      "mouseAcceleration": "Fast movements take the pointer further. Off: it moves exactly as far as the mouse.",
+      "mouseNaturalScroll": "The content moves with the wheel, as on a touch screen.",
+      "middleClickPaste": "The middle button pastes the text selected last.",
+      "touchpadEnabled": "Off: only a mouse moves the pointer.",
+      "touchpadTapToClick": "A tap clicks; a tap with two fingers opens menus.",
+      "touchpadTapAndDrag": "Tap, then tap again and hold to drag.",
+      "touchpadDragLock": "A drag goes on for a moment after the finger is lifted, to reach further.",
+      "touchpadClickMethod": "Click with two fingers, or press the bottom right corner.",
+      "touchpadNaturalScroll": "The content moves with the fingers, as on a touch screen."
     },
     "hypr": {
       "add": "Add a shortcut",
@@ -1230,7 +1242,23 @@
       "clipboardEnabled": "Keep a clipboard history",
       "clipboardMaxItems": "Items kept",
       "launcherHistory": "Remember the apps you open",
-      "recordingFramerate": "Frame rate"
+      "recordingFramerate": "Frame rate",
+      "mousePrimary": "Primary button",
+      "mouseSpeed": "Pointer speed",
+      "mouseAcceleration": "Mouse acceleration",
+      "mouseNaturalScroll": "Natural scrolling",
+      "mouseScrollSpeed": "Scroll speed",
+      "middleClickPaste": "Middle-click paste",
+      "touchpadEnabled": "Touchpad",
+      "touchpadSpeed": "Pointer speed",
+      "touchpadTapToClick": "Tap to click",
+      "touchpadTapAndDrag": "Tap and drag",
+      "touchpadDragLock": "Drag lock",
+      "touchpadClickMethod": "Secondary click",
+      "touchpadNaturalScroll": "Natural scrolling",
+      "touchpadScrollMethod": "Scrolling",
+      "touchpadScrollSpeed": "Scroll speed",
+      "touchpadDisableWhileTyping": "Disable while typing"
     },
     "pageDetailsHint": "Ctrl+F|search settings; Esc|back",
     "pageHint": "Ctrl+F|search settings; Esc|close",
@@ -1263,7 +1291,8 @@
           "plugins": "plugin, hyprland plugins, hyprspace, hyprgrass, hyprglass, hyprcapture, hyprbars, title bars, rebuild, build cache",
           "profiles": "installer, install, remove, packages, apps, gaming, components",
           "updates": "update, upgrade, packages, flatpak, software, check for updates"
-        }
+        },
+        "mouse": "mouse, touchpad, trackpad, pointer, speed, sensitivity, acceleration, scroll, scrolling, wheel, tap, click, left-handed, buttons"
       },
       "noResults": "No setting matches “%1”",
       "placeholder": "Search settings…",
@@ -1282,7 +1311,8 @@
       "sound": "Sound",
       "system": "System",
       "tablet": "Tablet and touch",
-      "apps": "Apps"
+      "apps": "Apps",
+      "mouse": "Mouse and touchpad"
     },
     "sidebar": {
       "connections": "Connections",
@@ -1457,7 +1487,21 @@
       "clearAll": "Remove all…",
       "clearAllConfirm": "Remove all: the next rebuild compiles every plugin"
     },
-    "timePlaceholder": "HH:MM"
+    "timePlaceholder": "HH:MM",
+    "choices": {
+      "mousePrimary": {
+        "left": "Left",
+        "right": "Right"
+      },
+      "touchpadClickMethod": {
+        "fingers": "Two fingers",
+        "areas": "Corner"
+      },
+      "touchpadScrollMethod": {
+        "twoFinger": "Two fingers",
+        "edge": "Edge"
+      }
+    }
   },
   "sharing": {
     "chooseSourceHint": "Choose the display or window to share with the application.",
