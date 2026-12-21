@@ -61,6 +61,16 @@ hl.window_rule({
     center = true,
 })
 
+-- Zen Browser opens its settings in a window of their own (ZenSettings, a "Zen:Settings" dialog titled
+-- "Settings" in every locale it ships, Italian included); browser windows start as "Zen Browser".
+hl.window_rule({
+    name = "zen-settings",
+    match = { class = "^zen$", initial_title = "^Settings$" },
+    float = true,
+    size = { "monitor_w*0.45", "monitor_h*0.7" },
+    center = true,
+})
+
 -- Floating windows keep their pixel size and place when the usable area of a monitor changes (rotation in
 -- tablet mode, a new scale, the docked on-screen keyboard reserving the bottom): a floating window that no
 -- longer fits there moves in and shrinks to fit, inside the area left by the bar and the keyboard.
