@@ -4,6 +4,26 @@ What changed in each release of the desktop. The desktop shows the sections of t
 
 Releases are `vMAJOR.MINOR.PATCH`: a new minor version brings new features, a patch only fixes, and a new major version changes something you may have to act on (said in its notes). How a release is made: [Releasing](docs/development/releasing.md).
 
+## v2.0.0 - 2026-12-22
+
+**`Super + A` no longer opens the AI assistant.** It is now on `Super + C` and on the Copilot key, and `Super + A` opens the new shelf. To keep the assistant on `Super + A`, put this in `~/.config/desktop/hypr.lua`; the last line gives the shelf `Super + S`:
+
+```lua
+hl.unbind("SUPER + A")
+hl.bind("SUPER + A", hl.dsp.exec_cmd(os.getenv("HOME") .. "/.local/bin/desktop-ai"), { description = "AI assistant" })
+hl.bind("SUPER + S", function() desktop_shelf_toggle() end, { description = "Shelf" })
+```
+
+### Added
+
+- **The shelf.** Keep a few windows one key away from any workspace, such as your notes or a reference picture. `Super + Shift + A` puts the active window on the shelf, or takes it back out, and `Super + A` drops the shelf down over whatever you are doing. `Super + A` again, a click outside or a workspace change hides it, and its apps keep running. It works without the AI Assistant installed too.
+- **The Copilot key** opens the AI assistant, on keyboards that have one.
+
+### Changed
+
+- The AI assistant opens with `Super + C` instead of `Super + A`.
+- `Super + Shift + A` puts windows on the shelf instead of into the assistant console. It still takes a window out of the console.
+
 ## v1.12.0 - 2026-12-21
 
 ### Added
