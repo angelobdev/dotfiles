@@ -71,3 +71,5 @@ Completed items indicate features present in the code; outstanding hardware chec
 - [x] GNOME's top bar follows the bar style of Appearance (2026-12-15): extension `desktop-bar@dotfiles`, turned on once by `desktop-theme`.
 - [ ] GNOME bar: loads at a GNOME login, and each style works with Blur my Shell's panel blur off (2026-12-15). Still to see: the overview, the lock screen, a light theme.
 - [ ] Mouse and touchpad: try each option by hand (the touchpad's own speed and switch per device, edge scrolling, drag lock), a touchpad present at login, and a computer without one (group hidden).
+- [x] Shelf (#300, 2026-12-22): `Super + A` drops down the windows put there with `Super + Shift + A`, over any workspace; the assistant moved to `Super + C` and the Copilot key.
+- [ ] Shelf: try a click and a tap outside, two monitors and tablet mode.

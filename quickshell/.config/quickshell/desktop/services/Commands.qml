@@ -81,6 +81,8 @@ Singleton {
     readonly property var settingsIndex: SettingsSearch.entries(key => I18n.tr(key), SettingsSections.sections.filter(section => !section.unit || Installed.has(section.unit)))
     // Modifiers first, in the order of Hints.
     function keycaps(bind) {
+        if (BindKeys.isCopilot(bind))
+            return [I18n.tr("keys.copilot")];
         const caps = [];
         for (const [mask, key] of [[64, "hints.keys.super"], [4, "hints.keys.ctrl"], [1, "hints.keys.shift"], [8, "hints.keys.alt"], [128, "hints.keys.altgr"]])
             if ((bind.modmask & mask) !== 0)

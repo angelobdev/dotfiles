@@ -37,8 +37,9 @@ NetworkManager, BlueZ, PipeWire/WirePlumber, UPower, Polkit, and power-profiles-
 | `Super + Alt + Enter` / `Super + Alt + Shift + F` | Terminal / Files in the folder of the focused terminal (its shell's working directory); elsewhere, as the keys above |
 | Settings → Apps | The browser, password manager and file manager keys bring the app forward when a window of it is open (the most recently used), and open it otherwise. The app each of the four keys opens: one of the installed apps of its kind, the default, or a command typed by hand; read at every press, so a change applies at once. The browser and the file manager are also what other apps open links and folders with (`xdg-open`), and **Open files** chooses the apps for text, images, PDF, video, music and mail the same way: each list holds the installed apps that declare those files, and a choice is written to `~/.config/mimeapps.list`. Where nothing was chosen there, each login sets the desktop's own: Files for folders, Loupe, Papers, Showtime and the browser chosen here (`apps.py defaults`); a default chosen before, by Settings or by an app, is kept |
 | `Alt + Tab` / `Alt + Shift + Tab` | Window switcher: thumbnails of the windows from the most recently used, on the focused monitor; Tab, Shift + Tab or the arrows move, releasing the left `Alt` (or `Return`) focuses the selected one and moves the pointer onto it, `Esc`, any other key or a click outside cancels, a click on a thumbnail picks it. Windows on special workspaces (the assistant console) are left out, minimized ones excepted: choosing one restores it |
-| `Super + A` | AI assistant: the drop-down console with the primary coding agent (Settings → Assistant; Claude Code: hold `Space` to dictate); a click or tap outside closes it |
-| `Super + Shift + A` | Move the active window into the assistant console, or back out |
+| `Super + C` / `Copilot` | AI assistant: the drop-down console with the primary coding agent (Settings → Assistant; Claude Code: hold `Space` to dictate); a click or tap outside closes it |
+| `Super + A` | [Shelf](#shelf): the windows you put there, over any workspace; again, a click or tap outside or a workspace change hides it |
+| `Super + Shift + A` | Move the active window onto the shelf, or back out |
 | `Super + Q` | Close window |
 | `Super + O` | Pop the window out: floating, 60% × 65% of the screen, centred and pinned on every workspace; again puts it back as it was |
 | `Super + Backspace` | Window transparency: the window at 85% opacity, focused or not; again makes it opaque |
@@ -131,6 +132,12 @@ In `Config.qml`: `minimumWorkspaces: 2` (minimum 2, maximum 10), `workspaceScrol
 Floating windows work as on other desktops (`config/windows.lua`). Those without a title bar of their own get one with the [hyprbars](plugins.md#behavior) plugin: minimize, maximize and close, drag to move, double click to maximize. GTK apps, browsers and Electron keep theirs, with the same three buttons (`desktop-theme` sets GNOME's `button-layout` to `appmenu:minimize,maximize,close`). Every edge resizes the window under the pointer, without `Super`. Maximize fills the screen between the bar and the dock and a second press gives the window its size and place back; on a tiled window an application's own maximize does nothing, since its tile is its place.
 
 Minimize (the button, `Super + H`, the window menu of the bar or the global menu) hides the window in the special workspace `special:minimized`. Its app stays in the dock with a fainter dot; a click on it, the window in its menu (marked "minimized") or the window in `Alt + Tab` brings it back to the workspace it left, which comes to the front. Where each window came from survives a reload of the configuration (`$XDG_RUNTIME_DIR/desktop-minimized`).
+
+## Shelf
+
+`Super + A` drops the shelf down over any workspace: the windows you put there, such as the notes you take from several workspaces or a reference picture. `Super + Shift + A` puts the active window on it, without showing it, or takes a shelf window back to the workspace below. Several windows sit side by side. It hides with `Super + A` again, a click or tap outside, or a workspace change; its windows keep running. Empty it does not open, and an OSD names the keys that put a window there.
+
+It is the special workspace `shelf`, laid out and dimmed as the [assistant console](../features/ai-assistant.md#how-it-is-wired) (`config/console.lua`), and works without the assistant. An app opened while the shelf is shown goes to the workspace below and hides it; dialogs and new windows of an app already on the shelf stay. Its windows are not in `Alt + Tab`. To use other keys, see [your own settings](configuration.md#your-own-settings).
 
 ## Dock
 

@@ -188,7 +188,7 @@ hl.animation({
     style = "slidefadevert 20%"
 })
 
--- The assistant console (console.lua) drops down from the bar and goes back up.
+-- The assistant console and the shelf (console.lua) drop down from the bar and go back up.
 hl.animation({
     leaf = "specialWorkspaceIn",
     enabled = true,

@@ -159,6 +159,9 @@ Singleton {
                 // The layout of a workspace (config/workspace_layouts.lua) says which one it is now.
                 if (words[1] === "workspaceLayout")
                     root.showState(words[2] === "scrolling" ? "split" : words[2] === "floating" ? "window" : "overview", I18n.tr("bindings.workspaceLayout"), I18n.tr(root.layoutKey(words[2])));
+                else if (words[1] === "shelfEmpty")
+                    // Super + A with nothing on the shelf (config/console.lua): the keys that put a window there.
+                    root.showState("window", I18n.tr("shelf.empty"), (Commands.shortcuts["Shelf · move window in or out"] ?? []).length > 0 ? I18n.tr("shelf.emptyHint", [Commands.shortcuts["Shelf · move window in or out"].join(" + ")]) : "");
                 else if (trick)
                     root.showState(trick.icon, I18n.tr(trick.title), I18n.tr(words[2] === "on" ? "common.on" : "common.off"));
             } else if (event.name === "activelayout") {

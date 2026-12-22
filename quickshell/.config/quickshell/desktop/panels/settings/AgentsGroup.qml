@@ -6,7 +6,7 @@ import "../../services"
 import "../theming"
 
 // Settings → Assistant: the coding agents of agents.py (one JSON file each), installed from here in the background
-// (jobs.py, with their output here), and the primary one that Super + A opens.
+// (jobs.py, with their output here), and the primary one that Super + C opens.
 ColumnLayout {
     id: root
     Layout.fillWidth: true

@@ -102,7 +102,7 @@ Singleton {
         }
     }
     readonly property int minimumWorkspaces: pick("minimumWorkspaces", 2)
-    // The coding agent Super + A opens (an id of agents.py, Settings → Assistant); "" picks the first installed.
+    // The coding agent Super + C opens (an id of agents.py, Settings → Assistant); "" picks the first installed.
     readonly property string aiPrimary: pick("aiPrimary", "")
     readonly property bool workspaceScroll: pick("workspaceScroll", true)
     // Numbers in the workspace pills of the bar instead of bare dots.

@@ -70,7 +70,7 @@ DESCRIPTIONS = {
     'utils.msfonts': '7zip, for desktop-msfonts: the Microsoft fonts from your own Windows ISO.',
     'utils.snapshots': 'snapper: a snapshot of the root before and after each system update, when / is btrfs.',
     'utils.printing': 'CUPS with the printers the network announces (driverless IPP), found through Avahi.',
-    'assistant': 'The AI Assistant: Super + A, its bar icon and Settings section, and the Herdr app and herdr-core in ~/.local.',
+    'assistant': 'The AI Assistant: Super + C, its bar icon and Settings section, and the Herdr app and herdr-core in ~/.local.',
     'containers': 'Docker (moby-engine, docker-compose, the docker group).',
     'radio': 'The Radio panel (Super + M): mpv on MPRIS, yt-dlp, Qt Multimedia for its video (and ytfzf on Arch).',
     'gaming': 'Games: Steam, its HiDPI launcher and gamescope, one by one.',

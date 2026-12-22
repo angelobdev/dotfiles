@@ -46,7 +46,7 @@ It looks for the file by its sha256 (in the SoftPaq it is `Driver/IshHeciExtensi
 A round floating button on the built-in display, for reaching the shell by touch. It appears with tablet mode and goes away in laptop mode; a three-finger long press (or `desktop-shell assist show|hide|toggle`) shows or hides it at any time, until the posture changes again.
 - **Drag** it with a finger or the mouse: it snaps to the nearer side edge, and the place is remembered for each monitor and orientation. After 3 seconds untouched it fades and slides halfway into the edge.
 - **Tap** opens a menu of large buttons beside it, in three pages chosen at its top, so that what laptop mode reaches with shortcuts is a tap away:
-  - **Apps:** Keyboard, AI assistant (as `Super + A`), Apps, Dock, Overview, Notifications, Control Center, Previous / Next workspace (one step along the bar's workspaces, empty ones included).
+  - **Apps:** Keyboard, AI assistant (as `Super + C`), Apps, Dock, Overview, Notifications, Control Center, Previous / Next workspace (one step along the bar's workspaces, empty ones included).
   - **Window** (the active window): Close, Fullscreen, Floating, Split direction, Move left / right, To previous / next workspace.
   - **System:** Screenshot of an area or of the display (HyprCapture editor), Record screen, Clipboard, Theming, Wallpaper, Next wallpaper, Shortcuts and gestures, Lock, Session, Rotation lock (only where there is an accelerometer).
   A tap outside closes it; `desktop-shell assist menu [apps|window|system]` opens it from scripts.

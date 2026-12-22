@@ -14,6 +14,16 @@ Files outside this repository hold what is yours, so `git pull` (or **Repository
   hl.monitor({ output = "DP-1", mode = "preferred", position = "auto", scale = 1.25 })
   ```
 
+  A shortcut of the desktop moves to other keys with `hl.unbind`, then `hl.bind`: without the `unbind` both actions run. The assistant on `Super + A` and the [shelf](interface.md#shelf) on `Super + S`, for example:
+
+  ```lua
+  hl.unbind("SUPER + A")
+  hl.bind("SUPER + A", hl.dsp.exec_cmd(os.getenv("HOME") .. "/.local/bin/desktop-ai"), { description = "AI assistant" })
+  hl.bind("SUPER + S", function() desktop_shelf_toggle() end, { description = "Shelf" })
+  ```
+
+  `desktop_shelf_move()` is what `Super + Shift + A` runs.
+
 - `~/.config/desktop/shell.json`: options of the shell by name, with the defaults and their meaning in `Config.qml` (every option this guide names as "in `Config.qml`"). The shell reads it again on save. **Settings** (`Super + Ctrl + Space`) writes it too, for the options it shows in Desktop, Apps (`defaultApps`: the terminal, browser, password manager and file manager of the shortcuts, each a desktop entry id such as `"zen-browser.desktop"` or a command such as `"foot"`), Keyboard, Tablet and touch, Power, Privacy and Assistant (the primary agent): only values that differ from the default, other keys left as they are, and **Reset** removes one. While the file is not valid JSON, Settings shows a warning and writes nothing. **Settings → System → Advanced** opens this folder and both files, shows `hyprctl configerrors`, and puts every option Settings shows back to its default (after a second press). Lists and maps (dock pins, Control Center modules, DNS presets, assist pages…) are still set here by hand. A value of another type than the default is ignored, with a warning in `qs log -p ~/.config/quickshell/desktop`.
 
   ```json

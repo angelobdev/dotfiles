@@ -467,14 +467,14 @@ notes = ['Snapshots of / come with each system update (btrfs only): sudo snapper
 default = false
 packages = ['cups', 'cups-filters', 'cups-browsed', 'avahi', 'nss-mdns', 'system-config-printer']
 services = ['cups.service', 'cups-browsed.service', 'avahi-daemon.service']
-# The AI Assistant: the Settings section, Super + A and the bar icon need it (the shell hides them without it). Its
+# The AI Assistant: the Settings section, Super + C and the bar icon need it (the shell hides them without it). Its
 # console is herdr (https://herdr.dev, Apache-2.0): the Herdr app and herdr-core, for any coding agent
 # (docs/features/ai-assistant.md). Put where their own installers put them (releases.herdr.dev/app/install.sh), from
 # the same release archives, checked against these sha256; after that the app updates itself and hc update the core.
 [fedora.assistant]
 notes = [
     'Install a coding agent (Claude Code, Codex, Antigravity CLI) in Settings → Assistant',
-    'Herdr: Super + A opens it as the assistant console; pick the agent it starts in Settings → Assistant',
+    'Herdr: Super + C opens it as the assistant console; pick the agent it starts in Settings → Assistant',
     'Herdr sends anonymous usage counts once a day: "telemetry": false in ~/.config/herdr-app/settings.json stops it',
 ]
 
@@ -920,14 +920,14 @@ default = false
 packages = ['cups', 'cups-filters', 'cups-browsed', 'avahi', 'nss-mdns', 'system-config-printer']
 services = ['cups.service', 'cups-browsed.service', 'avahi-daemon.service']
 notes = ['Printers by their .local name: add mdns_minimal [NOTFOUND=return] before resolve on the hosts line of /etc/nsswitch.conf.']
-# The AI Assistant: the Settings section, Super + A and the bar icon need it (the shell hides them without it). Its
+# The AI Assistant: the Settings section, Super + C and the bar icon need it (the shell hides them without it). Its
 # console is herdr (https://herdr.dev, Apache-2.0): the Herdr app and herdr-core, for any coding agent
 # (docs/features/ai-assistant.md). Put where their own installers put them (releases.herdr.dev/app/install.sh), from
 # the same release archives, checked against these sha256; after that the app updates itself and hc update the core.
 [arch.assistant]
 notes = [
     'Install a coding agent (Claude Code, Codex, Antigravity CLI) in Settings → Assistant',
-    'Herdr: Super + A opens it as the assistant console; pick the agent it starts in Settings → Assistant',
+    'Herdr: Super + C opens it as the assistant console; pick the agent it starts in Settings → Assistant',
     'Herdr sends anonymous usage counts once a day: "telemetry": false in ~/.config/herdr-app/settings.json stops it',
 ]
 

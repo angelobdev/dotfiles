@@ -82,7 +82,7 @@ Overlay {
             return I18n.tr("hints.categories.screenCapture");
         if (/^ai assistant/.test(name))
             return I18n.tr("hints.categories.other");
-        if (/workspace|scratchpad/.test(name))
+        if (/workspace|scratchpad|^shelf/.test(name))
             return I18n.tr("hints.categories.workspaces");
         if (/lock|suspend|logout|reboot|shut down|session/.test(name))
             return I18n.tr("session.title");
@@ -95,6 +95,8 @@ Overlay {
         return I18n.tr("hints.categories.other");
     }
     function shortcut(bind) {
+        if (BindKeys.isCopilot(bind))
+            return I18n.tr("keys.copilot");
         const parts = [];
         for (const [mask, label] of [[64, I18n.tr("hints.keys.super")], [4, I18n.tr("hints.keys.ctrl")], [1, I18n.tr("hints.keys.shift")], [8, I18n.tr("hints.keys.alt")], [128, I18n.tr("hints.keys.altgr")]])
             if ((bind.modmask & mask) !== 0)

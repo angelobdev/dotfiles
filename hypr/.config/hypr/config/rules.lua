@@ -27,7 +27,7 @@ hl.window_rule({
     move = { "monitor_w-window_w-20", "monitor_h-window_h-20" },
 })
 
--- desktop-ai launches Claude Code in Kitty; Super+A toggles this special workspace, the drop-down console
+-- desktop-ai launches Claude Code in Kitty; Super+C and the Copilot key toggle this special workspace, the drop-down console
 -- of console.lua.
 hl.window_rule({
     name = "desktop-ai",

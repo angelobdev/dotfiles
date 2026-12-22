@@ -11,12 +11,13 @@ import ".."
 // With herdr installed (herdr-core and herdr-app) the console is the Herdr app and the state comes from
 // herdr-core (`hc events`, then `hc ls`), for every agent it recognises; without it, from the hooks of Claude Code
 // (desktop-ai, agent.py, agent.json), as before.
+// The shelf (Super + A), the other workspace of console.lua that drops down, is followed here too: which screen shows it.
 Singleton {
     id: root
     readonly property string launcher: Quickshell.env("HOME") + "/.local/bin/desktop-ai"
     readonly property string runtimeDir: (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/desktop-shell"
     readonly property string stateDir: (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state") + "/desktop-shell"
-    // The coding agents (agents.py list: one JSON file each), the primary one Super + A opens, and herdr.
+    // The coding agents (agents.py list: one JSON file each), the primary one Super + C opens, and herdr.
     property var catalog: ({
             agents: [],
             primary: "",
@@ -55,14 +56,18 @@ Singleton {
     // The screen showing the console, or "" while it is hidden.
     property string consoleScreen: ""
     readonly property bool consoleOpen: consoleScreen !== ""
-    // Hyprland.activeToplevel, but null for a console window while the console is hidden and for a minimized window:
+    // The screen showing the shelf, the windows the user put there, or "" while it is hidden.
+    property string shelfScreen: ""
+    // Hyprland.activeToplevel, but null for a console or shelf window while that is hidden and for a minimized window:
     // closed or minimized over an empty workspace, it keeps the focus in Hyprland (nothing can take it), and the bar,
     // the dock and the window menu would follow a window out of sight.
     readonly property var activeWindow: {
         const window = Hyprland.activeToplevel;
-        if (window && window.workspace?.name === "special:minimized")
+        const workspace = window?.workspace?.name;
+        if (window && workspace === "special:minimized")
             return null;
-        return window && window.workspace?.name === "special:ai" && consoleScreen !== (window.monitor?.name ?? "") ? null : window;
+        const shown = workspace === "special:ai" ? consoleScreen : workspace === "special:shelf" ? shelfScreen : null;
+        return window && shown !== null && shown !== (window.monitor?.name ?? "") ? null : window;
     }
     property var record: ({})
     // The first read (a shell start) only takes the state: notifications are for changes after it.
@@ -218,15 +223,14 @@ Singleton {
         const key = agent.state === "permission" ? "assistant.notices.agentPermission" : agent.state === "finished" ? "assistant.notices.agentFinished" : "assistant.notices.agentError";
         notify(I18n.tr(key, [agent.name]), [agent.msg, agent.where].filter(part => part !== "").join("\n"));
     }
+    // The console or the shelf, whichever that screen shows.
     function hideConsole(screenName) {
         Quickshell.execDetached(["hyprctl", "eval", "if desktop_console_hide then desktop_console_hide(" + JSON.stringify(screenName) + ") end"]);
     }
     function readMonitors() {
-        let found = "";
-        for (const monitor of Hyprland.monitors.values)
-            if (monitor.lastIpcObject?.specialWorkspace?.name === "special:ai")
-                found = monitor.name;
-        consoleScreen = found;
+        const showing = name => Hyprland.monitors.values.find(monitor => monitor.lastIpcObject?.specialWorkspace?.name === name)?.name ?? "";
+        consoleScreen = showing("special:ai");
+        shelfScreen = showing("special:shelf");
     }
     function markup(text) {
         return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -396,14 +400,21 @@ Singleton {
                 root.consoleScreen = monitor;
             else if (root.consoleScreen === monitor)
                 root.consoleScreen = "";
+            if (workspace === "special:shelf")
+                root.shelfScreen = monitor;
+            else if (root.shelfScreen === monitor)
+                root.shelfScreen = "";
         }
     }
-    // A console on a monitor that went away is no longer open: it would keep holding back every notification.
+    // A console or shelf on a monitor that went away is no longer open: the console would keep holding back every
+    // notification.
     Connections {
         target: Quickshell
         function onScreensChanged() {
             if (root.consoleScreen !== "" && !Quickshell.screens.some(screen => screen.name === root.consoleScreen))
                 root.consoleScreen = "";
+            if (root.shelfScreen !== "" && !Quickshell.screens.some(screen => screen.name === root.shelfScreen))
+                root.shelfScreen = "";
         }
     }
     // At start (a shell reload with the console open): lastIpcObject is filled by the refresh.

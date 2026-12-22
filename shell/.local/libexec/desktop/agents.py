@@ -7,7 +7,7 @@ command the console runs, how it installs (a shell command, run in the backgroun
 that (needs), how an image path is passed at its prompt (image, with {path}), the name herdr gives it (herdr)
 and, for Claude Code, the hooks desktop-ai adds (hooks: "claude").
 
-The primary agent, the one Super + A opens: DESKTOP_AI_AGENT, else "aiPrimary" in ~/.config/desktop/shell.json
+The primary agent, the one Super + C opens: DESKTOP_AI_AGENT, else "aiPrimary" in ~/.config/desktop/shell.json
 when it is installed, else the first installed by order.
 
 list: every agent as JSON, with installed, path and what install still needs, and the primary.

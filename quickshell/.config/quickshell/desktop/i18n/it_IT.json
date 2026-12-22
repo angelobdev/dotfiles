@@ -60,7 +60,6 @@
     },
     "language": "italian",
     "title": "Assistente AI",
-    "moveWindow": "Assistente AI · porta dentro o fuori la finestra",
     "statusLine": {
       "context": "contesto %1%"
     },
@@ -118,7 +117,7 @@
       "title": "Installa %1"
     },
     "agentsGroup": "Agenti",
-    "primary": "Agente principale (Super + A)",
+    "primary": "Agente principale (Super + C)",
     "primaryAutomatic": "Automatico (%1)",
     "primaryNone": "Nessuno installato",
     "primaryOverride": "DESKTOP_AI_AGENT vale %1 e ha la precedenza su questa scelta.",
@@ -784,6 +783,7 @@
     "browser": "Browser",
     "calculator": "Calcolatrice",
     "capsLock": "Bloc Maiusc",
+    "copilot": "Copilot",
     "delete": "Canc",
     "display": "Schermo",
     "end": "Fine",
@@ -1012,6 +1012,12 @@
     "quietTooltip": "Notifiche · Non disturbare",
     "silenced": "Popup silenziati",
     "title": "Notifiche"
+  },
+  "shelf": {
+    "title": "Mensola",
+    "moveWindow": "Mensola · porta dentro o fuori la finestra",
+    "empty": "La mensola è vuota",
+    "emptyHint": "%1 ci mette la finestra attiva"
   },
   "osd": {
     "bluetooth": "Bluetooth %1",
@@ -1396,7 +1402,7 @@
         "plugins": "I plugin di Hyprland, uno per uno: Hyprspace (panoramica), Hyprglass (vetro liquido), HyprCapture (screenshot), Hyprbars (barre del titolo), con gli strumenti e gli header che servono per compilarli.",
         "apps": "App desktop, una per una: Zen Browser, 1Password, VS Code, e Loupe, Papers e Showtime per immagini, PDF e video.",
         "utils": "Strumenti da riga di comando, uno per uno: Neovim, gcc, xclip, unrar, FUSE, gh, glab, uv, wev, Tailscale e lo strumento che installa i font Microsoft dalla tua ISO di Windows.",
-        "assistant": "L’assistente AI: Super + A, la sua icona nella barra e la sua sezione qui, con l’app Herdr e herdr-core in ~/.local, che si aggiornano da sole.",
+        "assistant": "L’assistente AI: Super + C, la sua icona nella barra e la sua sezione qui, con l’app Herdr e herdr-core in ~/.local, che si aggiornano da sole.",
         "containers": "Docker (moby-engine, docker-compose, il gruppo docker).",
         "radio": "Il pannello Radio (Super + M): mpv con mpv-mpris, yt-dlp, e Qt Multimedia per il suo video.",
         "gaming": "Giochi, uno per uno: Steam con i driver a 32 bit che servono, il suo avvio HiDPI, gamescope."

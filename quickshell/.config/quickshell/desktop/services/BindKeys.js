@@ -111,6 +111,11 @@ const KEY_SYMBOLS = {
     "down": "↓"
 };
 
+// The Copilot key sends Super + Shift + F23, which no keyboard has as keys to press.
+function isCopilot(bind) {
+    return bind.modmask === (MASKS.SUPER | MASKS.SHIFT) && String(bind.key).toLowerCase() === "f23";
+}
+
 function keyName(key, tr) {
     const text = String(key ?? "");
     const lower = text.toLowerCase();

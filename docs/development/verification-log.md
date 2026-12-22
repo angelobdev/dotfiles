@@ -1567,3 +1567,12 @@ Asked by the user: retake every README picture, checking what each one showed, a
 
 - Zen 1.26b opens its settings in a window of their own (`ZenSettings.open` in `omni.ja`: a `Zen:Settings` dialog, `resizable=no`), app id `zen` like the browser windows. Its title comes from `zen-settings-window-title`, "Settings" in every shipped locale, Italian included; a browser window starts as "Zen Browser". The `zen-settings` rule matches `class ^zen$` and `initial_title ^Settings$`: floating, centered, 45% of the monitor wide and 70% high (35% at first, widened after the user tried it). `Hyprland --verify-config` passes.
 - In Hyprland (reported by the user): the settings window opens floating and centered.
+
+## Shelf on Super + A, assistant on Super + C and the Copilot key (#300, 2026-12-22)
+
+- Copilot key: a uinput keyboard sending Super + Shift + F23 against temporary binds on Hyprland 0.57.2. `F23` and `code:201` matched (both ran for one press); `XF86Assistant`, with and without modifiers, and `XF86TouchpadOff` did not. Bound as `SUPER + SHIFT + F23`.
+- `test_console.lua` (15 checks): the empty shelf, moving a window in and out, a hidden shelf window left alone, the console window going out to the workspace, and what stays or leaves when a window opens over the shelf or the console. `check.sh` passes.
+- Live on eDP-1: Hyprland and the shell reloaded with no config errors; the empty shelf did not open and the OSD showed; with a test Kitty window on it the shelf opened with the window in the console box (1234×617 at 247,46) and `desktop-console-catcher` mapped; `desktop_console_hide()` closed it and `desktop-menu-catcher` came back.
+- The rebinding example of the configuration guide passes `Hyprland --verify-config`.
+- The physical Copilot key of the OmniBook opens the assistant (reported by the user).
+- Not tried: a click or tap outside the shelf, two monitors, tablet mode.

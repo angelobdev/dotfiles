@@ -77,10 +77,13 @@ bind("SUPER + ALT + SHIFT + F", hl.dsp.exec_cmd(util.bin("desktop-app") .. " fil
 bind("XF86Calculator", hl.dsp.exec_cmd("gnome-calculator"), "Calculator")
 -- The AI assistant, only with its profile installed.
 if installed("assistant") then
-    bind("SUPER + A", hl.dsp.exec_cmd(util.bin("desktop-ai")), "AI assistant")
-    -- console.lua: into the drop-down console without showing it, or back out of it.
-    bind("SUPER + SHIFT + A", function() desktop_console_move() end, "AI assistant · move window in or out")
+    bind("SUPER + C", hl.dsp.exec_cmd(util.bin("desktop-ai")), "AI assistant")
+    -- The Copilot key: its firmware sends Super + Shift + F23. Bound everywhere, as no keyboard says whether it has one.
+    bind("SUPER + SHIFT + F23", hl.dsp.exec_cmd(util.bin("desktop-ai")), "AI assistant")
 end
+-- The shelf (console.lua): the windows put there, over any workspace, and the active window onto it or back.
+bind("SUPER + A", function() desktop_shelf_toggle() end, "Shelf")
+bind("SUPER + SHIFT + A", function() desktop_shelf_move() end, "Shelf · move window in or out")
 
 -- System (Hyprland)
 -- The window ones go through util.on_window: nothing when the focus is on the hidden console.
