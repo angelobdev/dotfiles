@@ -75,3 +75,5 @@ Completed items indicate features present in the code; outstanding hardware chec
 - [ ] Shelf: try a click and a tap outside, two monitors and tablet mode.
 - [x] Network (2026-12-23): a button next to the “Wi-Fi” heading searches for networks again, turning until the scan ends.
 - [x] Installer (2026-12-23): Rust as `utils.rust`, from its official install script (the new `scripts` key of the manifest).
+- [x] Polkit prompt (2026-12-23): only a fingerprint square that turns into the password field and back, the request at the bottom of the screen, `Esc` or a click outside to cancel.
+- [x] Polkit prompt: yellow while a finger is on the reader and red for one that does not match, from the signals of fprintd (`fingerprint.py watch`).

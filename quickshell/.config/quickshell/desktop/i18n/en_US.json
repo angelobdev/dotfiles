@@ -169,11 +169,11 @@
     "appVolume": "Volume of %1"
   },
   "authentication": {
-    "authenticate": "Authenticate",
-    "title": "Authentication required",
-    "identity": "Account: %1",
     "failed": "Authentication failed: try again.",
     "usePassword": "Use password",
+    "useFingerprint": "Use fingerprint",
+    "password": "Password",
+    "passwordOf": "Password of %1",
     "touchReader": "Touch the fingerprint reader, or use your password."
   },
   "bar": {

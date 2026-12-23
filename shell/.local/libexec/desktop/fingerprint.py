@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
-"""Fingerprints of the user through fprintd, for Settings → Privacy.
+"""Fingerprints of the user through fprintd, for Settings → Privacy and the polkit prompt.
 
 list: the reader and the enrolled fingers, as JSON ({"device": "" without a reader or fprintd}).
 enroll FINGER: enroll one, printing a JSON line per touch ({"result", "done", "stage", "stages"}); a line "cancel" on
 stdin stops it. fprintd asks for the user's own password first (polkit, net.reactivated.fprint.device.enroll).
 delete FINGER: remove one.
+watch: what happens on the reader while another program verifies a finger, a JSON line each ({"event": "touch", "lift",
+"match" or "no-match"}), until it is stopped.
 FINGER is fprintd's name: left-thumb, right-index-finger, …
 """
 from i18n import tr
@@ -136,6 +138,53 @@ def enroll(finger):
     return state['status']
 
 
+class Touches:
+    """fprintd's signals as the events of watch."""
+    def __init__(self):
+        self.touched = False
+
+    def finger(self, present):
+        if present:
+            self.touched = True
+        return 'touch' if present else 'lift'
+
+    def status(self, result):
+        # A verification stopped without a finger ends with verify-no-match too: that is nobody's mistake.
+        touched, self.touched = self.touched, False
+        if result == 'verify-match':
+            return 'match'
+        return 'no-match' if result == 'verify-no-match' and touched else ''
+
+
+def watch():
+    Gio, GLib = gio()
+    connection = bus()
+    loop = GLib.MainLoop()
+    touches = Touches()
+
+    def say(event):
+        if not event:
+            return
+        try:
+            emit({'event': event})
+        except OSError:
+            loop.quit()  # Nobody listens any more.
+
+    def on_properties(_connection, _sender, _path, _interface, _signal, parameters):
+        changed = parameters.unpack()[1]
+        if 'finger-present' in changed:
+            say(touches.finger(changed['finger-present']))
+
+    def on_status(_connection, _sender, _path, _interface, _signal, parameters):
+        say(touches.status(parameters.unpack()[0]))
+
+    connection.signal_subscribe(BUS, 'org.freedesktop.DBus.Properties', 'PropertiesChanged', None, DEVICE,
+                                Gio.DBusSignalFlags.NONE, on_properties)
+    connection.signal_subscribe(BUS, DEVICE, 'VerifyStatus', None, None, Gio.DBusSignalFlags.NONE, on_status)
+    loop.run()
+    return 0
+
+
 def delete(finger):
     _, GLib = gio()
     connection = bus()
@@ -158,6 +207,8 @@ def main(arguments=None):
     if arguments == ['list']:
         print(json.dumps(listing()))
         return 0
+    if arguments == ['watch']:
+        return watch()
     if len(arguments) == 2 and arguments[0] in ('enroll', 'delete') and arguments[1] in FINGERS:
         if arguments[0] == 'enroll':
             return enroll(arguments[1])

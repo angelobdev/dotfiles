@@ -169,11 +169,11 @@
     "appVolume": "Volume di %1"
   },
   "authentication": {
-    "authenticate": "Autentica",
-    "title": "Autenticazione richiesta",
-    "identity": "Account: %1",
     "failed": "Autenticazione non riuscita: riprova.",
     "usePassword": "Usa password",
+    "useFingerprint": "Usa impronta",
+    "password": "Password",
+    "passwordOf": "Password di %1",
     "touchReader": "Tocca il lettore d’impronta, oppure usa la password."
   },
   "bar": {

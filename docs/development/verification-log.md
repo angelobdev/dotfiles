@@ -1590,3 +1590,12 @@ Asked by the user: retake every README picture, checking what each one showed, a
 - The `scripts` step with the manifest's `utils.rust` in a throwaway home, from the real https://sh.rustup.rs: rustup and the stable toolchain installed, a new zsh found cargo and `cargo run` built and ran a new project, a second check found nothing to do, and the undo left `~/.cargo` and `~/.rustup` gone and `.zshenv` as it was.
 - `install-desktop.py dry-run --profiles core,utils.rust` on this laptop, where rustup was there already: no `scripts` step. `check.sh` passes (without the link check, as `cmarkgfm` is missing here).
 - Not tried: Arch, aarch64, the whole installer in a container with this part, removing the part from Settings.
+
+## A minimal polkit prompt (2026-12-23)
+
+- Quickshell's `AuthFlow` (`flow.cpp`) can start the PAM session over only by failing it: choosing the same identity again does nothing, and an empty password would count for `pam_faillock` on Arch. So the reader keeps waiting under the password field, and only `Enter` stops it.
+- `Authentication.qml` with a stand-in for `PolkitAgent`, off screen: the square, the field, back to the square, a password entered while the reader waits (sent once PAM asks), a wrong one, the reader giving up, a second request starting from the square again, another account, a PAM message and cancelling. Screenshots of each; the software renderer draws no icons. The live shell reloaded with no errors and `check.sh` passes.
+- The colours, the same way: yellow while a password is checked, red after a wrong one, green for 500 ms after a finger or a password with the request already over, no green when cancelled, and a request that follows at once starting clean. They are fixed, as the `success` and `warning` of some themes have other hues (`matte-black`, `lupine`, `lumon`).
+- fprintd 1.94.5 broadcasts `finger-needed`, `finger-present` and `VerifyStatus` on the system bus, and a process that did not claim the reader gets them (`gdbus monitor` beside `fprintd-verify`). A verification killed without a touch still ends with `verify-no-match`: only one after a touch counts.
+- On the OmniBook with the Synaptics reader (reported by the user): the prompt works, with yellow while the finger is on the reader.
+- Not tried: tablet mode with the on-screen keyboard, several administrators, Arch.

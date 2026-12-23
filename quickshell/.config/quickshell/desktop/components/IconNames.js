@@ -34,6 +34,7 @@ var names = {
     "dock": ["user-desktop-symbolic", "preferences-desktop-symbolic"],
     "eye": ["view-reveal-symbolic"],
     "eye-off": ["view-conceal-symbolic"],
+    "fingerprint": ["auth-fingerprint-symbolic", "fingerprint-detection-symbolic"],
     "folder": ["folder-symbolic"],
     "help": ["help-about-symbolic", "dialog-question-symbolic"],
     "hotspot": ["network-wireless-hotspot-symbolic"],
