@@ -1599,3 +1599,13 @@ Asked by the user: retake every README picture, checking what each one showed, a
 - fprintd 1.94.5 broadcasts `finger-needed`, `finger-present` and `VerifyStatus` on the system bus, and a process that did not claim the reader gets them (`gdbus monitor` beside `fprintd-verify`). A verification killed without a touch still ends with `verify-no-match`: only one after a touch counts.
 - On the OmniBook with the Synaptics reader (reported by the user): the prompt works, with yellow while the finger is on the reader.
 - Not tried: tablet mode with the on-screen keyboard, several administrators, Arch.
+
+## Plugin pins for Hyprland 0.57.2-4, 2026-12-23
+
+- The COPR moved to `0.57.2-4.fc45`: still commit `11cbc6c` (v0.57.2), rebuilt with hyprgraphics 0.9 instead of 0.8. That is part of the ABI hash, so no older plugin build loads. The build was not in `VERIFIED`, and the session started without plugins.
+- Upstream's own hyprpm pins for v0.57.2: Hyprglass v1.3.0 (adaptive contrast, off by default; per-window corner radii), so its pin moves from v1.2.0; hyprbars `2e03a09`, the pin already here. Hyprspace has only a README note and a hyprpm pin after `258b7b8`. The code changes in Hyprgrass after `ea826d7` and in hyprbars after `2e03a09` mostly follow Hyprland after 0.57.2; those of HyprCapture after v0.7.0 are untagged. These pins stay, and both patches are unchanged.
+- `build.py` compiled the five plugins against the installed 0.57.2-4 headers. HyprCapture needed a second try: GitHub answered 429 to its OpenCV download.
+- Nested 0.57.2-4 (private bus, temporary XDG directories, the real `appearance.lua` and `plugins.lua`): the five plugins loaded together with no config errors and the expected option values; a translucent Kitty was drawn with glass, the overview opened and closed, a second reload left the compositor running and it exited cleanly.
+- Arch `hyprland 0.57.2-5`: `install-container-arch.sh` with `COMPILE=1` passed in a fresh container, and the five plugins compiled with no unresolved libraries. Not loaded in an Arch session.
+- The older builds in `VERIFIED` were not compiled again with Hyprglass v1.3.0.
+- Not tried: the plugins in the real session (they are rebuilt at the next login), touch gestures, a screenshot with HyprCapture.
