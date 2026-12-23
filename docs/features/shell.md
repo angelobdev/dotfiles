@@ -19,7 +19,7 @@ zsh is the login shell of whoever installs the desktop: the `core` profile insta
 
 | Path | Role |
 | --- | --- |
-| `zsh/.zshenv` | Read by every zsh, scripts included: points `ZDOTDIR` to `~/.config/zsh` and puts `~/.local/bin` first in `PATH`. It prints nothing, since GDM starts the session through the login shell |
+| `zsh/.zshenv` | Read by every zsh, scripts included: points `ZDOTDIR` to `~/.config/zsh` and puts `~/.local/bin` in `PATH`, with Rust's `~/.cargo/bin` when it is installed. It prints nothing, since GDM starts the session through the login shell |
 | `zsh/.config/zsh/.zshrc` | The interactive setup, in load order: instant prompt, history, zsh-autocomplete (it runs `compinit`, so nothing else does), autosuggestions, fzf, zoxide, aliases, Powerlevel10k, syntax highlighting last |
 | `zsh/.config/zsh/p10k.zsh` | Sources the upstream `p10k-lean-8colors.zsh` and changes only the clock (`HH:MM`, at the end of the right prompt) |
 | `~/.config/zsh/local.zsh` | Optional, outside the repository: machine-specific additions, read last |
