@@ -4,6 +4,14 @@ What changed in each release of the desktop. The desktop shows the sections of t
 
 Releases are `vMAJOR.MINOR.PATCH`: a new minor version brings new features, a patch only fixes, and a new major version changes something you may have to act on (said in its notes). How a release is made: [Releasing](docs/development/releasing.md).
 
+## v2.2.0 - 2026-12-23
+
+### Changed
+
+- **A simpler prompt when an app asks for administrator rights.** With a fingerprint enrolled it is just a square with a fingerprint: **Use password**, or simply typing, turns it into the password field, and **Use fingerprint** turns it back. Without one, or in tablet mode, there is only the password field. `Enter` confirms; `Esc` or a click outside cancels, in place of the **Cancel** button. What is asking is on a line at the bottom of the screen.
+- **The prompt shows how it is going:** yellow while your finger or password is checked, green once accepted, and red with a shake when refused. A finger that did not match gave no sign before.
+- The fingerprint reader keeps working while the password field is open, and again after a wrong password.
+
 ## v2.1.0 - 2026-12-23
 
 ### Added
