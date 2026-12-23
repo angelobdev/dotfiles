@@ -1583,3 +1583,10 @@ Asked by the user: retake every README picture, checking what each one showed, a
 - A copy of the shell with only `NetworkView`, off screen (`QT_QPA_PLATFORM=offscreen`): the button sits at the right of the “Wi-Fi” heading and a click tints it while it searches. The software renderer draws no icons there. The live shell reloaded with no errors; `check.sh` passes.
 - On screen (reported by the user): the button works.
 - Not tried: two Wi-Fi adapters, a search with the hotspot on.
+
+## Rust as a command-line tool (2026-12-23)
+
+- How rustup 1.29.4 edits `.zshenv`, in throwaway homes (`rustup-init.sh -y --default-toolchain none`, then `rustup self uninstall -y`): with `[[ -r "$HOME/.cargo/env" ]] && . "$HOME/.cargo/env"` it adds no line and removes nothing; with the source on a line of its own inside an `if` the uninstall cuts that line; with a `path=(…)` line it adds its own source.
+- The `scripts` step with the manifest's `utils.rust` in a throwaway home, from the real https://sh.rustup.rs: rustup and the stable toolchain installed, a new zsh found cargo and `cargo run` built and ran a new project, a second check found nothing to do, and the undo left `~/.cargo` and `~/.rustup` gone and `.zshenv` as it was.
+- `install-desktop.py dry-run --profiles core,utils.rust` on this laptop, where rustup was there already: no `scripts` step. `check.sh` passes (without the link check, as `cmarkgfm` is missing here).
+- Not tried: Arch, aarch64, the whole installer in a container with this part, removing the part from Settings.

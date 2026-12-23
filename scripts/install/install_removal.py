@@ -73,6 +73,7 @@ def profile_record(plan, record, removed, keep=()):
                      'global': [unit for unit in services.get('global', ()) if unit in only('user_services')]},
         'flatpaks': [app for app in record.get('flatpaks', ()) if app in only('flatpaks')],
         'archives': [path for path in record.get('archives', ()) if path in archives],
+        'scripts': [name for name in record.get('scripts', ()) if name in {item['name'] for item in only('scripts')}],
         'clones': [path for path in record.get('clones', ()) if path in clones],
         'aur': only('aur'), 'stow': only('stow'),
     }
@@ -169,6 +170,7 @@ def unprofile_record_apply(plan, items):
         'groups': [group for group in narrowed['groups'] if not install_plan.member(getpass.getuser(), group)],
         'flatpaks': [app for app in narrowed['flatpaks'] if app not in install_undo.unflatpak_pending(plan)],
         'archives': [path for path in narrowed['archives'] if not os.path.lexists(Path.home() / path)],
+        'scripts': [name for name in narrowed['scripts'] if name not in install_undo.unscripts_pending(plan)],
         'clones': [path for path in narrowed['clones'] if not (Path.home() / path).exists()],
     }
     for key, values in gone.items():
@@ -200,6 +202,7 @@ PROFILE_UNSTEPS = (
     install_steps.Step('plugins', unprofile_plugins_pending, install_undo.unplugins_apply),
     install_steps.Step('clones', install_undo.unclones_pending, install_undo.unclones_apply),
     install_steps.Step('archives', install_undo.unarchives_pending, install_undo.unarchives_apply),
+    install_steps.Step('scripts', install_undo.unscripts_pending, install_undo.unscripts_apply),
     install_steps.Step('aur', unprofile_aur_pending, unprofile_aur_apply),
     install_steps.Step('stow', unprofile_stow_pending, unprofile_stow_apply),
     install_steps.Step('flatpak', install_undo.unflatpak_pending, install_undo.unflatpak_apply),

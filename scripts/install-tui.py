@@ -66,6 +66,7 @@ DESCRIPTIONS = {
     'utils.glab': 'glab, the GitLab command line.',
     'utils.uv': 'uv, the Python package and project manager.',
     'utils.wev': 'wev, which shows Wayland input events.',
+    'utils.rust': 'Rust from its official installer (rustup.rs): rustup, cargo and the stable toolchain in your home.',
     'utils.tailscale': 'Tailscale, with its tray icon on Fedora.',
     'utils.msfonts': '7zip, for desktop-msfonts: the Microsoft fonts from your own Windows ISO.',
     'utils.snapshots': 'snapper: a snapshot of the root before and after each system update, when / is btrfs.',
@@ -116,7 +117,7 @@ def linked(package, path):
 
 
 def profile_status(plan, name):
-    # Only what can be seen without sudo: its packages, its swaps, its AUR packages, its archives and its Stow links.
+    # Only what can be seen without sudo: its packages, its swaps, its AUR packages, its archives, its install scripts and its Stow links.
     one = plan._replace(profiles=(name,))
     wanted = list(dict.fromkeys(install_steps.wanted_packages(one)))
     # Only what is installed: packages_pending would also ask the solver about the Hyprland build and print its
@@ -124,6 +125,7 @@ def profile_status(plan, name):
     missing = (one.distro.missing(wanted) if wanted else []) + install_steps.swaps_pending(one)
     missing += [item.split()[0] for item in install_steps.aur_pending(one)]
     missing += [item.split()[0] for item in install_steps.archives_pending(one)]
+    missing += install_steps.scripts_pending(one)
     links = [(package, path) for package in plan.table[name].get('stow', ()) for path in stow_files(package)]
     missing += [str(path.relative_to(REPO)) for package, path in links if not linked(package, path)]
     # A part of plugins is its plugin too, built by hyprpm: Hyprspace and hyprglass need nothing else of their own.
@@ -131,7 +133,7 @@ def profile_status(plan, name):
     state = bundle.repository_state() if plugins else {}
     missing += [plugin for plugin in plugins if state.get(plugin, {}).get('failed', True)]
     return Status(missing, len(wanted) + len(install_steps.swaps(one)) + len(install_plan.merged(one, 'aur')) + len(install_plan.merged(one, 'archives'))
-                  + len(links) + len(plugins))
+                  + len(install_plan.merged(one, 'scripts')) + len(links) + len(plugins))
 
 
 def installed(status):

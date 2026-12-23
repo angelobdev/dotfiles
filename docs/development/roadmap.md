@@ -74,3 +74,4 @@ Completed items indicate features present in the code; outstanding hardware chec
 - [x] Shelf (#300, 2026-12-22): `Super + A` drops down the windows put there with `Super + Shift + A`, over any workspace; the assistant moved to `Super + C` and the Copilot key.
 - [ ] Shelf: try a click and a tap outside, two monitors and tablet mode.
 - [x] Network (2026-12-23): a button next to the “Wi-Fi” heading searches for networks again, turning until the scan ends.
+- [x] Installer (2026-12-23): Rust as `utils.rust`, from its official install script (the new `scripts` key of the manifest).

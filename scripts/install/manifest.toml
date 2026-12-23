@@ -23,6 +23,9 @@
 #   as the user. unpack maps each top-level member to its path under the home; links (path = target, both under the
 #   home) and entries (path = content, {home} for the home folder) are made beside it unless something is there.
 #   Installed only while every unpack path is missing: these programs update themselves.
+# scripts: [[...]] tables of name, url, args, creates and undo: an official install script, run with sh as the user while
+#   creates (a path under the home) is missing. It is not pinned: the publisher's current script, over HTTPS. undo is
+#   the command that removes it, its program under the home; only what the script installed here is ever undone.
 
 # The desktop itself, whatever the distribution calls its packages.
 [verify]
@@ -438,6 +441,20 @@ packages = ['uv']
 [fedora.utils.parts.wev]
 default = false
 packages = ['wev']
+
+# Rust from its official installer (https://rustup.rs): rustup, cargo and the stable toolchain in ~/.cargo and
+# ~/.rustup, which rustup updates itself. gcc links what cargo builds. zsh/.zshenv puts it in PATH.
+[fedora.utils.parts.rust]
+default = false
+packages = ['gcc']
+notes = ['Update Rust: rustup update']
+
+[[fedora.utils.parts.rust.scripts]]
+name = 'rustup'
+url = 'https://sh.rustup.rs'
+args = ['-y', '--no-modify-path']
+creates = '.cargo/bin/rustup'
+undo = ['.cargo/bin/rustup', 'self', 'uninstall', '-y', '--no-modify-path']
 
 # Tailscale, with the tray icon of its client for every user session.
 [fedora.utils.parts.tailscale]
@@ -891,6 +908,20 @@ packages = ['uv']
 [arch.utils.parts.wev]
 default = false
 packages = ['wev']
+
+# Rust from its official installer (https://rustup.rs): rustup, cargo and the stable toolchain in ~/.cargo and
+# ~/.rustup, which rustup updates itself. gcc links what cargo builds. zsh/.zshenv puts it in PATH.
+[arch.utils.parts.rust]
+default = false
+packages = ['gcc']
+notes = ['Update Rust: rustup update']
+
+[[arch.utils.parts.rust.scripts]]
+name = 'rustup'
+url = 'https://sh.rustup.rs'
+args = ['-y', '--no-modify-path']
+creates = '.cargo/bin/rustup'
+undo = ['.cargo/bin/rustup', 'self', 'uninstall', '-y', '--no-modify-path']
 
 # Arch's tailscale has no tray unit: the tray icon is not set up.
 [arch.utils.parts.tailscale]

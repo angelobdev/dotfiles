@@ -258,6 +258,36 @@ def archives_apply(plan, items):
             unpack_archive(item)
 
 
+# Official install scripts, for programs whose publisher ships and updates them that way (rustup).
+def script_missing(item):
+    return not os.path.lexists(Path.home() / item['creates'])
+
+
+def scripts_pending(plan):
+    return [item['name'] for item in install_plan.merged(plan, 'scripts') if script_missing(item)]
+
+
+def run_script(item):
+    with tempfile.TemporaryDirectory() as folder:
+        script = Path(folder) / 'install.sh'
+        with open_url(item['url'], 60) as response:
+            content = response.read()
+            secure = response.geturl().startswith('https://')
+        # Whole before it runs, and a script: a portal's page or a redirect out of HTTPS is not.
+        if not secure or not content.startswith(b'#!'):
+            sys.exit(f'{item["name"]}: {item["url"]} did not answer with an install script.')
+        script.write_bytes(content)
+        subprocess.run(('sh', str(script), *item['args']), check=True)
+    if script_missing(item):
+        raise RuntimeError(f'{item["name"]}: its installer ended without ~/{item["creates"]}.')
+
+
+def scripts_apply(plan, names):
+    for item in install_plan.merged(plan, 'scripts'):
+        if item['name'] in names:
+            run_script(item)
+
+
 def aur_cache():
     return Path.home() / '.cache/dotfiles/aur'
 
@@ -571,6 +601,10 @@ def archives_remember(plan, items, record):
                               for path in archive_paths(item) if not os.path.lexists(Path.home() / path)])
 
 
+def scripts_remember(plan, items, record):
+    install_record.keep(record, 'scripts', items)
+
+
 def aur_remember(plan, items, record):
     # With the other packages: uninstall removes them alike. One installed before, which apply updates, stays.
     install_record.keep(record, 'packages', [name for name in (item.split()[0] for item in items) if not plan.distro.installed(name)])
@@ -610,6 +644,7 @@ STEPS = (
     Step('stow', stow_pending, stow_apply, stow_remember),
     Step('clones', clones_pending, clones_apply, clones_remember),
     Step('archives', archives_pending, archives_apply, archives_remember),
+    Step('scripts', scripts_pending, scripts_apply, scripts_remember),
     Step('flatpak', flatpak_pending, flatpak_apply, flatpak_remember),
     Step('verify', verify_pending, verify_apply),
     Step('boot', boot_pending, boot_apply, boot_remember),

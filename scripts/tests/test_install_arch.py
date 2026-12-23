@@ -43,7 +43,7 @@ install_paths.INTERFACE = install_paths.STATE / 'interface-before-theme.ini'
 
 MANIFEST = tomllib.loads((REPO / 'scripts/install/manifest.toml').read_text(encoding='utf-8'))
 PROFILE_KEYS = {'repos', 'packages', 'services', 'user_services', 'disable', 'files', 'groups', 'stow', 'flatpaks',
-                'login_shell', 'clones', 'firmware', 'aur', 'notes', 'archives', 'default', 'firewall_zone'}
+                'login_shell', 'clones', 'firmware', 'aur', 'notes', 'archives', 'scripts', 'default', 'firewall_zone'}
 # The default pacman.conf of Arch, around its repositories.
 PACMAN_CONF = '''[options]
 HoldPkg     = pacman glibc

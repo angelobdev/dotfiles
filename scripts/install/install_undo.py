@@ -162,6 +162,23 @@ def unarchives_apply(plan, paths):
             target.unlink(missing_ok=True)
 
 
+def scripts_undoable(plan):
+    recorded = plan.record.get('scripts', ())
+    return [item for item in install_plan.merged(every_profile(plan), 'scripts')
+            if item['name'] in recorded and not install_steps.script_missing(item)]
+
+
+def unscripts_pending(plan):
+    return [item['name'] for item in scripts_undoable(plan)]
+
+
+def unscripts_apply(plan, names):
+    # Their own uninstall command: it knows everything they put in the home.
+    for item in scripts_undoable(plan):
+        if item['name'] in names:
+            subprocess.run((str(Path.home() / item['undo'][0]), *item['undo'][1:]), check=True)
+
+
 def unaur_pending(plan):
     # The PKGBUILDs; the packages built from them go with the others.
     return [str(install_steps.aur_cache())] if install_steps.aur_cache().exists() else []
@@ -450,6 +467,7 @@ UNSTEPS = (
     install_steps.Step('boot', unboot_pending, unboot_apply),
     install_steps.Step('clones', unclones_pending, unclones_apply),
     install_steps.Step('archives', unarchives_pending, unarchives_apply),
+    install_steps.Step('scripts', unscripts_pending, unscripts_apply),
     install_steps.Step('aur', unaur_pending, unaur_apply),
     install_steps.Step('stow', unstow_pending, unstow_apply),
     install_steps.Step('settings', unsettings_pending, unsettings_apply),

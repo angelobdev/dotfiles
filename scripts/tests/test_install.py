@@ -48,7 +48,7 @@ install_paths.UNITS = install_paths.STATE / 'units'
 install_paths.INTERFACE = install_paths.STATE / 'interface-before-theme.ini'
 
 MANIFEST = tomllib.loads((REPO / 'scripts/install/manifest.toml').read_text(encoding='utf-8'))
-PROFILE_KEYS = {'repos', 'packages', 'swaps', 'stow', 'exclude', 'login_shell', 'clones', 'firmware', 'services', 'user_services', 'disable', 'files', 'groups', 'flatpaks', 'firewall_zone', 'auth', 'notes', 'archives', 'default'}
+PROFILE_KEYS = {'repos', 'packages', 'swaps', 'stow', 'exclude', 'login_shell', 'clones', 'firmware', 'services', 'user_services', 'disable', 'files', 'groups', 'flatpaks', 'firewall_zone', 'auth', 'notes', 'archives', 'scripts', 'default'}
 TABLE = {
     'repos': {'one': {'kind': 'copr', 'name': 'a/b', 'needs': ['dnf5-plugins']}},
     'core': {'repos': ['one'], 'packages': ['a', 'b'], 'exclude': ['tour'], 'services': ['s.service'], 'user_services': ['u.service'],
@@ -307,8 +307,8 @@ class StepTests(unittest.TestCase):
         with mock.patch('subprocess.run') as run:
             done = install_run.run_steps(plan(distro), True)
         # All but verify (its commands are found here), firmware (FirmwareTests covers it), aur (test_install_arch.py)
-        # and archives (ArchiveTests).
-        self.assertEqual(done, len(install_steps.STEPS) - 4)
+        # archives (ArchiveTests) and scripts (ScriptTests).
+        self.assertEqual(done, len(install_steps.STEPS) - 5)
         run.assert_not_called()
         for change in (distro.sudo, distro.add_repo, distro.upgrade, distro.install, distro.write_file, distro.auth_apply):
             change.assert_not_called()
@@ -1491,6 +1491,70 @@ def tarball(members):
             info.size, info.mode = len(content), mode
             archive.addfile(info, io.BytesIO(content))
     return data.getvalue()
+
+
+class ScriptTests(unittest.TestCase):
+    # Stands in for rustup's: it makes what the manifest says, with an uninstall command that notes its arguments.
+    SCRIPT = b"""#!/bin/sh
+mkdir -p "$HOME/.cargo/bin"
+echo "$@" > "$HOME/asked"
+printf '#!/bin/sh\\necho "$@" > "$HOME/undone"; rm -r "$HOME/.cargo"\\n' > "$HOME/.cargo/bin/rustup"
+chmod +x "$HOME/.cargo/bin/rustup"
+"""
+
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.home = Path(folder.name)
+        self.answer, self.final = self.SCRIPT, 'https://sh.rustup.rs/'
+        table = {'core': {}, 'utils': {}, 'utils.rust': MANIFEST['fedora']['utils']['parts']['rust']}
+        self.plan = install_plan.Plan(fake_distro(), '45', table, [], ('core', 'utils', 'utils.rust'), record={})
+        for patcher in (mock.patch.object(Path, 'home', return_value=self.home), mock.patch.dict(os.environ, HOME=str(self.home)),
+                        mock.patch.object(urllib.request, 'urlopen', side_effect=self.urlopen)):
+            patcher.start()
+            self.addCleanup(patcher.stop)
+
+    def urlopen(self, request, timeout=None):
+        response = io.BytesIO(self.answer)
+        response.geturl = lambda: self.final
+        return response
+
+    def apply(self):
+        items = install_steps.scripts_pending(self.plan)
+        install_steps.scripts_remember(self.plan, items, self.plan.record)
+        install_steps.scripts_apply(self.plan, items)
+
+    def test_the_manifest_scripts_are_complete(self):
+        for distro in ('fedora', 'arch'):
+            for item in MANIFEST[distro]['utils']['parts']['rust']['scripts']:
+                self.assertEqual(set(item), {'name', 'url', 'args', 'creates', 'undo'})
+                self.assertTrue(item['url'].startswith('https://'))
+                for path in (item['creates'], item['undo'][0]):
+                    self.assertFalse(path.startswith(('/', '~')) or '..' in path, path)
+        self.assertEqual(MANIFEST['fedora']['utils']['parts']['rust'], MANIFEST['arch']['utils']['parts']['rust'])
+
+    def test_installed_once_and_undone_by_its_own_command(self):
+        self.assertEqual(install_steps.scripts_pending(self.plan), ['rustup'])
+        self.apply()
+        self.assertEqual((self.home / 'asked').read_text().split(), ['-y', '--no-modify-path'])
+        self.assertEqual(install_steps.scripts_pending(self.plan), [])
+        self.assertEqual(install_undo.unscripts_pending(self.plan), ['rustup'])
+        install_undo.unscripts_apply(self.plan, ['rustup'])
+        self.assertEqual((self.home / 'undone').read_text().split(), ['self', 'uninstall', '-y', '--no-modify-path'])
+        self.assertEqual(install_undo.unscripts_pending(self.plan), [])
+
+    def test_a_rust_from_before_is_neither_installed_nor_removed(self):
+        (self.home / '.cargo/bin').mkdir(parents=True)
+        (self.home / '.cargo/bin/rustup').write_text('mine')
+        self.apply()
+        self.assertEqual(install_undo.unscripts_pending(self.plan), [])
+        self.assertEqual((self.home / '.cargo/bin/rustup').read_text(), 'mine')
+
+    def test_what_is_not_a_script_over_https_never_runs(self):
+        for self.answer, self.final in ((b'<html>', 'https://sh.rustup.rs/'), (self.SCRIPT, 'http://sh.rustup.rs/')):
+            with self.assertRaises(SystemExit):
+                install_steps.scripts_apply(self.plan, ['rustup'])
+        self.assertFalse(list(self.home.iterdir()))
 
 
 class ArchiveTests(unittest.TestCase):
