@@ -4,6 +4,16 @@ What changed in each release of the desktop. The desktop shows the sections of t
 
 Releases are `vMAJOR.MINOR.PATCH`: a new minor version brings new features, a patch only fixes, and a new major version changes something you may have to act on (said in its notes). How a release is made: [Releasing](docs/development/releasing.md).
 
+## v2.2.1 - 2026-12-23
+
+### Fixed
+
+- **The Hyprland plugins are back after the latest Hyprland update** (0.57.2-4 on Fedora, 0.57.2-5 on Arch), which had left the session without them. They are rebuilt at the next login.
+
+### Changed
+
+- Hyprglass, the glass effect, is updated to 1.3.0.
+
 ## v2.2.0 - 2026-12-23
 
 ### Changed
