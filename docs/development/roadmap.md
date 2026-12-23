@@ -73,3 +73,4 @@ Completed items indicate features present in the code; outstanding hardware chec
 - [ ] Mouse and touchpad: try each option by hand (the touchpad's own speed and switch per device, edge scrolling, drag lock), a touchpad present at login, and a computer without one (group hidden).
 - [x] Shelf (#300, 2026-12-22): `Super + A` drops down the windows put there with `Super + Shift + A`, over any workspace; the assistant moved to `Super + C` and the Copilot key.
 - [ ] Shelf: try a click and a tap outside, two monitors and tablet mode.
+- [x] Network (2026-12-23): a button next to the “Wi-Fi” heading searches for networks again, turning until the scan ends.

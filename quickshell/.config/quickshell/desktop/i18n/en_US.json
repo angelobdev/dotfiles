@@ -942,6 +942,8 @@
     "password": "Password",
     "passwordPlaceholder": "Wi-Fi password",
     "qrHint": "Scan with a phone camera to join %1",
+    "rescan": "Search again",
+    "rescanning": "Searching for networks…",
     "searchPlaceholder": "Search Wi-Fi networks…",
     "securityNone": "Open",
     "securityPersonal": "WPA/WPA2/WPA3 Personal",

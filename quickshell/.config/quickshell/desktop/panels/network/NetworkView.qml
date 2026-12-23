@@ -342,11 +342,40 @@ ColumnLayout {
                         readonly property bool other: !wired && search.text === "" && root.hiddenDevice === null
                         Layout.fillWidth: true
                         spacing: 6
-                        Heading {
-                            text: [deviceRow.kind + (deviceRow.several && deviceRow.kind !== deviceRow.modelData.name ? " (" + deviceRow.modelData.name + ")" : ""), deviceRow.wired && !deviceRow.modelData.hasLink ? I18n.tr("network.cableUnplugged") : I18n.networkDescription(ConnectionState.toString(deviceRow.modelData.state))].join(" · ")
-                            section: true
+                        RowLayout {
                             Layout.fillWidth: true
-                            elide: Text.ElideRight
+                            spacing: 6
+                            Heading {
+                                text: [deviceRow.kind + (deviceRow.several && deviceRow.kind !== deviceRow.modelData.name ? " (" + deviceRow.modelData.name + ")" : ""), deviceRow.wired && !deviceRow.modelData.hasLink ? I18n.tr("network.cableUnplugged") : I18n.networkDescription(ConnectionState.toString(deviceRow.modelData.state))].join(" · ")
+                                section: true
+                                Layout.fillWidth: true
+                                elide: Text.ElideRight
+                            }
+                            CompactIconButton {
+                                id: rescanButton
+                                readonly property bool busy: NetworkInfo.rescanning === deviceRow.modelData.name
+                                visible: deviceRow.modelData.type === DeviceType.Wifi && Networking.wifiEnabled
+                                iconName: "refresh"
+                                iconSize: 16
+                                highlighted: busy
+                                tone: "state"
+                                tooltip: busy ? I18n.tr("network.rescanning") : I18n.tr("network.rescan")
+                                onClicked: {
+                                    root.error = "";
+                                    NetworkInfo.rescan(deviceRow.modelData.name);
+                                }
+                                // Turns while it searches and ends on a whole turn; without motion only the tint shows.
+                                RotationAnimation {
+                                    target: rescanButton.contentItem
+                                    property: "rotation"
+                                    running: rescanButton.busy && Theme.motionNormal > 0
+                                    from: 0
+                                    to: 360
+                                    duration: 900
+                                    loops: Animation.Infinite
+                                    alwaysRunToEnd: true
+                                }
+                            }
                         }
                         // The list stays the element that scrolls; the card only draws the tile around it.
                         GroupCard {

@@ -28,6 +28,8 @@ BANDS = {'auto': '', '2.4': 'bg', '5': 'a'}
 SPEED_TESTS = (('speedtest', ('speedtest', '--format=json', '--accept-license', '--accept-gdpr')),
                ('librespeed-cli', ('librespeed-cli', '--json')), ('speedtest-cli', ('speedtest-cli', '--json', '--secure')))
 SPEED_TEST_TIMEOUT = 120
+# nmcli waits for a scan to end, up to 15 s itself.
+SCAN_TIMEOUT = 20
 
 
 # nmcli connection up/down waits up to 90 s itself (--wait): a VPN asking for a secret or a slow DHCP takes that
@@ -211,6 +213,11 @@ def set_band(uuid, band):
     # The band is chosen while associating: an active connection reconnects.
     if device:
         nmcli('connection', 'up', uuid, timeout=ACTIVATION_TIMEOUT)
+
+
+def rescan(device):
+    # Listing with --rescan yes returns when the scan ends; "device wifi rescan" returns at once.
+    nmcli('-f', 'SSID', 'device', 'wifi', 'list', 'ifname', device, '--rescan', 'yes', timeout=SCAN_TIMEOUT)
 
 
 def speed_test_tool():
@@ -463,6 +470,7 @@ def main():
     band = commands.add_parser('set-band')
     band.add_argument('uuid')
     band.add_argument('band', choices=tuple(BANDS))
+    commands.add_parser('rescan').add_argument('device')
     commands.add_parser('speedtest')
     mac = commands.add_parser('set-mac')
     mac.add_argument('uuid')
@@ -506,6 +514,9 @@ def main():
     elif args.command == 'set-band':
         set_band(args.uuid, args.band)
         result = profile(args.uuid)
+    elif args.command == 'rescan':
+        rescan(args.device)
+        result = {'scanned': True}
     elif args.command == 'speedtest':
         result = speed_test()
     elif args.command == 'add-hidden':

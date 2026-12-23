@@ -70,6 +70,7 @@ var names = {
     "qr-code": ["qr-code-symbolic"],
     "reboot": ["system-reboot-symbolic"],
     "record": ["media-record-symbolic"],
+    "refresh": ["view-refresh-symbolic"],
     "rotate": ["rotation-allowed-symbolic", "object-rotate-right-symbolic"],
     "rotate-lock": ["rotation-locked-symbolic"],
     "screenshot": ["applets-screenshooter-symbolic", "camera-photo-symbolic"],

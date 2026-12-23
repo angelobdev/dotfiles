@@ -942,6 +942,8 @@
     "password": "Password",
     "passwordPlaceholder": "Password Wi-Fi",
     "qrHint": "Inquadra con la fotocamera del telefono per collegarti a %1",
+    "rescan": "Cerca di nuovo",
+    "rescanning": "Ricerca delle reti in corso…",
     "searchPlaceholder": "Cerca una rete Wi-Fi…",
     "securityNone": "Aperta",
     "securityPersonal": "WPA/WPA2/WPA3 Personal",

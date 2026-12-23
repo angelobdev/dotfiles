@@ -85,6 +85,16 @@ class SpeedTests(unittest.TestCase):
                 network.speed_test()
 
 
+class RescanTests(unittest.TestCase):
+    def test_a_rescan_waits_for_the_scan_of_that_interface(self):
+        with mock.patch.object(network, 'nmcli', return_value='') as nmcli:
+            network.rescan('wlan0')
+        args = nmcli.call_args.args
+        self.assertEqual(args[args.index('ifname') + 1], 'wlan0')
+        self.assertEqual(args[args.index('--rescan') + 1], 'yes')
+        self.assertGreater(nmcli.call_args.kwargs['timeout'], 15)
+
+
 class BandTests(unittest.TestCase):
     def test_a_band_is_set_and_reconnects(self):
         calls = []

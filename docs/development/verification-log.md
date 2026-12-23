@@ -1576,3 +1576,10 @@ Asked by the user: retake every README picture, checking what each one showed, a
 - The rebinding example of the configuration guide passes `Hyprland --verify-config`.
 - The physical Copilot key of the OmniBook opens the assistant (reported by the user).
 - Not tried: a click or tap outside the shelf, two monitors, tablet mode.
+
+## Search for Wi-Fi networks again (2026-12-23)
+
+- `nmcli device wifi list --rescan yes` returns when the scan ends (0.8 s and 7.9 s in two runs here), so `network.py rescan DEVICE` lasts as long as the search and the button follows it. An unknown interface gives the translated error and exit code 1; `test_network.py` covers the arguments.
+- A copy of the shell with only `NetworkView`, off screen (`QT_QPA_PLATFORM=offscreen`): the button sits at the right of the “Wi-Fi” heading and a click tints it while it searches. The software renderer draws no icons there. The live shell reloaded with no errors; `check.sh` passes.
+- On screen (reported by the user): the button works.
+- Not tried: two Wi-Fi adapters, a search with the hotspot on.

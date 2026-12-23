@@ -52,6 +52,15 @@ Singleton {
         speed = null;
         speedTester.running = true;
     }
+    // The interface asked to search again for networks, "" for none: a scan now, besides the regular ones.
+    readonly property string rescanning: rescanner.running ? rescanner.device : ""
+    function rescan(device) {
+        if (rescanner.running)
+            return;
+        error = "";
+        rescanner.device = device;
+        rescanner.running = true;
+    }
     // Seconds until network.py clears a copied password; reported by the helper.
     property int clearAfter: 0
     readonly property bool busy: operation.running || profileLoader.running || joiner.running
@@ -212,6 +221,19 @@ Singleton {
             } catch (e) {
                 root.error = I18n.tr("network.errors.commandFailed", [speedData.text.trim()]);
             }
+        }
+    }
+    // Runs until the scan ends; the networks found arrive through Quickshell.Networking.
+    Process {
+        id: rescanner
+        property string device: ""
+        command: ["python3", root.helper, "rescan", device]
+        stderr: StdioCollector {
+            id: rescanErrors
+        }
+        onExited: (code, status) => {
+            if (code !== 0)
+                root.error = rescanErrors.text.trim() || I18n.tr("network.errors.commandFailed", [code]);
         }
     }
     Process {
