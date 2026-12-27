@@ -538,7 +538,10 @@
   },
   "commands": {
     "apps": {
-      "title": "App"
+      "title": "Applicazioni"
+    },
+    "files": {
+      "title": "File"
     },
     "toggles": {
       "title": "Interruttori",
@@ -827,18 +830,33 @@
   },
   "launcher": {
     "empty": "Nessuna applicazione",
-    "navigationHint": "↑↓|seleziona; Invio|apri; Ctrl+P,Tasto destro|fissa nella dock; ←|indietro; Esc|chiudi",
+    "commandsPlaceholder": "Cerca un comando…",
     "searchPlaceholder": "Cerca app e comandi…",
     "terminalSuffix": "  [terminale]",
     "title": "Applicazioni",
     "touchHint": "Tocco: apri    Pressione lunga: fissa nella dock",
     "copyResult": "Invio copia il risultato",
     "openFile": "Invio apre il file",
-    "commandsPlaceholder": "Cerca un comando…",
     "noCommands": "Nessun comando",
     "commandsHint": "↑↓|seleziona; Invio,→|apri; ←|indietro; Alt|alternative; Esc|chiudi",
-    "appsPlaceholder": "Cerca un’applicazione…",
-    "noResults": "Nessun risultato"
+    "noResults": "Nessun risultato",
+    "filesPlaceholder": "Cerca nei file e nel loro contenuto…",
+    "filesHint": "↑↓|seleziona; Invio|apri; ←|indietro; Esc|chiudi",
+    "filesStart": "Nomi e contenuto dei file della tua cartella home",
+    "searching": "Ricerca in corso…",
+    "navigationHint": "↑↓←→|seleziona; Invio|apri; Tab|categoria; Ctrl+P,Tasto destro|fissa nella dock; Esc|indietro",
+    "categories": {
+      "all": "Tutte",
+      "office": "Ufficio",
+      "internet": "Internet",
+      "development": "Sviluppo",
+      "graphics": "Grafica",
+      "multimedia": "Audio e video",
+      "games": "Giochi",
+      "education": "Istruzione e scienza",
+      "utilities": "Utilità",
+      "system": "Sistema"
+    }
   },
   "media": {
     "choosePlayer": "Scegli lettore",
@@ -1124,7 +1142,7 @@
       "workspaceScroll": "Con la rotellina o il touchpad sulle pillole dei workspace.",
       "dockMagnification": "Quanto cresce l'icona sotto il puntatore; 1× lo disattiva.",
       "dockTriggerHeight": "Quanto vicino al bordo inferiore deve arrivare il puntatore.",
-      "launcherFiles": "I file della tua cartella home, sotto le app, dopo tre caratteri.",
+      "launcherFiles": "I file della tua cartella home: per nome sotto le app, dopo tre caratteri, e per nome e contenuto nella vista File del launcher.",
       "weatherCity": "Vuoto: dove si trova il computer, dai servizi di localizzazione.",
       "reduceMotion": "Solo le animazioni della shell; Aspetto → Effetti spegne anche quelle di Hyprland, il blur e le ombre.",
       "wallpaperIntros": "Una breve animazione quando si sceglie uno sfondo che ne ha una, quando cambia il tema e all'accesso.",

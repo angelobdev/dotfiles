@@ -80,3 +80,5 @@ Completed items indicate features present in the code; outstanding hardware chec
 - [x] Rounded screen corners (2026-12-27): four black corners over every monitor, by radius in Settings → Appearance → Layout, off by default.
   - [ ] Try them with a second monitor and in tablet mode.
 - [x] Bar editing (2026-12-27): a Reset button puts the classic layout on the draft, and the dock no longer covers the buttons.
+- [x] Launcher like Spotlight (2026-12-27): a search field with buttons for Apps, Files, Toggles and System that spreads from the middle, grows into the results as you type, a grid of apps and a search in the contents of files.
+  - [ ] Try it by touch and in tablet mode; take a new `docs/screenshots/launcher.webp`.

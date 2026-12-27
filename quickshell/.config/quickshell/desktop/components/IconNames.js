@@ -75,6 +75,7 @@ var names = {
     "rotate": ["rotation-allowed-symbolic", "object-rotate-right-symbolic"],
     "rotate-lock": ["rotation-locked-symbolic"],
     "screenshot": ["applets-screenshooter-symbolic", "camera-photo-symbolic"],
+    "search": ["system-search-symbolic", "edit-find-symbolic"],
     "shift": ["keyboard-shift-filled-symbolic", "go-up-symbolic"],
     "shift-lock": ["keyboard-caps-lock-filled-symbolic", "go-top-symbolic"],
     "split": ["view-dual-symbolic", "object-flip-horizontal-symbolic"],

@@ -540,6 +540,9 @@
     "apps": {
       "title": "Apps"
     },
+    "files": {
+      "title": "Files"
+    },
     "toggles": {
       "title": "Toggles",
       "keepAwake": "Keep awake",
@@ -827,18 +830,33 @@
   },
   "launcher": {
     "empty": "No applications",
-    "navigationHint": "↑↓|select; Enter|open; Ctrl+P,Right click|pin to dock; ←|back; Esc|close",
+    "commandsPlaceholder": "Search commands…",
     "searchPlaceholder": "Search apps and commands…",
     "terminalSuffix": "  [terminal]",
     "title": "Applications",
     "touchHint": "Tap: open    Long press: pin to dock",
     "copyResult": "Enter copies the result",
     "openFile": "Enter opens the file",
-    "commandsPlaceholder": "Search commands…",
     "noCommands": "No commands",
     "commandsHint": "↑↓|select; Enter,→|open; ←|back; Alt|alternatives; Esc|close",
-    "appsPlaceholder": "Search applications…",
-    "noResults": "Nothing found"
+    "noResults": "Nothing found",
+    "filesPlaceholder": "Search files and their contents…",
+    "filesHint": "↑↓|select; Enter|open; ←|back; Esc|close",
+    "filesStart": "Names and contents of the files in your home folder",
+    "searching": "Searching…",
+    "navigationHint": "↑↓←→|select; Enter|open; Tab|category; Ctrl+P,Right click|pin to the dock; Esc|back",
+    "categories": {
+      "all": "All",
+      "office": "Office",
+      "internet": "Internet",
+      "development": "Development",
+      "graphics": "Graphics",
+      "multimedia": "Sound & video",
+      "games": "Games",
+      "education": "Education & science",
+      "utilities": "Utilities",
+      "system": "System"
+    }
   },
   "media": {
     "choosePlayer": "Choose player",
@@ -1124,7 +1142,7 @@
       "workspaceScroll": "With the mouse wheel or the touchpad over the workspace pills.",
       "dockMagnification": "How much the icon under the pointer grows; 1× turns it off.",
       "dockTriggerHeight": "How close to the bottom edge the pointer must come.",
-      "launcherFiles": "Files in your home folder, below the apps, after three characters.",
+      "launcherFiles": "Files in your home folder: by name below the apps, after three characters, and by name and content in the Files view of the launcher.",
       "weatherCity": "Empty: where the computer is, from location services.",
       "reduceMotion": "Only the shell's animations; Appearance → Effects also turns off Hyprland's, blur and shadows.",
       "wallpaperIntros": "A short animation when a wallpaper with one is chosen, when the theme changes and at login.",

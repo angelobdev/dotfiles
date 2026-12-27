@@ -24,6 +24,7 @@ Singleton {
     onModelChanged: requireCheck.check()
     // The states the conditions of commands.json name ("when", "enabled", "state").
     readonly property var facts: Object.assign({
+            files: Config.launcherFiles,
             keepAwake: Idle.keepAwake,
             quiet: Notices.quiet,
             focus: Focus.active,

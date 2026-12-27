@@ -6,11 +6,12 @@ The launcher (`Super + Space`, or a right click on the empty desktop) reaches th
 
 ## What it lists
 
-The first level is always the same: the categories of `quickshell/.config/quickshell/desktop/commands.json`, in its order.
+The categories of `quickshell/.config/quickshell/desktop/commands.json`. Apps, Files, Toggles and System have a round button beside the empty search field; what the others hold, your own included, is found by typing, or by opening the category with `desktop-shell commands ID`.
 
 | Category | Holds |
 | --- | --- |
-| Apps | Every app, as the launcher listed them before the commands: the ones you open most and most lately first |
+| Apps | Every app, in a grid: the ones you open most and most lately in the first row, then all by name, with their categories |
+| Files | The files of the home folder, by name and by content (not with **Search files too** off) |
 | Toggles | Keep awake, Do Not Disturb, focus session, night shift, the bar, zoom, rotation lock, the on-screen keyboard, each with its switch |
 | Appearance | The theme and the bar background (choices), the theme and wallpaper switchers, the next wallpaper, editing the bar |
 | Windows & workspaces | The layout of the workspace (a choice), floating, fullscreen, maximize, the window tricks, closing the window |
@@ -35,7 +36,7 @@ Each entry of `commands.json` is keyed by a dotted id, its place in the tree: `s
 | `session` | `lock`, `suspend`, `logout`, `reboot`, `poweroff`, `firmware`; all but lock ask first in the session menu |
 | `call` | `[name, argument]`: a service of the shell, as its IPC reaches it (`keepAwake`, `quiet`, `focus`, `nightShift`, `bar`, `zoom`, `rotationLock`, `keyboard`) |
 | `run` | A command as a list of words, never a shell string; `desktop-…` is looked up in `~/.local/bin`, `~/` is the home folder |
-| `rows` | A provider: `apps`, `themes`, `barStyles`, `workspaceLayouts`, `powerProfiles`, `audioOutputs`, `settings`, `shortcuts` |
+| `rows` | A provider: `apps`, `files`, `themes`, `barStyles`, `workspaceLayouts`, `powerProfiles`, `audioOutputs`, `settings`, `shortcuts` |
 | `state` | A switch, on while that state holds; Enter flips it and the launcher stays open |
 | `when` | Shown only while that state holds |
 | `enabled` | Dimmed while it does not hold, with `reason` (a catalog key) beside it |
@@ -76,5 +77,6 @@ States are properties of the shell's services, never a process per check: `keepA
 - `quickshell/.config/quickshell/desktop/commands.json`: the commands of the desktop.
 - `services/CommandModel.js`: the tree, the conditions, merging your file, the search (tested by `scripts/tests/tst_command_model.qml`).
 - `services/Commands.qml`: the states, the rows of each provider, the keys of the binds (`hyprctl binds`), running a command.
-- `panels/Launcher.qml`: the list, the category label, the keys.
+- `panels/Launcher.qml`: the search field, its buttons and the list, how they unfold, the keys; `panels/launcher/`: a button, a row, the grid of apps (its rows and arrows in `services/LauncherGrid.js`, tested by `scripts/tests/tst_launcher_grid.qml`).
+- `services/LauncherSearch.qml`: calculations and files; the Files view runs `~/.local/libexec/desktop/file_search.py` (`fd`, LocalSearch, `rg`; tested by `scripts/tests/test_file_search.py`).
 - `hypr/.config/hypr/config/util.lua`: `desktop_run_bind(description)`, what a Shortcuts row runs; `config/binds.lua` `desktop_window_trick(name)` and `config/workspace_layouts.lua` `desktop_workspace_layout_set(mode)`.

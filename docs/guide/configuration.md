@@ -120,6 +120,8 @@ The launcher lists every desktop entry except those with `NoDisplay` and the IDs
 
 Every app opened from the launcher or the dock (`services/Apps.qml`, both open apps through it) is remembered in `~/.local/state/desktop-shell/launches.json`: `{"apps": {"<desktop-entry ID>": [launch times in ms]}}`, written whole (atomic write) 2 s after the last launch. It holds the latest 10 launches of each app, forgets launches older than 90 days, and keeps the 100 apps with the highest scores. An app's score adds up its remembered launches by age: 100 points for one in the last day, 70 in the last week, 40 in the last month, 20 in the last 90 days. The launcher orders by how well the query matches first, then by that score, then by name (`services/LauncherRank.js`, tested by `scripts/tests/tst_launcher_rank.qml`); it reads the history when it opens, so a launch never reorders the rows under the pointer.
 
+**Search files too** (`launcherFiles: true`) covers both the file names below the apps and the Files view; off, that view has no button either. Its contents come from the LocalSearch index where that is installed (a dependency of Nautilus) and from `rg` otherwise.
+
 **Settings → Privacy → Launcher** has **Remember the apps you open** (`launcherHistory: true` in `Config.qml`): off, nothing is recorded and the launcher orders alphabetically (matching stays fuzzy); the file is kept as it is, so turning it back on brings the order back. **Clear history** below it empties the file at once, on or off. Deleting the file while the shell runs does not clear the history in memory: the next launch writes it back.
 
 ## Dock configuration

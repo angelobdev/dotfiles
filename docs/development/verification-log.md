@@ -1630,3 +1630,11 @@ Asked by the user: retake every README picture, checking what each one showed, a
 - On an empty workspace the dock covered the hint and its buttons: the dock now stays away from a monitor while its bar is edited.
 - Settings → Appearance → Layout shows Screen corners with the radius already chosen in Settings → Desktop, where the option no longer is.
 - Not tried: the Reset button by hand, also while Super is held; the search of Settings for the corners.
+
+## Launcher like Spotlight (2026-12-27)
+
+- In a nested Hyprland (2880×1800 at 1.67, a copy of the shell, its own D-Bus), driven over IPC and photographed: the field and its four buttons spreading from the middle and closing, typing (the buttons fold away, the list grows, the first match stays selected as files come in), the calculation, the apps grid with its arrows, categories and search, Files before, during and without matches, Toggles, System, a choice inside System and going back up. English and Italian.
+- `file_search.py` on the real home folder: about 0.1 s for all three sources; the LocalSearch index wants `word*`, a quoted word with a star finds nothing.
+- Live on the OmniBook: the first view, Apps, Files and Toggles over the real theme.
+- A folder new to the shell (`panels/launcher/`) was "not a type" for a few hot reloads although it was linked, and loaded at a later one; a fresh process loaded it at once.
+- Not tried: clicks and touch on the buttons and the grid, keys from a real keyboard, tablet mode, a second monitor.
