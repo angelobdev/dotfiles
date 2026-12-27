@@ -172,6 +172,11 @@ case "${1:-start}" in
             [[ $3 =~ ^[a-z-]+(/[a-z-]+)?$ ]] || { echo 'Usage: desktop-shell toggle settings [SECTION[/TAB]]' >&2; exit 2; }
             exec qs ipc -p "$config" call desktop settings "$3"
         fi
+        # launcher CATEGORY opens it on a category of commands.json, and closes it when it shows that one.
+        if [[ $2 == launcher && -n ${3:-} ]]; then
+            [[ $3 =~ ^[A-Za-z0-9_-]+(\.[A-Za-z0-9_-]+)*$ ]] || { echo 'Usage: desktop-shell toggle launcher [CATEGORY]' >&2; exit 2; }
+            exec qs ipc -p "$config" call desktop launcher "$3"
+        fi
         exec qs ipc -p "$config" call desktop toggle "$2"
         ;;
     media)

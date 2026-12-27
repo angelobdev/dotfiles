@@ -261,6 +261,7 @@ end
 
 -- System (Extensions)
 bind("SUPER + CTRL + C", hl.dsp.exec_cmd(shell .. " toggle clipboard"), "Clipboard · History")
+bind("SUPER + ALT + Space", hl.dsp.exec_cmd(shell .. " toggle launcher clipboard"), "Clipboard · Launcher")
 bind("SUPER + CTRL + R", hl.dsp.exec_cmd(shell .. " toggle recording"), "Screen recording")
 if installed("radio") then
     bind("SUPER + M", hl.dsp.exec_cmd(shell .. " toggle radio"), "Radio & music")

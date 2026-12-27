@@ -18,7 +18,7 @@ Overlay {
         confirmClear = false;
         return true;
     }
-    readonly property var shown: Clipboard.entries.filter(e => (e.preview + "\n" + Clipboard.label(e)).toLowerCase().includes(search.text.toLowerCase()))
+    readonly property var shown: Clipboard.matching(search.text)
     // With an image on screen, text rows leave its thumbnail room, so every label starts at one edge.
     readonly property bool images: shown.some(e => e.image)
     onOpened: {

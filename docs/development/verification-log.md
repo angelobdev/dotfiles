@@ -1638,3 +1638,11 @@ Asked by the user: retake every README picture, checking what each one showed, a
 - Live on the OmniBook: the first view, Apps, Files and Toggles over the real theme.
 - A folder new to the shell (`panels/launcher/`) was "not a type" for a few hot reloads although it was linked, and loaded at a later one; a fresh process loaded it at once.
 - Not tried: clicks and touch on the buttons and the grid, keys from a real keyboard, tablet mode, a second monitor.
+
+## Launcher: clipboard, shadow and clicks (2026-12-27)
+
+- The buttons ignored the mouse: the click-consuming area of `Card` took the press before their handler. In the nested session, mouse events sent to Apps, Files, Toggles and Clipboard open each of them.
+- Clipboard there, on a history made for the test: thumbnails, the filter, `Del`, the question to clear and leaving it with Esc, a click on a row copying and closing, `toggle launcher clipboard` opening and closing.
+- A shadow in a window of its own under the launcher stayed one state behind, in the real session too; in the window of the launcher it follows. Over stripes nothing around the shapes is blurred, with the current theme and with a light translucent surface.
+- The first `toggle launcher clipboard` after a reload answered false: `commands.json` was read only after the request that created its service. It is now read as the service is created; twice after a reload the first request opened the launcher.
+- Not tried: `Super + Alt + Space` from the keyboard, touch, the glass of the liquid theme on the new namespace.

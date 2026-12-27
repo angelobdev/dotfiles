@@ -7,6 +7,8 @@ import "../services"
 PanelWindow {
     id: root
     required property string panelName
+    // The layer rules of Hyprland go by it (rules.lua, plugins.lua).
+    property string layerName: "desktop-overlay"
     // Panels with a multi-step Escape (cancel, then close) handle it themselves.
     property bool closeOnEscape: true
     // Centred dialogs scale from the middle; side panels slide down from the bar at the top right.
@@ -61,7 +63,7 @@ PanelWindow {
     exclusionMode: ExclusionMode.Ignore
     color: Qt.rgba(Theme.scrim.r, Theme.scrim.g, Theme.scrim.b, Theme.scrim.a * reveal)
     WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.namespace: "desktop-overlay"
+    WlrLayershell.namespace: layerName
     // A closing panel must not keep the keyboard or swallow clicks while it fades out. In tablet mode an open
     // panel takes the focus on demand: an exclusive layer receives every touch, so keys of the on-screen
     // keyboard never reached it, while the keyboard itself never takes the focus away from the panel.

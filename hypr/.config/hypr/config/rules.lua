@@ -120,6 +120,14 @@ hl.layer_rule({
     blur = true,
     ignore_alpha = 0.2,
 })
+-- The launcher draws a shadow, which must not blur what is behind it (panels/launcher/LauncherShadow.qml keeps it
+-- under this alpha; plugins.lua has the same number).
+hl.layer_rule({
+    name = "desktop-glass-launcher",
+    match = { namespace = "^desktop-launcher$" },
+    blur = true,
+    ignore_alpha = 0.28,
+})
 
 -- The on-screen keyboard draws over the lock screen and takes touches there (2), so the password can be
 -- typed in tablet mode; the shell shows it only while locked in that mode.

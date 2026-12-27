@@ -37,10 +37,11 @@ Card {
     Accessible.onPressAction: chosen()
     HoverHandler {
         id: hover
-        cursorShape: Qt.PointingHandCursor
     }
-    TapHandler {
-        gesturePolicy: TapHandler.ReleaseWithinBounds
-        onTapped: pill.chosen()
+    // An area, not a TapHandler: the one of Card takes the press before a handler of the pill sees it.
+    MouseArea {
+        anchors.fill: parent
+        cursorShape: Qt.PointingHandCursor
+        onClicked: pill.chosen()
     }
 }

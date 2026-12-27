@@ -5,8 +5,8 @@ import "../.."
 import "../../components"
 import "../../services"
 
-// A row of the list of the launcher: an app, a command or a row of a category (services/Commands.qml), a calculation
-// or a file.
+// A row of the list of the launcher: an app, a command or a row of a category (services/Commands.qml), a calculation,
+// a file or an entry of the clipboard.
 ActionButton {
     id: row
     required property var modelData
@@ -17,10 +17,12 @@ ActionButton {
     property string detail: ""
     signal launched
     signal menuRequested(point position)
-    implicitHeight: heightOf(detail !== "")
-    function heightOf(detailed) {
-        return Theme.hit(detailed ? 54 : 40);
-    }
+    signal deleted
+    // The search field keeps the keyboard after a click.
+    focusPolicy: Qt.NoFocus
+    readonly property var copied: modelData.kind === "clip" ? modelData.clip : null
+    readonly property string thumbnail: copied?.image ? Clipboard.thumbnails[copied.id] ?? "" : ""
+    implicitHeight: Theme.hit(detail !== "" || copied?.image ? 54 : 40)
     // An app (its desktop entry) or a command (services/Commands.qml).
     readonly property var entry: modelData.kind === "app" ? modelData.entry : null
     readonly property var command: modelData.kind === "command" ? modelData.entry : null
@@ -34,12 +36,12 @@ ActionButton {
     readonly property var keys: command ? Commands.keysOf(command) : []
     rightPadding: 24 + trail.width
     enabled: !command || Commands.enabled(command)
-    iconName: command ? (command.icon ?? "") : ""
-    iconSource: command ? "" : modelData.kind === "calc" ? Quickshell.iconPath("accessories-calculator", "application-x-executable") : modelData.kind === "file" ? Quickshell.iconPath(fileIcon(modelData.path), "text-x-generic") : Quickshell.iconPath(entry.icon, "application-x-executable")
-    iconSize: command ? 20 : 24
+    iconName: command ? (command.icon ?? "") : copied && thumbnail === "" ? (copied.image ? "image" : "clipboard") : ""
+    iconSource: command ? "" : copied ? thumbnail : modelData.kind === "calc" ? Quickshell.iconPath("accessories-calculator", "application-x-executable") : modelData.kind === "file" ? Quickshell.iconPath(fileIcon(modelData.path), "text-x-generic") : Quickshell.iconPath(entry.icon, "application-x-executable")
+    iconSize: copied?.image ? 36 : command || copied ? 20 : 24
     alignLeft: true
-    textElide: command ? Text.ElideRight : Text.ElideMiddle
-    text: command ? Commands.label(command) : modelData.kind === "calc" ? "= " + modelData.text : modelData.kind === "file" ? (detail !== "" ? modelData.path.split("/").pop() : modelData.path.replace(Quickshell.env("HOME"), "~")) : entry.name + (entry.runInTerminal ? I18n.tr("launcher.terminalSuffix") : "")
+    textElide: command || copied ? Text.ElideRight : Text.ElideMiddle
+    text: command ? Commands.label(command) : copied ? Clipboard.label(copied) : modelData.kind === "calc" ? "= " + modelData.text : modelData.kind === "file" ? (detail !== "" ? modelData.path.split("/").pop() : modelData.path.replace(Quickshell.env("HOME"), "~")) : entry.name + (entry.runInTerminal ? I18n.tr("launcher.terminalSuffix") : "")
     tooltip: modelData.kind === "calc" ? I18n.tr("launcher.copyResult") : modelData.kind === "file" ? I18n.tr("launcher.openFile") : ""
     highlighted: current
     tone: "cursor"
@@ -65,7 +67,11 @@ ActionButton {
         return modelData.folder ? "folder" : "text-x-generic";
     }
     // Two lines take the place of the one of the button.
-    Component.onCompleted: contentItem.opacity = Qt.binding(() => detail !== "" ? 0 : 1)
+    Component.onCompleted: {
+        contentItem.opacity = Qt.binding(() => detail !== "" ? 0 : 1);
+        if (copied?.image)
+            Clipboard.requestThumbnail(copied.id);
+    }
     RowLayout {
         visible: row.detail !== ""
         anchors {
@@ -115,6 +121,20 @@ ActionButton {
             verticalCenter: parent.verticalCenter
         }
         spacing: 8
+        // An entry of the clipboard can be deleted: on the row selected or under the pointer, always by touch.
+        PanelIconButton {
+            readonly property bool offered: Tablet.active || row.current || row.hovered || hovered
+            visible: row.copied !== null
+            anchors.verticalCenter: parent.verticalCenter
+            focusPolicy: Qt.NoFocus
+            iconName: "trash"
+            iconSize: 18
+            implicitHeight: Theme.hit(32)
+            tooltip: I18n.tr("clipboard.deleteItem")
+            opacity: offered ? 1 : 0
+            enabled: offered
+            onClicked: row.deleted()
+        }
         Text {
             id: noteText
             anchors.verticalCenter: parent.verticalCenter

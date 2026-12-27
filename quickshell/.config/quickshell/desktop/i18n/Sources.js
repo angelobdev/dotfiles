@@ -60,6 +60,7 @@ var bindKeys = {
     "Session menu": "session.menuTitle",
     "Dock": "dock.title",
     "Clipboard · History": "clipboard.historyTitle",
+    "Clipboard · Launcher": "launcher.clipboardTitle",
     "Screen recording": "recording.title",
     "Color picker": "colorPicker.title",
     "Emoji": "emoji.title",

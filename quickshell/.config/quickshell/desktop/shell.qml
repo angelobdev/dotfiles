@@ -128,6 +128,9 @@ ShellRoot {
         function commands(id: string): bool {
             return Commands.request(id);
         }
+        function launcher(id: string): bool {
+            return Commands.toggle(id);
+        }
         // What a right click on the desktop opens: the launcher, on the focused monitor (desktop-shell desktop-menu).
         function desktopMenu(): void {
             ShellState.toggle("launcher");

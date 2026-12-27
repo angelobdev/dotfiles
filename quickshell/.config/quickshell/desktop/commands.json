@@ -2,6 +2,7 @@
   "apps": { "label": "commands.apps.title", "icon": "apps", "rows": "apps" },
 
   "files": {"label": "commands.files.title", "icon": "folder", "when": "files", "rows": "files"},
+  "clipboard": { "label": "commands.clipboard.title", "icon": "clipboard", "rows": "clipboard" },
   "toggles": { "label": "commands.toggles.title", "icon": "controls" },
   "toggles.keepAwake": { "label": "commands.toggles.keepAwake", "bind": "Keep awake", "icon": "coffee", "state": "keepAwake", "call": ["keepAwake", "toggle"] },
   "toggles.doNotDisturb": { "label": "commands.toggles.doNotDisturb", "bind": "Do Not Disturb", "icon": "bell-off", "state": "quiet", "call": ["quiet", "toggle"] },

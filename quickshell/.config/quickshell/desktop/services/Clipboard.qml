@@ -11,6 +11,15 @@ Singleton {
     property var entries: []
     property string error: ""
     readonly property bool busy: operation.running
+    // The Clipboard view of the launcher is open (panels/Launcher.qml).
+    property bool inLauncher: false
+    onInLauncherChanged: if (inLauncher)
+        refresh()
+    readonly property bool shown: ShellState.panel === "clipboard" || inLauncher
+    function matching(text) {
+        const wanted = text.toLowerCase();
+        return entries.filter(entry => (entry.preview + "\n" + label(entry)).toLowerCase().includes(wanted));
+    }
     readonly property bool collecting: Config.clipboardEnabled && !paused
     readonly property string helper: Quickshell.env("HOME") + "/.local/libexec/desktop/clipboard.py"
     readonly property string database: (Quickshell.env("XDG_CACHE_HOME") || Quickshell.env("HOME") + "/.cache") + "/cliphist/db"
@@ -125,7 +134,7 @@ Singleton {
         onExited: (code, status) => {
             if (code !== 0)
                 root.error = errors.text.trim();
-            else if (action === "copy" && ShellState.panel === "clipboard")
+            else if (action === "copy" && root.shown)
                 ShellState.close();
             root.refresh();
         }
@@ -135,7 +144,7 @@ Singleton {
     FileView {
         path: root.database
         preload: false
-        watchChanges: ShellState.panel === "clipboard"
+        watchChanges: root.shown
         printErrors: false
         onFileChanged: root.refresh()
     }

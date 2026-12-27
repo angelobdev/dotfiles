@@ -16,6 +16,8 @@ Overlay {
     // The field spreads by itself: no scale from the centre as in other dialogs.
     motionScale: Scale {}
     panelName: "launcher"
+    // Its own blur rule, which leaves out its shadow (LauncherShadow).
+    layerName: "desktop-launcher"
     dialog: true
     // Entry whose pin menu is open; null when closed.
     property var menuEntry: null
@@ -40,10 +42,18 @@ Overlay {
     readonly property bool inApps: routeEntry?.rows === "apps"
     // The Files category: the names and contents of the files (LauncherSearch.contents).
     readonly property bool inFiles: routeEntry?.rows === "files"
+    // The Clipboard category: the history (services/Clipboard.qml), to copy from, delete, pause and clear.
+    readonly property bool inClipboard: routeEntry?.rows === "clipboard"
+    property bool confirmClear: false
+    Binding {
+        target: Clipboard
+        property: "inLauncher"
+        value: root.open && root.inClipboard
+    }
     readonly property bool home: route === "" && search.text === ""
     // The categories with a button, by id in commands.json; one hidden there has none. The others are found by
     // typing, and open with desktop-shell commands ID.
-    readonly property var pills: ["apps", "files", "toggles", "system"].map(id => Commands.entriesOf("").find(entry => entry.id === id)).filter(entry => entry)
+    readonly property var pills: ["apps", "files", "toggles", "system", "clipboard"].map(id => Commands.entriesOf("").find(entry => entry.id === id)).filter(entry => entry)
     // The button the arrows are on, -1 while the field has them.
     property int pill: -1
     property int hoveredPill: -1
@@ -78,6 +88,12 @@ Overlay {
         // The grid lists the apps; home lists nothing.
         if (inApps || home)
             return [];
+        if (inClipboard)
+            return Clipboard.matching(query).map(clip => ({
+                        key: "clip:" + clip.id,
+                        kind: "clip",
+                        clip: clip
+                    }));
         if (inFiles)
             return LauncherSearch.contents.map(file => ({
                         key: "found:" + file.path,
@@ -128,6 +144,7 @@ Overlay {
         now = Date.now();
         closeMenu();
         alt = false;
+        confirmClear = false;
         showRoute(ShellState.recall("launcher/commands", ""));
         search.clear();
         // A recreated panel starts with an empty field, so clear() emits no textChanged: reset the shared search too.
@@ -141,7 +158,11 @@ Overlay {
         LauncherSearch.query = route === "" ? search.text : "";
         LauncherSearch.contentQuery = inFiles ? search.text : "";
     }
-    onRouteChanged: ask()
+    onRouteChanged: {
+        ask();
+        confirmClear = false;
+        ShellState.remember("launcher/route", route);
+    }
     // The selection back at the start. It stays on the first row while results come in above it (a calculation, a
     // better match), until the arrows move it.
     property bool moved: false
@@ -189,6 +210,11 @@ Overlay {
     }
     // Esc in a category goes up a level; on the first level it closes (components/Overlay.qml).
     function goBack() {
+        // First out of the question to clear the clipboard.
+        if (confirmClear) {
+            confirmClear = false;
+            return true;
+        }
         if (route === "")
             return false;
         up();
@@ -213,6 +239,11 @@ Overlay {
                 enter(item.entry);
             else
                 Commands.run(item.entry);
+            return;
+        }
+        // The launcher closes once it is copied (Clipboard).
+        if (item.kind === "clip") {
+            Clipboard.act("copy", item.clip.id);
             return;
         }
         if (item.kind === "calc")
@@ -279,7 +310,9 @@ Overlay {
         }
         const current = results[apps.currentIndex];
         const opens = !!current && current.kind === "command" && Commands.opens(current.entry);
-        if (key === Qt.Key_Down)
+        if (current?.kind === "clip" && key === Qt.Key_Delete && search.cursorPosition === search.text.length)
+            Clipboard.act("delete", current.clip.id);
+        else if (key === Qt.Key_Down)
             select(apps.currentIndex + 1);
         else if (key === Qt.Key_Up)
             select(apps.currentIndex - 1);
@@ -304,6 +337,13 @@ Overlay {
             easing.type: Easing.BezierSpline
             easing.bezierCurve: root.open ? [0.3, 0, 0.1, 1, 1, 1] : Theme.easeIn
         }
+    }
+    LauncherShadow {
+        anchors.fill: parent
+        // The buttons first: the shapes keep their order as buttons come and go.
+        shapes: Array.from({
+            length: buttons.count
+        }, (_, index) => buttons.itemAt(index)).concat([card, gridCard])
     }
     Item {
         id: board
@@ -339,6 +379,7 @@ Overlay {
         }
         // The buttons come out from behind the field, under it while they do.
         Repeater {
+            id: buttons
             model: root.pills
             LauncherPill {
                 id: button
@@ -432,7 +473,7 @@ Overlay {
                     background: null
                     font.pixelSize: Theme.textSize(20)
                     // Home: the name of the button the keyboard or the pointer is on.
-                    placeholderText: root.home && root.namedPill ? Commands.label(root.namedPill) : root.inFiles ? I18n.tr("launcher.filesPlaceholder") : root.route.includes(".") ? I18n.tr("launcher.commandsPlaceholder") : root.route !== "" ? Commands.label(root.routeEntry) : I18n.tr("launcher.searchPlaceholder")
+                    placeholderText: root.home && root.namedPill ? Commands.label(root.namedPill) : root.inFiles ? I18n.tr("launcher.filesPlaceholder") : root.inClipboard ? I18n.tr("clipboard.searchPlaceholder") : root.route.includes(".") ? I18n.tr("launcher.commandsPlaceholder") : root.route !== "" ? Commands.label(root.routeEntry) : I18n.tr("launcher.searchPlaceholder")
                     Accessible.name: placeholderText
                     onTextChanged: {
                         root.start();
@@ -457,6 +498,22 @@ Overlay {
                             root.alt = false;
                     }
                 }
+                PanelIconButton {
+                    visible: root.inClipboard
+                    focusPolicy: Qt.NoFocus
+                    iconName: Clipboard.paused ? "play" : "pause"
+                    tooltip: I18n.tr(Clipboard.paused ? "clipboard.resume" : "clipboard.pause")
+                    enabled: Config.clipboardEnabled
+                    onClicked: Clipboard.paused = !Clipboard.paused
+                }
+                PanelIconButton {
+                    visible: root.inClipboard
+                    focusPolicy: Qt.NoFocus
+                    iconName: "trash"
+                    tooltip: I18n.tr("clipboard.clearHistory")
+                    enabled: !Clipboard.busy && Clipboard.entries.length > 0
+                    onClicked: root.confirmClear = !root.confirmClear
+                }
             }
             // The list unrolls under the field: it has its full height at once, and the card uncovers it.
             Item {
@@ -468,7 +525,7 @@ Overlay {
                 ColumnLayout {
                     id: list
                     readonly property real chrome: line.height + footer.implicitHeight + 2 * spacing + 16
-                    readonly property real rows: root.results.reduce((sum, item) => sum + Theme.hit(item.detail ? 54 : 40) + apps.spacing, 0)
+                    readonly property real rows: root.results.reduce((sum, item) => sum + Theme.hit(item.detail || item.clip?.image ? 54 : 40) + apps.spacing, 0)
                     x: 14
                     width: parent.width - 2 * x
                     height: implicitHeight
@@ -504,6 +561,7 @@ Overlay {
                             current: apps.currentIndex === index
                             detail: modelData.detail ?? ""
                             onLaunched: root.launch(modelData)
+                            onDeleted: Clipboard.act("delete", modelData.clip.id)
                             onMenuRequested: position => {
                                 root.select(index);
                                 root.openMenu(entry, row, position);
@@ -515,17 +573,57 @@ Overlay {
                             width: Math.min(implicitWidth, parent.width)
                             wrapMode: Text.WordWrap
                             visible: apps.count === 0 && !root.home
-                            text: I18n.tr(root.inFiles && root.query.length < LauncherSearch.contentMinimum ? "launcher.filesStart" : root.inFiles && LauncherSearch.searching ? "launcher.searching" : root.query !== "" ? "launcher.noResults" : "launcher.noCommands")
+                            text: I18n.tr(root.inFiles && root.query.length < LauncherSearch.contentMinimum ? "launcher.filesStart" : root.inFiles && LauncherSearch.searching ? "launcher.searching" : root.inClipboard && root.query === "" ? "clipboard.empty" : root.query !== "" ? "launcher.noResults" : "launcher.noCommands")
                             color: Theme.muted
                             font.family: Theme.font
                             font.pixelSize: Theme.textSize(13)
                         }
                     }
-                    KeyHints {
+                    ColumnLayout {
                         id: footer
+                        Layout.fillWidth: true
                         Layout.bottomMargin: 16
-                        // Touch has no arrows, Enter or Ctrl+P: the gestures instead.
-                        hints: I18n.tr(Tablet.active ? "launcher.touchHint" : root.inFiles ? "launcher.filesHint" : "launcher.commandsHint")
+                        RowLayout {
+                            visible: root.confirmClear
+                            Text {
+                                Layout.fillWidth: true
+                                text: I18n.tr("clipboard.confirmClear")
+                                color: Theme.text
+                                font.family: Theme.font
+                                font.pixelSize: Theme.textSize(13)
+                            }
+                            ActionButton {
+                                focusPolicy: Qt.NoFocus
+                                text: I18n.tr("common.delete")
+                                destructive: true
+                                onClicked: {
+                                    Clipboard.act("clear");
+                                    root.confirmClear = false;
+                                }
+                            }
+                            ActionButton {
+                                focusPolicy: Qt.NoFocus
+                                outlined: true
+                                text: I18n.tr("common.cancel")
+                                onClicked: root.confirmClear = false
+                            }
+                        }
+                        // What went wrong with the clipboard, or why nothing is collected.
+                        Text {
+                            visible: root.inClipboard && text !== ""
+                            Layout.fillWidth: true
+                            wrapMode: Text.Wrap
+                            text: Clipboard.error || (!Config.clipboardEnabled ? I18n.tr("clipboard.disabled") : Clipboard.paused ? I18n.tr("clipboard.paused") : "")
+                            textFormat: Text.PlainText
+                            color: Clipboard.error ? Theme.danger : Theme.muted
+                            font.family: Theme.font
+                            font.pixelSize: Theme.textSize(12)
+                        }
+                        KeyHints {
+                            visible: !root.confirmClear && !(root.inClipboard && Tablet.active)
+                            // Touch has no arrows, Enter or Ctrl+P: the gestures instead.
+                            hints: I18n.tr(Tablet.active ? "launcher.touchHint" : root.inFiles ? "launcher.filesHint" : root.inClipboard ? "launcher.clipboardHint" : "launcher.commandsHint")
+                        }
                     }
                 }
             }

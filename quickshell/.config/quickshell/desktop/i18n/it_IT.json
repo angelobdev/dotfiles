@@ -543,6 +543,9 @@
     "files": {
       "title": "File"
     },
+    "clipboard": {
+      "title": "Clipboard"
+    },
     "toggles": {
       "title": "Interruttori",
       "keepAwake": "Resta sveglio",
@@ -830,6 +833,8 @@
   },
   "launcher": {
     "empty": "Nessuna applicazione",
+    "clipboardHint": "↑↓|seleziona; Invio|copia; Canc|elimina; ←|indietro; Esc|chiudi",
+    "clipboardTitle": "Clipboard · Launcher",
     "commandsPlaceholder": "Cerca un comando…",
     "searchPlaceholder": "Cerca app e comandi…",
     "terminalSuffix": "  [terminale]",

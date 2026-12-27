@@ -317,6 +317,14 @@ Singleton {
         return category && Model.hasRows(category) ? rows(category).find(row => row.id === id) ?? null : null;
     }
     // desktop-shell commands ID: a command or a row runs, a category opens in the launcher; "" opens the first level.
+    // The launcher on a category, or closed when that is what it shows (desktop-shell toggle launcher ID).
+    function toggle(id) {
+        if (ShellState.panel === "launcher" && ShellState.recall("launcher/route", "") === id) {
+            ShellState.close();
+            return true;
+        }
+        return request(id);
+    }
     function request(id) {
         const entry = id === "" ? null : model.items[id] ?? rowNamed(id);
         if (id !== "" && !entry)
@@ -333,9 +341,15 @@ Singleton {
         return true;
     }
 
+    // Read at once: desktop-shell commands ID, or the shortcut of the clipboard, can be the first thing that asks for
+    // the commands. blockLoading alone does not: loaded comes only after the request that created this service.
+    Component.onCompleted: {
+        shippedFile.waitForJob();
+        ownFile.waitForJob();
+    }
     FileView {
+        id: shippedFile
         path: Quickshell.shellDir + "/commands.json"
-        // Read at once: desktop-shell commands ID can be the first thing that asks for the commands.
         blockLoading: true
         watchChanges: true
         printErrors: true
@@ -351,6 +365,7 @@ Singleton {
     // The commands of the user: an entry of the same id changes the shipped one, "hidden": true leaves it out, a new
     // one is added. A file that does not parse is left out whole, with a notification; no file, nothing added.
     FileView {
+        id: ownFile
         path: Config.directory + "/commands.json"
         blockLoading: true
         watchChanges: true

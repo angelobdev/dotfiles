@@ -175,14 +175,15 @@ if plugins.hyprglass then
     -- Every shell surface with a background, the same list as the desktop-glass blur rule (rules.lua). The bar
     -- has none: it is left out rather than glassing its glyphs. 0.2 excludes the almost transparent
     -- fullscreen overlay dismissal area.
-    for _, namespace in ipairs({ "desktop-dock", "desktop-overlay", "desktop-notifications", "desktop-osd",
+    for _, namespace in ipairs({ "desktop-dock", "desktop-overlay", "desktop-launcher", "desktop-notifications", "desktop-osd",
         "desktop-share-picker", "desktop-tray-menu", "desktop-osk", "desktop-authentication",
         "desktop-bluetooth-auth" }) do
         -- Liquid glass follows each shape a surface draws (every card and toast gets its own rim);
         -- the desktop look keeps the alpha mask.
         glass.layer(namespace, {
             preset = style == "liquid" and "liquid-surface" or "desktop",
-            mask_threshold = 0.2,
+            -- The launcher has a shadow to leave out (rules.lua).
+            mask_threshold = namespace == "desktop-launcher" and 0.28 or 0.2,
             mask_mode = style == "liquid" and "contour" or "auto",
         })
     end

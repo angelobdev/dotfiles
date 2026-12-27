@@ -543,6 +543,9 @@
     "files": {
       "title": "Files"
     },
+    "clipboard": {
+      "title": "Clipboard"
+    },
     "toggles": {
       "title": "Toggles",
       "keepAwake": "Keep awake",
@@ -830,6 +833,8 @@
   },
   "launcher": {
     "empty": "No applications",
+    "clipboardHint": "↑↓|select; Enter|copy; Del|delete; ←|back; Esc|close",
+    "clipboardTitle": "Clipboard · Launcher",
     "commandsPlaceholder": "Search commands…",
     "searchPlaceholder": "Search apps and commands…",
     "terminalSuffix": "  [terminal]",
