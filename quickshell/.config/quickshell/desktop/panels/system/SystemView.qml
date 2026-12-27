@@ -358,14 +358,15 @@ ColumnLayout {
                         ActionButton {
                             outlined: true
                             destructive: root.confirmReset
-                            enabled: !Config.unreadable && (Schema.options.some(option => !option.pointer && Config.isSet(option.key)) || Object.keys(HyprSettings.pointer).length > 0)
+                            enabled: !Config.unreadable && (Config.isSet("screenCorners") || Schema.options.some(option => !option.pointer && Config.isSet(option.key)) || Object.keys(HyprSettings.pointer).length > 0)
                             text: root.confirmReset ? I18n.tr("settings.system.resetConfirm") : I18n.tr("settings.system.reset")
                             onClicked: {
                                 if (!root.confirmReset) {
                                     root.confirmReset = true;
                                     return;
                                 }
-                                Config.resetMany(Schema.options.filter(option => !option.pointer).map(option => option.key));
+                                // The screen corners are in Appearance → Layout, not in the schema.
+                                Config.resetMany(Schema.options.filter(option => !option.pointer).map(option => option.key).concat("screenCorners"));
                                 // The mouse and touchpad are kept for Hyprland, under "hyprland".
                                 if (Object.keys(HyprSettings.pointer).length > 0)
                                     HyprSettings.resetPointer();

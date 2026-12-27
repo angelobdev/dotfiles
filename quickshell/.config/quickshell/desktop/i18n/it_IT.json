@@ -184,6 +184,8 @@
       "done": "Fine",
       "hint": "Trascina i widget tra le sezioni · rilascia Super per salvare · Esc annulla",
       "hintLatched": "Trascina i widget tra le sezioni, aggiungili con +",
+      "reset": "Ripristina",
+      "resetHint": "Il layout classico; Fine lo salva, Annulla mantiene il tuo",
       "remove": "Rilascia qui per togliere dalla barra"
     },
     "gallery": {
@@ -1098,7 +1100,6 @@
   },
   "settings": {
     "groups": {
-      "screen": "Schermo",
       "bar": "Barra",
       "dock": "Dock",
       "launcher": "Launcher",
@@ -1117,7 +1118,6 @@
       "touchpad": "Touchpad"
     },
     "hints": {
-      "screenCorners": "Angoli neri fanno sembrare arrotondato ogni schermo, anche quello di blocco; con 0 sono spenti. Le finestre a schermo intero li nascondono.",
       "barClockFormat": "Un clic destro sull’orologio li fa scorrere.",
       "barMergeCenter": "Stile pills: centro-sinistra, centro e centro-destra in una sola pill.",
       "workspaceNumbers": "Il numero del workspace dentro ogni pillola, al posto del punto.",
@@ -1212,7 +1212,6 @@
     "navigationHint": "↑↓|seleziona; Spazio,Invio|cambia; ←→|regola; Ctrl+F|cerca nelle impostazioni; Esc|chiudi",
     "open": "Impostazioni…",
     "options": {
-      "screenCorners": "Angoli arrotondati",
       "barMedia": "Mostra cosa è in riproduzione",
       "barClockFormat": "Orologio della barra",
       "barMergeCenter": "Una sola pill per il centro",
@@ -1284,7 +1283,7 @@
           "cursors": "cursore, cursor, puntatore, puntatore del mouse, dimensione del cursore, tema del cursore",
           "font": "font, carattere, caratteri, dimensione del testo, monospace, font dell’interfaccia",
           "icons": "tema di icone, pacchetto di icone, icone della shell, icone del desktop",
-          "layout": "angoli delle finestre, arrotondamento, raggio, bordo, spazi, margine dello schermo",
+          "layout": "angoli delle finestre, arrotondamento, raggio, bordo, spazi, margine dello schermo, angoli dello schermo, schermo arrotondato",
           "theme": "colori, scuro, chiaro, dinamico, matugen, stile della barra, trasparente, effetti, vetro liquido",
           "wallpaper": "wallpaper, sfondo, immagine, foto, scarica sfondi"
         },
@@ -1621,6 +1620,8 @@
     },
     "windowGapsIn": "Spazio tra finestre",
     "windowGapsOut": "Margine dallo schermo",
+    "screenCorners": "Angoli dello schermo",
+    "screenCornersHint": "Angoli neri fanno sembrare arrotondato ogni schermo, anche quello di blocco. Le finestre a schermo intero li nascondono.",
     "glassSettings": "Impostazioni vetro",
     "glassTitle": "Impostazioni vetro: %1",
     "glassHint": "Le modifiche valgono solo per questo tema e si vedono appena rilasci un cursore.",

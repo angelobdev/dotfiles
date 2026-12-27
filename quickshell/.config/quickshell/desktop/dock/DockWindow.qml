@@ -42,7 +42,9 @@ PanelWindow {
     property int selection: 0
     // Returning from the context menu keeps the selection the menu was opened from.
     property bool selectionKept: false
-    readonly property bool shown: Config.dockEnabled && Dock.items.length > 0 && !compositorHidden && !fullscreen && (hovered || dragKey !== "" || Dock.menuScreen === screen.name || request === true || request !== false && (Dock.peeks[screen.name] !== undefined || emptyWorkspace))
+    // Editing the bar has its hint and buttons where the dock is.
+    readonly property bool barEdited: BarLayout.editingScreen === screen.name
+    readonly property bool shown: Config.dockEnabled && Dock.items.length > 0 && !compositorHidden && !fullscreen && !barEdited && (hovered || dragKey !== "" || Dock.menuScreen === screen.name || request === true || request !== false && (Dock.peeks[screen.name] !== undefined || emptyWorkspace))
     readonly property int margin: 8
     // Hover magnification is for the mouse. In tablet mode a touch also warps the pointer under the finger
     // (hyprgrass), so the icons would grow and slide under a tap; there they stay still.

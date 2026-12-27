@@ -618,6 +618,18 @@ PanelWindow {
                     font.family: Theme.font
                     font.pixelSize: Theme.textSize(13)
                 }
+                // The classic layout, on the draft. While Super is held, editing then lasts until Done: letting go
+                // of the key would save it at once.
+                ActionButton {
+                    outlined: true
+                    enabled: !BarLayout.isPreset("classic")
+                    text: I18n.tr("bar.edit.reset")
+                    tooltip: I18n.tr("bar.edit.resetHint")
+                    onClicked: {
+                        BarLayout.latch();
+                        BarLayout.usePreset("classic");
+                    }
+                }
                 ActionButton {
                     visible: BarLayout.latched
                     outlined: true

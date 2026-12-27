@@ -1623,3 +1623,10 @@ Asked by the user: retake every README picture, checking what each one showed, a
 - The COPR moved to `0.57.2-5.fc45`: same commit (`11cbc6c`) and same ABI hash as 0.57.2-4. Upstream's hyprpm pins for v0.57.2 have not changed, so the pins stay.
 - `build.py` compiled the five plugins against its headers with no unresolved libraries. In a nested 0.57.2-5 with the real `appearance.lua` and `plugins.lua` they loaded together: no config errors, the expected option values, glass drawn on a Kitty, the overview opened and closed, a second reload survived, a clean exit.
 - Not tried: the real session, which rebuilds them at the next login from these builds.
+
+## Reset while editing the bar, screen corners in Layout (2026-12-27)
+
+- Live on the OmniBook: `desktop-shell bar edit`, `bar reset` (the same call as the new button) and `bar cancel`: the classic layout showed on the draft, Reset went dim, and `shell.json` was unchanged afterwards.
+- On an empty workspace the dock covered the hint and its buttons: the dock now stays away from a monitor while its bar is edited.
+- Settings → Appearance → Layout shows Screen corners with the radius already chosen in Settings → Desktop, where the option no longer is.
+- Not tried: the Reset button by hand, also while Super is held; the search of Settings for the corners.

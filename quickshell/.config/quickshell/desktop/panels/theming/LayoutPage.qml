@@ -6,7 +6,7 @@ import "../../components"
 import "../../services"
 
 // The layout page of Settings → Appearance (panels/theming/ThemingView.qml), built the first time its tab shows:
-// the window rounding, border and gaps, for every theme, one under the other.
+// the window rounding, border and gaps and the corners of the screen, for every theme, one under the other.
 ColumnLayout {
     id: page
     // The Theming view: the tab and the actions shared by its pages.
@@ -71,6 +71,27 @@ ColumnLayout {
                         }))
                 current: String(Theming.windows.gapsOut)
                 onChosen: name => Theming.setWindowStyle("gapsOut", Number(name))
+            }
+            // Black corners over every monitor (components/ScreenCorners.qml): an option of the shell, not of Hyprland.
+            Setting {
+                labelWidth: 200
+                label: I18n.tr("theming.screenCorners")
+                // A radius written by hand in shell.json is listed too.
+                options: [...new Set([0, 8, 12, 16, 20, 24, 28, 32, 40, 48, 60, Config.screenCorners])].sort((a, b) => a - b).map(value => ({
+                            name: String(value),
+                            label: value === 0 ? I18n.tr("theming.windowBorderNone") : I18n.tr("theming.pixels", [value])
+                        }))
+                current: String(Config.screenCorners)
+                onChosen: name => Config.set("screenCorners", Number(name), 0)
+            }
+            Text {
+                Layout.fillWidth: true
+                Layout.maximumWidth: 420
+                text: I18n.tr("theming.screenCornersHint")
+                wrapMode: Text.WordWrap
+                color: Theme.muted
+                font.family: Theme.font
+                font.pixelSize: Theme.textSize(11)
             }
         }
         // An illustration of a tiled screen at 1:6 (the values are screen pixels): a bar, one tall window and two

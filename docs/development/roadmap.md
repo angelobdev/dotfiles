@@ -77,5 +77,6 @@ Completed items indicate features present in the code; outstanding hardware chec
 - [x] Installer (2026-12-23): Rust as `utils.rust`, from its official install script (the new `scripts` key of the manifest).
 - [x] Polkit prompt (2026-12-23): only a fingerprint square that turns into the password field and back, the request at the bottom of the screen, `Esc` or a click outside to cancel.
 - [x] Polkit prompt: yellow while a finger is on the reader and red for one that does not match, from the signals of fprintd (`fingerprint.py watch`).
-- [x] Rounded screen corners (2026-12-27): four black corners over every monitor, by radius in Settings → Desktop → Screen, off by default.
+- [x] Rounded screen corners (2026-12-27): four black corners over every monitor, by radius in Settings → Appearance → Layout, off by default.
   - [ ] Try them with a second monitor and in tablet mode.
+- [x] Bar editing (2026-12-27): a Reset button puts the classic layout on the draft, and the dock no longer covers the buttons.

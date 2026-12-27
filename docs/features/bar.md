@@ -67,6 +67,7 @@ Without any of them, the generic menu. GTK 4 and libadwaita apps, terminals and 
 - **Super + right click** on a widget opens its menu: move it to another section, add a widget beside it, remove it.
 - **+** opens the gallery of the widgets not on the bar, with the section **Add** puts them in; a card can also be dragged to its place. Opening the gallery keeps the bar in editing after Super is released, until **Done** (or **Cancel**, Esc, or a press outside the bar).
 - **Right click** (or a long press) on an empty part of the bar opens the bar menu: **Edit layout** (editing without holding Super, ended with Done), the **Classic**, **Centered** and **Minimal** layouts, and with the pills style **One pill for the center**. A layout chosen there is saved at once.
+- **Reset**, at the bottom of the screen while editing, puts the classic layout on the bar; **Done** saves it, **Cancel** goes back to yours. Pressed while Super is held, it keeps the bar in editing too.
 - `desktop-shell bar edit` edits the bar of the focused monitor (as Edit layout does), `bar done` saves, `bar cancel` drops, `bar reset` goes back to the classic layout.
 
 While Super is held over the bar, Hyprland turns off its `Super + left/right drag` window binds (`config/binds.lua`), so the presses reach the bar; they come back when Super is released. The windows do not move: the bar grows down the screen only while it is edited, and reserves the same height.

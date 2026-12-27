@@ -184,6 +184,8 @@
       "done": "Done",
       "hint": "Drag widgets between sections · release Super to save · Esc cancels",
       "hintLatched": "Drag widgets between sections, add them with +",
+      "reset": "Reset",
+      "resetHint": "The classic layout; Done saves it, Cancel keeps yours",
       "remove": "Drop here to remove from the bar"
     },
     "gallery": {
@@ -1098,7 +1100,6 @@
   },
   "settings": {
     "groups": {
-      "screen": "Screen",
       "bar": "Bar",
       "dock": "Dock",
       "launcher": "Launcher",
@@ -1117,7 +1118,6 @@
       "touchpad": "Touchpad"
     },
     "hints": {
-      "screenCorners": "Black corners make every display look rounded, the lock screen included; 0 turns them off. Fullscreen windows hide them.",
       "barClockFormat": "A right click on the clock steps through these.",
       "barMergeCenter": "Pills style: center left, center and center right share one pill.",
       "workspaceNumbers": "Workspace number inside each pill, in place of the dot.",
@@ -1212,7 +1212,6 @@
     "navigationHint": "↑↓|select; Space,Enter|change; ←→|adjust; Ctrl+F|search settings; Esc|close",
     "open": "Settings…",
     "options": {
-      "screenCorners": "Rounded corners",
       "barMedia": "Show what is playing",
       "barClockFormat": "Bar clock",
       "barMergeCenter": "One pill for the center",
@@ -1284,7 +1283,7 @@
           "cursors": "cursor, mouse pointer, pointer, cursor size, cursor theme",
           "font": "fonts, typeface, text size, monospace, interface font",
           "icons": "icon theme, icon pack, shell icons, desktop icons",
-          "layout": "window corners, rounding, radius, border, gaps, screen margin",
+          "layout": "window corners, rounding, radius, border, gaps, screen margin, screen corners, rounded screen",
           "theme": "colours, colors, dark, light, dynamic, matugen, bar style, transparent, effects, liquid glass",
           "wallpaper": "background, image, picture, download wallpapers"
         },
@@ -1621,6 +1620,8 @@
     },
     "windowGapsIn": "Gaps",
     "windowGapsOut": "Screen margin",
+    "screenCorners": "Screen corners",
+    "screenCornersHint": "Black corners make every display look rounded, the lock screen included. Fullscreen windows hide them.",
     "glassSettings": "Glass settings",
     "glassTitle": "Glass settings: %1",
     "glassHint": "Changes apply to this theme only and show as soon as you release a slider.",

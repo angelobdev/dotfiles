@@ -184,7 +184,7 @@ Dimensions and margins are in logical pixels; the timeout is in milliseconds. Di
 
 ## Rounded screen corners
 
-`screenCorners: 0` is the radius in logical pixels (up to 60 in **Settings → Desktop → Screen**) of four black corners drawn over every monitor, as if its panel were rounded; 0 draws none. They reserve no room, let clicks through, and also show on the lock screen. A fullscreen window hides them on its monitor, a maximized one does not. Screenshots and recordings include them.
+`screenCorners: 0` is the radius in logical pixels (up to 60 in **Settings → Appearance → Layout → Screen corners**) of four black corners drawn over every monitor, as if its panel were rounded; 0 draws none. They reserve no room, let clicks through, and also show on the lock screen. A fullscreen window hides them on its monitor, a maximized one does not. Screenshots and recordings include them.
 
 ## Persistent wallpapers
 
