@@ -53,7 +53,7 @@ Overlay {
     readonly property bool home: route === "" && search.text === ""
     // The categories with a button, by id in commands.json; one hidden there has none. The others are found by
     // typing, and open with desktop-shell commands ID.
-    readonly property var pills: ["apps", "files", "toggles", "system", "clipboard"].map(id => Commands.entriesOf("").find(entry => entry.id === id)).filter(entry => entry)
+    readonly property var pills: ["apps", "files", "clipboard", "toggles", "system"].map(id => Commands.entriesOf("").find(entry => entry.id === id)).filter(entry => entry)
     // The button the arrows are on, -1 while the field has them.
     property int pill: -1
     property int hoveredPill: -1

@@ -401,7 +401,9 @@
     "tiledFullscreen": "Tiled fullscreen",
     "fullscreenDesktop": "Full-screen desktop",
     "toggleBar": "Show or hide the bar",
-    "workspaceLayout": "Workspace layout"
+    "workspaceLayout": "Workspace layout",
+    "showDesktop": "Show desktop",
+    "appWindows": "App windows"
   },
   "bluetooth": {
     "authorizeService": "Allow the device to use the requested service?",
@@ -580,7 +582,9 @@
       "workspaceGaps": "Gaps on this workspace",
       "tiledFullscreen": "Tiled fullscreen",
       "fullscreenDesktop": "Full-screen desktop",
-      "close": "Close window"
+      "close": "Close window",
+      "showDesktop": "Show desktop",
+      "appWindows": "App windows"
     },
     "tools": {
       "title": "Tools",
@@ -1138,7 +1142,8 @@
       "clipboard": "Clipboard",
       "recording": "Screen recording",
       "mouse": "Mouse",
-      "touchpad": "Touchpad"
+      "touchpad": "Touchpad",
+      "desktopIcons": "Desktop icons"
     },
     "hints": {
       "barClockFormat": "A right click on the clock steps through these.",
@@ -1170,7 +1175,8 @@
       "touchpadTapAndDrag": "Tap, then tap again and hold to drag.",
       "touchpadDragLock": "A drag goes on for a moment after the finger is lifted, to reach further.",
       "touchpadClickMethod": "Click with two fingers, or press the bottom right corner.",
-      "touchpadNaturalScroll": "The content moves with the fingers, as on a touch screen."
+      "touchpadNaturalScroll": "The content moves with the fingers, as on a touch screen.",
+      "desktopIcons": "On the empty desktop of every monitor. Double click opens, dragging moves them on the grid or into a folder."
     },
     "hypr": {
       "add": "Add a shortcut",
@@ -1291,7 +1297,8 @@
       "touchpadNaturalScroll": "Natural scrolling",
       "touchpadScrollMethod": "Scrolling",
       "touchpadScrollSpeed": "Scroll speed",
-      "touchpadDisableWhileTyping": "Disable while typing"
+      "touchpadDisableWhileTyping": "Disable while typing",
+      "desktopIcons": "Show the files of the Desktop folder"
     },
     "pageDetailsHint": "Ctrl+F|search settings; Esc|back",
     "pageHint": "Ctrl+F|search settings; Esc|close",
@@ -2250,5 +2257,19 @@
     "heading": "%1 · %2",
     "title": "What's new",
     "titleVersion": "What's new in %1"
+  },
+  "desktopIcons": {
+    "title": "Desktop",
+    "open": "Open",
+    "reveal": "Show in Files",
+    "rename": "Rename",
+    "trash": "Move to trash",
+    "arrange": "Arrange by name",
+    "errors": {
+      "name": "A file name cannot be empty or contain a slash.",
+      "exists": "“%1” is already there.",
+      "move": "“%1” could not be moved: %2",
+      "trash": "“%1” could not be moved to the trash: %2"
+    }
   }
 }

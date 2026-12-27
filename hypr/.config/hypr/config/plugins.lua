@@ -8,7 +8,7 @@ if plugins.overview then
     hl.config({
         plugin = {
             overview = {
-                disableGestures = true, -- Keep the existing touchpad gestures.
+                disableGestures = true, -- The gestures are in input.lua.
                 panelHeight = 200,
                 -- Do not reserve the overview strip or render shell bars in previews.
                 affectStrut = false,
@@ -46,8 +46,8 @@ if plugins.hyprgrass then
             }
         }
     })
-    -- No edge swipes: they are not always recognised. Three fingers do what they do on the touchpad
-    -- (input.lua); four act on windows and the overview. Everything else is in the assist button.
+    -- No edge swipes: they are not always recognised. Not those of the touchpad, which
+    -- are of macOS (input.lua): four fingers act on windows and the overview. The rest is in the assist button.
     local function swipe(fingers, direction, action)
         touch.bind({
             pattern = {
@@ -82,8 +82,8 @@ if plugins.hyprgrass then
         action = hl.dsp.window.drag(),
         mouse = true,
     })
-    -- Three fingers pinched zoom the screen, as on the touchpad (input.lua, where the direction names are
-    -- explained): apart zooms in, together zooms out.
+    -- Three fingers pinched zoom the screen: apart zooms in, together zooms out (Hyprland names the directions
+    -- the other way round, input.lua).
     for direction, action in pairs({ pinchin = "in", pinchout = "out" }) do
         touch.bind({
             pattern = {

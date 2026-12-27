@@ -27,6 +27,7 @@ const options = [
     { key: "dockMagnification", section: "desktop", group: "dock", type: "number", fallback: 1.4, min: 1, max: 2, step: 0.1, unit: "×", hint: true },
     { key: "dockRevealDelay", section: "desktop", group: "dock", type: "number", fallback: 120, min: 0, max: 1000, step: 20, unit: "ms" },
     { key: "dockTriggerHeight", section: "desktop", group: "dock", type: "number", fallback: 3, min: 1, max: 12, step: 1, unit: "px", hint: true },
+    { key: "desktopIcons", section: "desktop", group: "desktopIcons", type: "bool", fallback: true, hint: true },
     { key: "launcherFiles", section: "desktop", group: "launcher", type: "bool", fallback: true, hint: true },
     { key: "controlCenterWidth", section: "desktop", group: "controlCenter", type: "number", fallback: 400, min: 340, max: 560, step: 20, unit: "px" },
     { key: "expandMonitors", section: "desktop", group: "controlCenter", type: "bool", fallback: false },

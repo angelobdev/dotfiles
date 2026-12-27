@@ -1646,3 +1646,11 @@ Asked by the user: retake every README picture, checking what each one showed, a
 - A shadow in a window of its own under the launcher stayed one state behind, in the real session too; in the window of the launcher it follows. Over stripes nothing around the shapes is blurred, with the current theme and with a light translucent surface.
 - The first `toggle launcher clipboard` after a reload answered false: `commands.json` was read only after the request that created its service. It is now read as the service is created; twice after a reload the first request opened the launcher.
 - Not tried: `Super + Alt + Space` from the keyboard, touch, the glass of the liquid theme on the new namespace.
+
+## Touchpad gestures of macOS, Show desktop and desktop icons (2026-12-28)
+
+- Show desktop in a nested Hyprland with two monitors: every tile at the same place and size after going and coming back, also with a `hyprctl reload` in between and from a named workspace; a new window landed beside the others with the windows back. Hyprland gives a named workspace no number (`id` is null in 0.57), Quickshell reads it as -1.
+- Icons in a nested session with a Desktop folder made for the test, with mouse and key events sent to the shell: click, rubber band, drag on the grid and onto a folder, rename, `Delete` to the trash, a file added, the menu, an executable shortcut started and one that is not shown as a file. A layer that asks for the keyboard on demand only after the click did not get it: it asks for it exclusively for a moment.
+- App Exposé there: two windows of one app, the arrows and `Return` focused the other one.
+- Live: the configuration loads without errors and the binds are registered.
+- Not tried: the gestures themselves (they need fingers on a touchpad), `Super + F11` from the keyboard, App Exposé closing the overview, touch, the real second monitor.

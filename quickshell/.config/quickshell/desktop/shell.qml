@@ -76,6 +76,9 @@ ShellRoot {
         // The overview is opening (the four-finger swipe in plugins.lua): watch the bars closely for a while.
         function overview(): void {
             BarVisibility.wake();
+            // The overview takes the place of App Exposé.
+            if (windowSwitcher.ofApp)
+                windowSwitcher.close();
         }
         // The bar layout: edit (on the focused monitor, until Done), done, cancel, reset; and hide, show, toggle
         // (desktop-shell bar).
@@ -111,7 +114,7 @@ ShellRoot {
             Assist.page = name;
             return Assist.request("menu");
         }
-        // Alt + Tab: next, previous, commit, cancel (binds.lua).
+        // Alt + Tab: next, previous, commit, cancel (binds.lua); app: the windows of the active app.
         function switcher(action: string): bool {
             return windowSwitcher.request(action);
         }

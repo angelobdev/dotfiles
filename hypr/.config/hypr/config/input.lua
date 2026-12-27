@@ -78,44 +78,46 @@ function M.touchpads(fields, known)
     end
 end
 
-hl.gesture({
-    fingers = 3,
-    direction = "horizontal",
-    action = "workspace",
-})
+-- The touchpad gestures of macOS, with three or four fingers alike: left and right the workspaces, up the overview
+-- (Mission Control), down the windows of the active app (App Exposé; out of the overview while it is open).
+for _, fingers in ipairs({ 3, 4 }) do
+    hl.gesture({ fingers = fingers, direction = "horizontal", action = "workspace" })
+    hl.gesture({
+        fingers = fingers,
+        direction = "up",
+        action = function()
+            -- nil until the plugins are loaded, or without them.
+            local overview = (hl.plugin or {}).overview
+            if overview then
+                hl.exec_cmd(shell .. " overview")
+                overview.open()
+            end
+        end
+    })
+    hl.gesture({
+        fingers = fingers,
+        direction = "down",
+        action = function()
+            hl.exec_cmd(shell .. " switcher app")
+        end
+    })
+end
 
+-- Thumb and three fingers, which a touchpad reports as four: together the apps, apart the desktop (showdesktop.lua).
+-- Hyprland names the directions the other way round from how they feel: pinchin is the fingers moving apart.
 hl.gesture({
-    fingers = 3,
-    direction = "up",
-    action = function()
-        hl.exec_cmd(shell .. " toggle launcher")
-    end
-})
-
-hl.gesture({
-    fingers = 3,
-    direction = "down",
-    action = function()
-        hl.exec_cmd(shell .. " toggle controls")
-    end
-})
-
--- Three fingers pinched zoom the screen around the pointer, a step at a time (the same steps and OSD as
--- Super + Alt + plus / minus). Hyprland names the directions the other way round from how they feel:
--- pinchin is the fingers moving apart.
-hl.gesture({
-    fingers = 3,
-    direction = "pinchin",
-    action = function()
-        hl.exec_cmd(shell .. " zoom in")
-    end
-})
-
-hl.gesture({
-    fingers = 3,
+    fingers = 4,
     direction = "pinchout",
     action = function()
-        hl.exec_cmd(shell .. " zoom out")
+        hl.exec_cmd(shell .. " toggle launcher apps")
+    end
+})
+
+hl.gesture({
+    fingers = 4,
+    direction = "pinchin",
+    action = function()
+        desktop_show()
     end
 })
 

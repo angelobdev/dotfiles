@@ -401,7 +401,9 @@
     "tiledFullscreen": "Schermo intero nella griglia",
     "fullscreenDesktop": "Desktop a schermo intero",
     "toggleBar": "Mostra o nascondi la barra",
-    "workspaceLayout": "Layout del workspace"
+    "workspaceLayout": "Layout del workspace",
+    "showDesktop": "Mostra la scrivania",
+    "appWindows": "Finestre dell’app"
   },
   "bluetooth": {
     "authorizeService": "Consentire al dispositivo di utilizzare il servizio richiesto?",
@@ -580,7 +582,9 @@
       "workspaceGaps": "Spazi in questo spazio di lavoro",
       "tiledFullscreen": "Schermo intero affiancato",
       "fullscreenDesktop": "Desktop a schermo intero",
-      "close": "Chiudi la finestra"
+      "close": "Chiudi la finestra",
+      "showDesktop": "Mostra la scrivania",
+      "appWindows": "Finestre dell’app"
     },
     "tools": {
       "title": "Strumenti",
@@ -1138,7 +1142,8 @@
       "clipboard": "Clipboard",
       "recording": "Registrazione schermo",
       "mouse": "Mouse",
-      "touchpad": "Touchpad"
+      "touchpad": "Touchpad",
+      "desktopIcons": "Icone sulla scrivania"
     },
     "hints": {
       "barClockFormat": "Un clic destro sull’orologio li fa scorrere.",
@@ -1170,7 +1175,8 @@
       "touchpadTapAndDrag": "Tocca, poi tocca di nuovo e tieni premuto per trascinare.",
       "touchpadDragLock": "Il trascinamento continua per un attimo dopo aver sollevato il dito, per arrivare più lontano.",
       "touchpadClickMethod": "Fai clic con due dita, oppure premi l'angolo in basso a destra.",
-      "touchpadNaturalScroll": "Il contenuto si muove con le dita, come su uno schermo touch."
+      "touchpadNaturalScroll": "Il contenuto si muove con le dita, come su uno schermo touch.",
+      "desktopIcons": "Sulla scrivania vuota di ogni monitor. Il doppio clic apre, trascinandole si spostano sulla griglia o in una cartella."
     },
     "hypr": {
       "add": "Aggiungi una scorciatoia",
@@ -1291,7 +1297,8 @@
       "touchpadNaturalScroll": "Scorrimento naturale",
       "touchpadScrollMethod": "Scorrimento",
       "touchpadScrollSpeed": "Velocità di scorrimento",
-      "touchpadDisableWhileTyping": "Disattiva durante la digitazione"
+      "touchpadDisableWhileTyping": "Disattiva durante la digitazione",
+      "desktopIcons": "Mostra i file della cartella Scrivania"
     },
     "pageDetailsHint": "Ctrl+F|cerca nelle impostazioni; Esc|indietro",
     "pageHint": "Ctrl+F|cerca nelle impostazioni; Esc|chiudi",
@@ -2250,5 +2257,19 @@
     "heading": "%1 · %2",
     "title": "Novità",
     "titleVersion": "Novità della %1"
+  },
+  "desktopIcons": {
+    "title": "Scrivania",
+    "open": "Apri",
+    "reveal": "Mostra in File",
+    "rename": "Rinomina",
+    "trash": "Sposta nel cestino",
+    "arrange": "Disponi per nome",
+    "errors": {
+      "name": "Il nome di un file non può essere vuoto né contenere una barra.",
+      "exists": "“%1” esiste già.",
+      "move": "Impossibile spostare “%1”: %2",
+      "trash": "Impossibile spostare “%1” nel cestino: %2"
+    }
   }
 }

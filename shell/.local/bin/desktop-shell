@@ -157,8 +157,8 @@ case "${1:-start}" in
         exit 1
         ;;
     switcher)
-        case "${2:-}" in next|previous|commit|cancel) ;;
-            *) echo 'Usage: desktop-shell switcher {next|previous|commit|cancel}' >&2; exit 2 ;;
+        case "${2:-}" in next|previous|commit|cancel|app) ;;
+            *) echo 'Usage: desktop-shell switcher {next|previous|commit|cancel|app}' >&2; exit 2 ;;
         esac
         exec qs ipc -p "$config" call desktop switcher "$2"
         ;;

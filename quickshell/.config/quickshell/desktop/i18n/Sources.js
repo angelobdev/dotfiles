@@ -31,6 +31,8 @@ var bindKeys = {
     "Gaps on this workspace": "bindings.workspaceGaps",
     "Maximize window": "bindings.maximize",
     "Minimize window": "bindings.minimize",
+    "Show desktop": "bindings.showDesktop",
+    "App windows": "bindings.appWindows",
     "Tiled fullscreen": "bindings.tiledFullscreen",
     "Full-screen desktop": "bindings.fullscreenDesktop",
     "Show or hide the bar": "bindings.toggleBar",

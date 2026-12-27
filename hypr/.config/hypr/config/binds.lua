@@ -208,6 +208,11 @@ bind("SUPER + H", function()
         desktop_window_minimize()
     end
 end, "Minimize window")
+-- As with F11 on macOS (showdesktop.lua), and the windows of one app (panels/WindowSwitcher.qml).
+bind("SUPER + F11", function()
+    desktop_show()
+end, "Show desktop")
+bind("SUPER + SHIFT + F11", switcher("app"), "App windows")
 bind("SUPER + CTRL + SHIFT + F", tiled_fullscreen, "Tiled fullscreen")
 bind("SUPER + CTRL + ALT + F", fullscreen_desktop, "Full-screen desktop")
 -- The bar (services/BarVisibility.qml) hears it as a custom event: no process started for it.

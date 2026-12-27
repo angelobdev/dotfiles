@@ -139,6 +139,8 @@ Singleton {
     // animations on; the intro of a still once when it is chosen and at login.
     readonly property bool wallpaperLoops: pick("wallpaperLoops", true)
     readonly property bool wallpaperIntros: pick("wallpaperIntros", true)
+    // The files of the Desktop folder as icons on the desktop (components/DesktopIcons.qml).
+    readonly property bool desktopIcons: pick("desktopIcons", true)
     // Launcher: files in the home folder below the apps (fd, from three typed characters).
     readonly property bool launcherFiles: pick("launcherFiles", true)
     // Launcher: apps opened from it or the dock come first, by how often and how lately (services/Apps.qml).

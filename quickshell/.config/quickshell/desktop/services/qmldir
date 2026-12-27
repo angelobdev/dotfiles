@@ -11,6 +11,7 @@ singleton Calendar 1.0 Calendar.qml
 singleton BarVisibility 1.0 BarVisibility.qml
 singleton NetworkInfo 1.0 NetworkInfo.qml
 singleton Apps 1.0 Apps.qml
+singleton DesktopFiles 1.0 DesktopFiles.qml
 singleton Dock 1.0 Dock.qml
 singleton Theming 1.0 Theming.qml
 singleton BarStyle 1.0 BarStyle.qml

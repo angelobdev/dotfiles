@@ -6,7 +6,7 @@ The launcher (`Super + Space`, or a right click on the empty desktop) reaches th
 
 ## What it lists
 
-The categories of `quickshell/.config/quickshell/desktop/commands.json`. Apps, Files, Toggles, System and Clipboard have a round button beside the empty search field; what the others hold, your own included, is found by typing, or by opening the category with `desktop-shell commands ID`.
+The categories of `quickshell/.config/quickshell/desktop/commands.json`. Apps, Files, Clipboard, Toggles and System have a round button beside the empty search field; what the others hold, your own included, is found by typing, or by opening the category with `desktop-shell commands ID`.
 
 | Category | Holds |
 | --- | --- |
