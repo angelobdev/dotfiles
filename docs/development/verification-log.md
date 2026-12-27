@@ -1617,3 +1617,9 @@ Asked by the user: retake every README picture, checking what each one showed, a
 - The plugins of 0.57.2-4 (see above) are all loaded in the real session.
 - An edit to `shell.qml` right after one to `Config.qml` was missed by the reload the first had started: saving `shell.qml` again loaded it.
 - Not tried: a second monitor, a click through a corner, rotation in tablet mode.
+
+## Plugin pins for Hyprland 0.57.2-5, 2026-12-27
+
+- The COPR moved to `0.57.2-5.fc45`: same commit (`11cbc6c`) and same ABI hash as 0.57.2-4. Upstream's hyprpm pins for v0.57.2 have not changed, so the pins stay.
+- `build.py` compiled the five plugins against its headers with no unresolved libraries. In a nested 0.57.2-5 with the real `appearance.lua` and `plugins.lua` they loaded together: no config errors, the expected option values, glass drawn on a Kitty, the overview opened and closed, a second reload survived, a clean exit.
+- Not tried: the real session, which rebuilds them at the next login from these builds.
