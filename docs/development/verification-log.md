@@ -1609,3 +1609,11 @@ Asked by the user: retake every README picture, checking what each one showed, a
 - Arch `hyprland 0.57.2-5`: `install-container-arch.sh` with `COMPILE=1` passed in a fresh container, and the five plugins compiled with no unresolved libraries. Not loaded in an Arch session.
 - The older builds in `VERIFIED` were not compiled again with Hyprglass v1.3.0.
 - Not tried: the plugins in the real session (they are rebuilt at the next login), touch gestures, a screenshot with HyprCapture.
+
+## Rounded screen corners (2026-12-27)
+
+- Nested Hyprland with only `ScreenCorners.qml` and the lock rule: four layers, one in each corner and black to the edge; hidden by a fullscreen window and back on another workspace, kept with a maximized one, resized live when `shell.json` changes, over hyprlock too, none at 0.
+- On the OmniBook at scale 1.67 with radius 24, 32 and 40 (set for a few seconds, then restored): the outermost row and column of each corner are black, with no line of the bar beside them.
+- The plugins of 0.57.2-4 (see above) are all loaded in the real session.
+- An edit to `shell.qml` right after one to `Config.qml` was missed by the reload the first had started: saving `shell.qml` again loaded it.
+- Not tried: a second monitor, a click through a corner, rotation in tablet mode.

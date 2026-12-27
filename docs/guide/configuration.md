@@ -182,6 +182,10 @@ readonly property int osdBottomMargin: 96
 
 Dimensions and margins are in logical pixels; the timeout is in milliseconds. Disabling `osdEnabled` hides OSDs and stops the backlight watcher while retaining panel controls. Only actual changes are shown: pressing a key again at the limit does not create a new OSD.
 
+## Rounded screen corners
+
+`screenCorners: 0` is the radius in logical pixels (up to 60 in **Settings → Desktop → Screen**) of four black corners drawn over every monitor, as if its panel were rounded; 0 draws none. They reserve no room, let clicks through, and also show on the lock screen. A fullscreen window hides them on its monitor, a maximized one does not. Screenshots and recordings include them.
+
 ## Persistent wallpapers
 
 See [Theming](../features/theming.md#wallpapers).

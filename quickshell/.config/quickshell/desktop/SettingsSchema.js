@@ -22,6 +22,7 @@ const options = [
     { key: "workspaceScroll", section: "desktop", group: "bar", type: "bool", fallback: true, hint: true },
     { key: "workspaceNumbers", section: "desktop", group: "bar", type: "bool", fallback: false, hint: true },
     { key: "minimumWorkspaces", section: "desktop", group: "bar", type: "number", fallback: 2, min: 1, max: 10, step: 1 },
+    { key: "screenCorners", section: "desktop", group: "screen", type: "number", fallback: 0, min: 0, max: 60, step: 2, unit: "px", hint: true },
     { key: "dockEnabled", section: "desktop", group: "dock", type: "bool", fallback: true },
     { key: "dockIconSize", section: "desktop", group: "dock", type: "number", fallback: 44, min: 32, max: 64, step: 2, unit: "px" },
     { key: "dockMagnification", section: "desktop", group: "dock", type: "number", fallback: 1.4, min: 1, max: 2, step: 0.1, unit: "×", hint: true },

@@ -225,6 +225,8 @@ Singleton {
     // reports through the touchscreen controller as a keyboard.
     readonly property var stylusBatteries: pick("stylusBatteries", ["hid-0018:04F3:4302"])
     // OSD: logical pixels and timeout in milliseconds.
+    // Black corners that make every monitor look rounded, by radius in px; 0 is off (components/ScreenCorners.qml).
+    readonly property int screenCorners: pick("screenCorners", 0)
     readonly property bool osdEnabled: pick("osdEnabled", true)
     readonly property int osdTimeout: pick("osdTimeout", 1700)
     readonly property int osdWidth: pick("osdWidth", 320)

@@ -129,6 +129,14 @@ hl.layer_rule({
     above_lock = 2,
 })
 
+-- The black corners stay on the lock screen, which looks as rounded as the desktop; they take no input (1).
+hl.layer_rule({
+    name = "desktop-screen-corner-lock",
+    match = { namespace = "^desktop-screen-corner$" },
+    above_lock = 1,
+    no_anim = true,
+})
+
 -- The dock, panels, the OSD, notification toasts and the on-screen keyboard (re-mapped over panels) animate
 -- themselves in Quickshell or not at all; a compositor fade on top would double the motion or flash.
 hl.layer_rule({

@@ -1098,6 +1098,7 @@
   },
   "settings": {
     "groups": {
+      "screen": "Screen",
       "bar": "Bar",
       "dock": "Dock",
       "launcher": "Launcher",
@@ -1116,6 +1117,7 @@
       "touchpad": "Touchpad"
     },
     "hints": {
+      "screenCorners": "Black corners make every display look rounded, the lock screen included; 0 turns them off. Fullscreen windows hide them.",
       "barClockFormat": "A right click on the clock steps through these.",
       "barMergeCenter": "Pills style: center left, center and center right share one pill.",
       "workspaceNumbers": "Workspace number inside each pill, in place of the dot.",
@@ -1210,6 +1212,7 @@
     "navigationHint": "↑↓|select; Space,Enter|change; ←→|adjust; Ctrl+F|search settings; Esc|close",
     "open": "Settings…",
     "options": {
+      "screenCorners": "Rounded corners",
       "barMedia": "Show what is playing",
       "barClockFormat": "Bar clock",
       "barMergeCenter": "One pill for the center",

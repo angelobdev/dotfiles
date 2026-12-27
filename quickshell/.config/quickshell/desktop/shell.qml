@@ -317,6 +317,9 @@ ShellRoot {
             WallpaperVideo {
                 screen: scope.modelData
             }
+            ScreenCorners {
+                screen: scope.modelData
+            }
             // A right click or long press on the empty desktop: the launcher, with its commands, on this screen.
             DesktopCatcher {
                 screen: scope.modelData
