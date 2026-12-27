@@ -1,0 +1,3 @@
+# graphify has no QML extractor: its JavaScript one finds the functions of the shell's files and the calls
+# inside each one. It does not link imports, the components a file uses, nor calls through an id or a singleton (Theme.x()).
+language.qml=.js
