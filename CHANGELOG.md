@@ -4,6 +4,16 @@ What changed in each release of the desktop. The desktop shows the sections of t
 
 Releases are `vMAJOR.MINOR.PATCH`: a new minor version brings new features, a patch only fixes, and a new major version changes something you may have to act on (said in its notes). How a release is made: [Releasing](docs/development/releasing.md).
 
+## v2.3.0 - 2026-12-27
+
+### Added
+
+- **Rounded screen corners.** Black corners can make every monitor look rounded, on the lock screen too. Choose the radius in **Settings → Desktop → Screen**; they are off until you do. Fullscreen videos and games keep the whole screen, while screenshots and recordings include the corners.
+
+### Fixed
+
+- The Hyprland plugins work with Hyprland 0.57.2-5 on Fedora. They are rebuilt at the next login.
+
 ## v2.2.1 - 2026-12-23
 
 ### Fixed
