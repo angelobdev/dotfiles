@@ -8,10 +8,10 @@ from unittest import mock
 
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / 'shell/.local/libexec/desktop'))
-# The workflow runs these tests without PyGObject.
+# The containers of the workflow lack PyGObject, or have a gi package without its contents.
 try:
     import desktop_files
-except (ImportError, ValueError) as error:
+except (ImportError, AttributeError, ValueError) as error:
     print(f'test_desktop_files.py: skipped ({error})')
     sys.exit(0)
 
