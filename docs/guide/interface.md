@@ -92,8 +92,8 @@ NetworkManager, BlueZ, PipeWire/WirePlumber, UPower, Polkit, and power-profiles-
 | `Super + arrows` / `Super + Shift + arrows` | Focus / move window |
 | `Super + Ctrl + arrows` | Resize the window 40 px at a time (hold to repeat): right/left wider/narrower, down/up taller/shorter; a tiled window moves its split |
 | `Super + 1…9,0` / `Super + Shift + 1…9,0` | Workspace / move to workspace |
-| `Super + Shift + S` / `Print` | Area screenshot with editor |
-| `Super + Shift + Alt + S` / `Alt + Print` | Monitor screenshot with editor |
+| `Super + Shift + S` / `Print` | Screenshot of an area, a window or a display |
+| `Super + Shift + Alt + S` / `Alt + Print` | Screenshot of the display with the focus |
 | `Super + left/right drag` | Move / resize window |
 | `XF86AudioPlay` / `XF86AudioPause` | Play/pause toggle / pause |
 | `XF86AudioNext` / `XF86AudioPrev` / `XF86AudioStop` | Next / previous / stop |
@@ -208,18 +208,21 @@ Videos are saved to the XDG Videos directory, in `Recordings`, with unique filen
 
 ## Screenshots
 
-HyprCapture handles capture; the screenshot key uses the `Print` keysym.
+The shell freezes the screen as it is, open menus included, then lets you choose and draw on it.
 
 | Shortcut | Capture |
 | --- | --- |
-| `Super + Shift + S` / `Print` | Area selection, then editor |
-| `Super + Shift + Alt + S` / `Alt + Print` | Current monitor, then editor |
+| `Super + Shift + S` / `Print` | An area, a window or a display, from the bar at the bottom |
+| `Super + Shift + Alt + S` / `Alt + Print` | The display with the focus, straight to the tools |
 
-`Esc` cancels selection. PNGs are saved in the XDG Pictures directory under `Screenshots`, copied to the clipboard, and announced through Quickshell. Configure the directory and behavior in `hypr/.config/hypr/config/plugins.lua`, under `hyprcapture`. Scratchpad bindings remain removed. All screenshot shortcuts open HyprCapture's native editor after selection: rectangles, ellipses, arrows, drawing, text, pixelation, and numbering. `Enter` or the checkmark exports; `Esc` cancels. No additional editor is needed.
+- **Choose:** the bar has **Area**, **Window** and **Screen**; `Tab` or `Space` goes to the next. Drag an area, or click a window or a display. The same shortcut again, `Esc` or the right button leaves.
+- **Adjust:** drag the handles or the inside of an area; the arrows move it by a pixel, ten with `Shift`. An area stays within one display.
+- **Draw:** select and move (`V`), rectangle (`R`), ellipse (`E`), arrow (`A`), freehand (`D`), highlighter (`H`), text (`T`), pixelate (`P`), numbers (`N`), in seven colors and three sizes. `Shift` keeps squares, circles and arrows regular. With `V` a mark can be dragged, moved with the arrows, recolored, or deleted with `Delete`. `Ctrl + Z` undoes, `Ctrl + Shift + Z` or `Ctrl + Y` repeats. In a text, `Shift + Enter` starts a new line, `Enter` or `Esc` ends it.
+- **Finish:** `Enter`, `Ctrl + C`, a double click or the check mark saves and copies. The same bar can instead copy the text of the area, read a QR code, or hand it to the assistant (with the profile part `assistant`).
 
-The overlay follows the pointer across monitors (`overlay_scope = "focus"`), including different scales. To capture the built-in display, start there or move the pointer from the external monitor before selecting. Area selections stay within a single monitor; `fullscreen_scope = "current"` captures the chosen monitor rather than the entire desktop.
+PNGs have the pixels of the display and go to the XDG Pictures directory under `Screenshots`; the notification opens the picture or its folder. A window alone has transparent rounded corners and a shadow. One that is partly covered is captured whole, on a plain background instead of the glass.
 
-Follow [Hyprland plugins](plugins.md) to enable the backend. If the plugin is not loaded, the binding shows a notification. Quickshell panel recording continues to use wf-recorder.
+The launcher has the three captures too, and `desktop-shell capture [region|window|screen|cancel]` opens them from a script. Panel recording uses wf-recorder.
 
 ## Overview
 

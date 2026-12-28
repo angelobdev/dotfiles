@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """The panel names: ShellState.panels, the LazyPanels of shell.qml and desktop-shell toggle must agree."""
+import json
 from pathlib import Path
 import re
 import unittest
@@ -41,6 +42,14 @@ class PanelTests(unittest.TestCase):
         self.assertTrue(asking)
         # firmware comes from the launcher, with no row in the menu.
         self.assertEqual(set(re.findall(r'^ {12}(\w+): \{', confirmations[1], re.M)), asking | {'firmware'})
+
+    def test_every_call_of_a_command_exists(self):
+        # A command that calls what services/Commands.qml does not know does nothing, without a word.
+        commands = json.loads((SHELL / 'commands.json').read_text(encoding='utf-8'))
+        table = re.search(r'readonly property var calls: \(\{(.*?)\}\)', (SHELL / 'services/Commands.qml').read_text(encoding='utf-8'), re.DOTALL)[1]
+        known = set(re.findall(r'^\s*(\w+): \w+ =>', table, re.MULTILINE))
+        called = {entry['call'][0] for entry in commands.values() if 'call' in entry}
+        self.assertEqual(called - known, set())
 
     def test_every_singleton_of_services_is_registered(self):
         # A singleton missing from services/qmldir is not found by the files that use it, and the shell does not

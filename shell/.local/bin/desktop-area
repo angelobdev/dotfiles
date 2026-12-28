@@ -1,14 +1,15 @@
 #!/usr/bin/env bash
-# A screen area, chosen with slurp (Esc cancels):
+# A screen area, chosen with slurp (Esc cancels), or a picture that exists (desktop-area MODE FILE, which it takes: the
+# screenshot editor of the shell):
 #   text  its text (tesseract, Italian and English), copied to the clipboard;
 #   qr    what the QR code (or bar code) in it holds (zbarimg), copied to the clipboard;
 #   ask   the area as an image for Claude in the assistant console: its path is typed at the prompt, or, with a
 #         console started before this existed, the image is copied for Ctrl + V.
 set -euo pipefail
 message() { python3 "$HOME/.local/libexec/desktop/i18n.py" "$@"; }
-notify() { notify-send --app-name="$(message 'area.title')" --app-icon="$1" "$2" "${3:-}"; }
+notify() { notify-send --app-name="$(message 'area.title')" --app-icon="$1" -- "$2" "${3:-}"; }
 mode=${1:-}
-[[ $mode == text || $mode == qr || $mode == ask ]] || { echo 'Usage: desktop-area {text|qr|ask}' >&2; exit 2; }
+[[ $mode == text || $mode == qr || $mode == ask ]] || { echo 'Usage: desktop-area {text|qr|ask} [FILE]' >&2; exit 2; }
 if [[ $mode == text ]] && ! command -v tesseract >/dev/null; then
     case $(. /etc/os-release && echo "$ID") in
         arch) install='sudo pacman -S tesseract tesseract-data-ita' ;;
@@ -23,14 +24,18 @@ if [[ $mode == qr ]] && ! command -v zbarimg >/dev/null; then
     esac
     exec python3 "$HOME/.local/libexec/desktop/i18n.py" --notify area.title area.qrMissing "$install"
 fi
-area=$(slurp 2>/dev/null) || exit 0
+[[ -n ${2:-} ]] || area=$(slurp 2>/dev/null) || exit 0
 # Captures stay in the runtime directory (gone at logout); the assistant may read one later in the chat,
 # so they are kept a day.
 folder="${XDG_RUNTIME_DIR:-/tmp}/desktop-area"
 mkdir -p -m 700 "$folder"
 find "$folder" -name '*.png' -mmin +1440 -delete 2>/dev/null || true
 image="$folder/$(date +%Y%m%d-%H%M%S).png"
-grim -g "$area" "$image"
+if [[ -n ${2:-} ]]; then
+    mv -- "$2" "$image"
+else
+    grim -g "$area" "$image"
+fi
 if [[ $mode == text ]]; then
     languages=eng
     tesseract --list-langs 2>/dev/null | grep -qx ita && languages=ita+eng

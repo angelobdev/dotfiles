@@ -6,14 +6,10 @@ local installed = require("config.installed")
 
 local bind = util.bind
 
+-- The shell freezes the screen and draws the editor (services/Capture.qml): a custom event, no process started.
 local function screenshot(mode)
     return function()
-        local capture = (hl.plugin or {}).hyprcapture
-        if not capture then
-            hl.exec_cmd('python3 "' .. os.getenv("HOME") .. '/.local/libexec/desktop/i18n.py" --notify "capture.title" "capture.errors.pluginMissing"')
-            return
-        end
-        capture.open_editor(mode)
+        hl.dispatch(hl.dsp.event("desktop-capture " .. mode))
     end
 end
 
@@ -225,14 +221,10 @@ bind("SUPER + B", function()
     hl.dispatch(hl.dsp.event("desktop-bar toggle"))
 end, "Show or hide the bar")
 
--- Only with the plugin's part installed; installed but not loaded (a rebuild pending), they say so when pressed.
-if installed("plugins.hyprcapture") then
-    bind("SUPER + SHIFT + S", screenshot("region"), "Screenshot · Area with editor")
-    bind("SUPER + SHIFT + ALT + S", screenshot("fullscreen"), "Screenshot · Display with editor")
-
-    bind("Print", screenshot("region"), "Screenshot · Area with editor")
-    bind("ALT + Print", screenshot("fullscreen"), "Screenshot · Display with editor")
-end
+bind("SUPER + SHIFT + S", screenshot("region"), "Screenshot · Area with editor")
+bind("SUPER + SHIFT + ALT + S", screenshot("screen"), "Screenshot · Display with editor")
+bind("Print", screenshot("region"), "Screenshot · Area with editor")
+bind("ALT + Print", screenshot("screen"), "Screenshot · Display with editor")
 
 -- System (Quickshell)
 bind("SUPER + SHIFT + R", hl.dsp.exec_cmd(shell .. " restart"), "Restart Quickshell")

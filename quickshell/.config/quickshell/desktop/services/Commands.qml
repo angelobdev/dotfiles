@@ -53,7 +53,9 @@ Singleton {
             bar: action => BarVisibility.request(action) || BarLayout.request(action),
             zoom: action => Zoom.request(action),
             rotationLock: action => Tablet.requestLock(action),
-            keyboard: action => Keyboard.request(action)
+            keyboard: action => Keyboard.request(action),
+            overview: action => Overview.request(action, ""),
+            capture: action => Capture.later(action)
         })
 
     // The keys of each Hyprland bind by its description (as config/binds.lua writes it, the English text Hints

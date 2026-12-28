@@ -16,7 +16,7 @@ Singleton {
     readonly property string stateFile: (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state") + "/desktop-shell/assist.json"
     // Every action the menu can offer; Config.assistPages groups and orders them. An action opens a panel,
     // sends a Hyprland dispatcher (to the active window, which the button never takes the focus from),
-    // runs a command, or runs Lua in Hyprland once the menu has gone (screenshots); the others are below.
+    // runs a command, or takes a screenshot once the menu has gone; the others are below.
     readonly property var catalog: ({
             keyboard: {
                 icon: "keyboard",
@@ -114,14 +114,12 @@ Singleton {
             screenshotArea: {
                 icon: "screenshot",
                 label: I18n.tr("assist.actions.screenshotArea"),
-                available: Installed.has("plugins", "hyprcapture"),
-                lua: "local capture = (hl.plugin or {}).hyprcapture if capture then capture.open_editor(\"region\") end"
+                capture: "region"
             },
             screenshotDisplay: {
                 icon: "monitor",
                 label: I18n.tr("assist.actions.screenshotDisplay"),
-                available: Installed.has("plugins", "hyprcapture"),
-                lua: "local capture = (hl.plugin or {}).hyprcapture if capture then capture.open_editor(\"fullscreen\") end"
+                capture: "screen"
             },
             recording: {
                 icon: "record",
@@ -243,9 +241,8 @@ Singleton {
             Quickshell.execDetached(action.exec);
             return true;
         }
-        if (action?.lua) {
-            deferred.lua = action.lua;
-            deferred.restart();
+        if (action?.capture) {
+            Capture.later(action.capture);
             return true;
         }
         if (name === "zoom")
@@ -281,13 +278,6 @@ Singleton {
         const next = current + direction;
         if (current >= 0 && next >= 0 && next < slots.length)
             Hyprland.dispatch("hl.dsp.focus({ workspace = " + slots[next].id + " })");
-    }
-    // Lets the menu leave the screen before a screenshot editor captures it.
-    Timer {
-        id: deferred
-        property string lua: ""
-        interval: 250
-        onTriggered: Quickshell.execDetached(["hyprctl", "eval", lua])
     }
     Connections {
         target: Tablet

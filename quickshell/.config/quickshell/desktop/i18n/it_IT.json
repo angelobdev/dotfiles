@@ -512,11 +512,50 @@
   },
   "capture": {
     "displayWithEditor": "Screenshot · Monitor con editor",
-    "errors": {
-      "pluginMissing": "HyprCapture non caricato: vedere docs/guide/plugins.md"
-    },
     "regionWithEditor": "Screenshot · Area con editor",
-    "title": "Screenshot"
+    "title": "Screenshot",
+    "saved": "Screenshot salvato e copiato",
+    "savedOnly": "Screenshot salvato",
+    "failed": "Non è stato possibile salvare lo screenshot",
+    "open": "Apri",
+    "showFolder": "Mostra nella cartella",
+    "modes": {
+      "region": "Area",
+      "window": "Finestra",
+      "screen": "Schermo"
+    },
+    "tools": {
+      "select": "Seleziona e sposta",
+      "rectangle": "Rettangolo",
+      "ellipse": "Ellisse",
+      "arrow": "Freccia",
+      "pen": "Mano libera",
+      "highlighter": "Evidenziatore",
+      "text": "Testo",
+      "pixelate": "Pixel",
+      "number": "Numero"
+    },
+    "colors": {
+      "red": "Rosso",
+      "orange": "Arancione",
+      "yellow": "Giallo",
+      "green": "Verde",
+      "blue": "Blu",
+      "white": "Bianco",
+      "black": "Nero"
+    },
+    "sizes": {
+      "small": "Piccolo",
+      "medium": "Medio",
+      "large": "Grande"
+    },
+    "undo": "Annulla",
+    "redo": "Ripeti",
+    "text": "Copia il testo",
+    "qr": "Leggi un codice QR",
+    "ask": "Chiedi all'assistente",
+    "save": "Salva e copia",
+    "enter": "Invio"
   },
   "clipboard": {
     "clearHistory": "Svuota storico",
@@ -601,7 +640,8 @@
       "calendar": "Calendario",
       "shortcuts": "Scorciatoie da tastiera",
       "assistant": "Assistente IA",
-      "radio": "Radio"
+      "radio": "Radio",
+      "captureWindow": "Screenshot di una finestra"
     },
     "system": {
       "title": "Sistema",

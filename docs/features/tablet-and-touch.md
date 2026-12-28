@@ -48,7 +48,7 @@ A round floating button on the built-in display, for reaching the shell by touch
 - **Tap** opens a menu of large buttons beside it, in three pages chosen at its top, so that what laptop mode reaches with shortcuts is a tap away:
   - **Apps:** Keyboard, AI assistant (as `Super + C`), Apps, Dock, Overview, Notifications, Control Center, Previous / Next workspace (one step along the bar's workspaces, empty ones included).
   - **Window** (the active window): Close, Fullscreen, Floating, Split direction, Move left / right, To previous / next workspace.
-  - **System:** Screenshot of an area or of the display (HyprCapture editor), Record screen, Clipboard, Theming, Wallpaper, Next wallpaper, Shortcuts and gestures, Lock, Session, Rotation lock (only where there is an accelerometer).
+  - **System:** Screenshot of an area or of the display (with the editor), Record screen, Clipboard, Theming, Wallpaper, Next wallpaper, Shortcuts and gestures, Lock, Session, Rotation lock (only where there is an accelerometer).
   A tap outside closes it; `desktop-shell assist menu [apps|window|system]` opens it from scripts.
 - **Long press** runs a quick action, the on-screen keyboard by default.
 - It never takes keyboard focus, so the window underneath keeps typing.

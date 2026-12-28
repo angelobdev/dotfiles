@@ -512,11 +512,50 @@
   },
   "capture": {
     "displayWithEditor": "Screenshot · Display with editor",
-    "errors": {
-      "pluginMissing": "HyprCapture is not loaded: see docs/guide/plugins.md"
-    },
     "regionWithEditor": "Screenshot · Area with editor",
-    "title": "Screenshot"
+    "title": "Screenshot",
+    "saved": "Screenshot saved and copied",
+    "savedOnly": "Screenshot saved",
+    "failed": "The screenshot could not be saved",
+    "open": "Open",
+    "showFolder": "Show in folder",
+    "modes": {
+      "region": "Area",
+      "window": "Window",
+      "screen": "Screen"
+    },
+    "tools": {
+      "select": "Select and move",
+      "rectangle": "Rectangle",
+      "ellipse": "Ellipse",
+      "arrow": "Arrow",
+      "pen": "Freehand",
+      "highlighter": "Highlighter",
+      "text": "Text",
+      "pixelate": "Pixelate",
+      "number": "Number"
+    },
+    "colors": {
+      "red": "Red",
+      "orange": "Orange",
+      "yellow": "Yellow",
+      "green": "Green",
+      "blue": "Blue",
+      "white": "White",
+      "black": "Black"
+    },
+    "sizes": {
+      "small": "Small",
+      "medium": "Medium",
+      "large": "Large"
+    },
+    "undo": "Undo",
+    "redo": "Redo",
+    "text": "Copy the text",
+    "qr": "Read a QR code",
+    "ask": "Ask the assistant",
+    "save": "Save and copy",
+    "enter": "Enter"
   },
   "clipboard": {
     "clearHistory": "Clear history",
@@ -601,7 +640,8 @@
       "calendar": "Calendar",
       "shortcuts": "Keyboard shortcuts",
       "assistant": "AI assistant",
-      "radio": "Radio"
+      "radio": "Radio",
+      "captureWindow": "Screenshot of a window"
     },
     "system": {
       "title": "System",

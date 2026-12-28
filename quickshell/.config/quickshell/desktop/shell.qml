@@ -9,6 +9,7 @@ import Quickshell.Services.UPower
 import Quickshell.Networking
 import Quickshell.Bluetooth
 import "bar"
+import "capture"
 import "assist"
 import "components"
 import "dock"
@@ -31,6 +32,7 @@ ShellRoot {
     property var dynamicTheme: DynamicTheme
     property var tablet: Tablet
     property var overview: Overview
+    property var capture: Capture
     property var nightShift: NightShift
     // Runs (the registrar, the reader) while the global menu is on a bar, and asks for its apps when it is added.
     property var globalMenu: GlobalMenu
@@ -78,6 +80,10 @@ ShellRoot {
         // The overview: open, close, toggle, or held by the fingers: track (0 to 1), then commit or cancel.
         function overview(action: string, value: string): bool {
             return Overview.request(action, value);
+        }
+        // Screenshots: region, window, screen, or cancel.
+        function capture(action: string): bool {
+            return Capture.request(action);
         }
         // The bar layout: edit (on the focused monitor, until Done), done, cancel, reset; and hide, show, toggle
         // (desktop-shell bar).
@@ -321,6 +327,13 @@ ShellRoot {
             // The moving wallpaper: the loop or intro of the still, over it and under every window.
             WallpaperVideo {
                 screen: scope.modelData
+            }
+            LazyLoader {
+                active: Capture.shown
+                CaptureWindow {
+                    screen: scope.modelData
+                    screenName: scope.modelData.name
+                }
             }
             OverviewWindow {
                 screen: scope.modelData

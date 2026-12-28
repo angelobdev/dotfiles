@@ -1695,3 +1695,15 @@ On the built-in display (2880x1800, scale 1.667, 120 Hz), in the live session, w
 - Fixed on the way: windows used less recently were behind the wallpaper (negative z); after a drag the windows left lost their picture, as Hyprland ends the recording of a window that changes size.
 
 Not tried: two monitors, touchpad and touchscreen gestures, the assist button, tablet mode, a light theme, a moving wallpaper, frame times with more than three windows, the battery cost.
+
+## Screenshots in the shell, Hyprspace removed (2026-12-28)
+
+On the built-in display (2880x1800, scale 1.667), in the live session, with a virtual keyboard and mouse:
+
+- Frozen 26 to 42 ms after the request. A menu open in Calculator is in the picture.
+- An area of 1247x623 and `grim`, compared byte by byte: no row differs. Before `cutout.frag` the scene graph filtered it and `grabToImage` rounded it to whole logical pixels.
+- Every tool, undo and redo, a mark moved and one deleted, `Esc` from a tool and then from the editor, `desktop-shell capture`; a window, and one half covered by another; text recognition through `capture.py`.
+- Fixed on the way: `desktop-area` showed no notification when the recognised text began with a dash; the launcher command for the windows of an app called something that did not exist.
+- Hyprspace: the shell and Hyprland reload without errors with the plugin still loaded; the rebuild without it happens at the next login and was not seen.
+
+Not tried: two monitors, HDR, touch, a light theme, the assistant button of the bar, reading a real QR code, a window with a hyprbars title bar (it is captured without).

@@ -221,6 +221,12 @@ case "${1:-start}" in
         echo 'Usage: desktop-shell overview [open|close|toggle|track 0-1|commit|cancel]' >&2
         exit 2
         ;;
+    capture)
+        # A screenshot: the screen freezes, then an area, a window or the display is chosen.
+        case "${2:-region}" in region|window|screen|cancel) exec qs ipc -p "$config" call desktop capture "${2:-region}" ;; esac
+        echo 'Usage: desktop-shell capture [region|window|screen|cancel]' >&2
+        exit 2
+        ;;
     zoom)
         # Screen zoom around the pointer, with an OSD.
         case "${2:-}" in in|out|reset|toggle) exec qs ipc -p "$config" call desktop zoom "$2" ;; esac
@@ -310,5 +316,5 @@ case "${1:-start}" in
         [[ -z ${2:-} || $2 =~ ^[A-Za-z0-9_-]+(\.[A-Za-z0-9_-]+)*$ ]] || { echo 'Usage: desktop-shell commands [ID]' >&2; exit 2; }
         exec qs ipc -p "$config" call desktop commands "${2:-}"
         ;;
-    *) echo 'Usage: desktop-shell {start|stop|supervise|restart [theming TAB]|status|toggle PANEL|commands [ID]|switcher ACTION|focus ACTION|zoom ACTION|overview [ACTION]|media ACTION|dock ACTION|keep-awake ACTION|dnd ACTION|tablet ACTION|rotation-lock ACTION|night-shift ACTION|assist ACTION|keyboard ACTION|bar ACTION|osd ICON TITLE|remind WHEN TEXT|window-menu|desktop-menu}' >&2; exit 2 ;;
+    *) echo 'Usage: desktop-shell {start|stop|supervise|restart [theming TAB]|status|toggle PANEL|commands [ID]|switcher ACTION|focus ACTION|zoom ACTION|overview [ACTION]|capture [MODE]|media ACTION|dock ACTION|keep-awake ACTION|dnd ACTION|tablet ACTION|rotation-lock ACTION|night-shift ACTION|assist ACTION|keyboard ACTION|bar ACTION|osd ICON TITLE|remind WHEN TEXT|window-menu|desktop-menu}' >&2; exit 2 ;;
 esac

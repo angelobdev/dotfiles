@@ -7,7 +7,7 @@
 - [Installation](guide/installation.md): packages, Stow and updates.
 - [Interface and shortcuts](guide/interface.md): the panels and every shortcut.
 - [Configuration](guide/configuration.md): language, Control Center, brightness, media and more.
-- [Hyprland plugins](guide/plugins.md): overview, gestures, glass and screenshots.
+- [Hyprland plugins](guide/plugins.md): gestures, glass and title bars.
 - [Integrations](guide/integrations.md): lock screen, XWayland, Steam, screen sharing and iPhone.
 - [Troubleshooting](guide/troubleshooting.md): diagnostics and common problems.
 
