@@ -33,6 +33,15 @@ class PanelTests(unittest.TestCase):
             for name in re.findall(r'^\s*function (\w+)\(', path.read_text(), re.M):
                 self.assertNotIn(name, globals_, f'{path.relative_to(SHELL)}: function {name}()')
 
+    def test_every_session_action_that_asks_has_its_question(self):
+        # Without one the power menu would ask nothing, over a button with no label.
+        menu = (SHELL / 'session/PowerMenu.qml').read_text()
+        asking = set(re.findall(r'action: "(\w+)",[^}]*?confirm: true', menu))
+        confirmations = re.search(r'confirmations: \(\{(.*?)\n        \}\)', menu, re.S)
+        self.assertTrue(asking)
+        # firmware comes from the launcher, with no row in the menu.
+        self.assertEqual(set(re.findall(r'^ {12}(\w+): \{', confirmations[1], re.M)), asking | {'firmware'})
+
     def test_every_singleton_of_services_is_registered(self):
         # A singleton missing from services/qmldir is not found by the files that use it, and the shell does not
         # start.

@@ -1031,6 +1031,7 @@
     },
     "archived": "Archiviata",
     "clearAll": "Elimina tutte",
+    "confirmClear": "Eliminare tutte le notifiche?",
     "doNotDisturb": "Non disturbare",
     "empty": "Nessuna notifica",
     "enabled": "Notifiche attive",
@@ -1099,7 +1100,10 @@
     "elapsed": "Registrazione · %1"
   },
   "session": {
-    "confirmAction": "Confermi l’operazione?",
+    "confirmLogout": "Uscire dalla sessione?",
+    "confirmPowerOff": "Spegnere il computer?",
+    "confirmReboot": "Riavviare il computer?",
+    "confirmSuspend": "Sospendere il computer?",
     "errors": {
       "idleNotRunning": "hypridle non attivo: avvia desktop-session start prima di sospendere.",
       "lockMissing": "hyprlock non installato.",

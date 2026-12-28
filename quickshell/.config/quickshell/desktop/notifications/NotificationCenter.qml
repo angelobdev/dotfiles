@@ -15,7 +15,26 @@ Overlay {
     readonly property var stacks: NotificationDeck.collapse(Notices.entries, openStacks)
     // The ages on the cards count to this; it moves only while the center is open.
     property real now: Date.now()
+    property bool confirmClear: false
+    readonly property bool empty: Notices.entries.length === 0
+    // Esc cancels the question to clear the list before it closes the panel (components/Overlay.qml).
+    function goBack() {
+        if (!confirmClear)
+            return false;
+        cancelClear();
+        return true;
+    }
+    function cancelClear() {
+        confirmClear = false;
+        clearButton.forceActiveFocus();
+    }
     panelName: "notifications"
+    onOpened: confirmClear = false
+    // Cleared here or closed one by one by their apps: nothing is left to ask about.
+    onEmptyChanged: if (empty && confirmClear) {
+        confirmClear = false;
+        contentItem.forceActiveFocus();
+    }
     Timer {
         interval: 30000
         repeat: true
@@ -42,14 +61,46 @@ Overlay {
                     onClicked: Notices.setQuiet(!Notices.quiet)
                 }
                 PanelIconButton {
+                    id: clearButton
                     iconName: "trash"
                     tooltip: I18n.tr("notifications.clearAll")
-                    enabled: Notices.entries.length > 0
-                    onClicked: Notices.clear()
+                    enabled: !root.empty
+                    onClicked: {
+                        if (root.confirmClear) {
+                            root.cancelClear();
+                            return;
+                        }
+                        root.confirmClear = true;
+                        Qt.callLater(() => cancel.forceActiveFocus());
+                    }
                 }
                 // Room between Clear all and close, so neither is hit for the other.
                 Item {
                     implicitWidth: 12
+                }
+            }
+            RowLayout {
+                visible: root.confirmClear
+                Layout.fillWidth: true
+                Text {
+                    text: I18n.tr("notifications.confirmClear")
+                    color: Theme.text
+                    font.family: Theme.font
+                    font.pixelSize: Theme.textSize(13)
+                    Layout.fillWidth: true
+                    wrapMode: Text.Wrap
+                }
+                ActionButton {
+                    text: I18n.tr("common.delete")
+                    destructive: true
+                    onClicked: Notices.clear()
+                }
+                ActionButton {
+                    id: cancel
+                    outlined: true
+                    text: I18n.tr("common.cancel")
+                    Accessible.description: I18n.tr("notifications.confirmClear")
+                    onClicked: root.cancelClear()
                 }
             }
             ListView {

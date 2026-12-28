@@ -1031,6 +1031,7 @@
     },
     "archived": "Archived",
     "clearAll": "Clear all",
+    "confirmClear": "Clear all notifications?",
     "doNotDisturb": "Do Not Disturb",
     "empty": "No notifications",
     "enabled": "Notifications enabled",
@@ -1099,7 +1100,10 @@
     "elapsed": "Recording · %1"
   },
   "session": {
-    "confirmAction": "Confirm this action?",
+    "confirmLogout": "Log out of the session?",
+    "confirmPowerOff": "Shut down the computer?",
+    "confirmReboot": "Restart the computer?",
+    "confirmSuspend": "Suspend the computer?",
     "errors": {
       "idleNotRunning": "hypridle is not running: run desktop-session start before suspending.",
       "lockMissing": "hyprlock is not installed.",

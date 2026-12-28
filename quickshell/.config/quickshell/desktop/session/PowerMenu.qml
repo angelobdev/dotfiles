@@ -52,6 +52,30 @@ Overlay {
             confirm: true
         }
     ]
+    // What the confirmation asks and what its button says, by pending action.
+    readonly property var confirmations: ({
+            suspend: {
+                question: I18n.tr("session.confirmSuspend"),
+                button: I18n.tr("commands.system.suspend")
+            },
+            logout: {
+                question: I18n.tr("session.confirmLogout"),
+                button: I18n.tr("commands.system.logout")
+            },
+            reboot: {
+                question: I18n.tr("session.confirmReboot"),
+                button: I18n.tr("commands.system.reboot")
+            },
+            poweroff: {
+                question: I18n.tr("session.confirmPowerOff"),
+                button: I18n.tr("commands.system.powerOff")
+            },
+            firmware: {
+                question: I18n.tr("session.confirmFirmware"),
+                button: I18n.tr("commands.system.firmware")
+            }
+        })
+    readonly property string question: confirmations[pending]?.question ?? ""
     function focusAction(index) {
         if (pending !== "") {
             cancel.forceActiveFocus();
@@ -182,14 +206,14 @@ Overlay {
             }
             Text {
                 visible: root.pending !== ""
-                text: I18n.tr(root.pending === "firmware" ? "session.confirmFirmware" : "session.confirmAction")
+                text: root.question
                 color: Theme.text
             }
             RowLayout {
                 visible: root.pending !== ""
                 ActionButton {
                     id: confirm
-                    text: I18n.tr("common.confirm")
+                    text: root.confirmations[root.pending]?.button ?? ""
                     enabled: !operation.running
                     // The one place the danger colour belongs: the step that carries the action out.
                     destructive: true
@@ -206,6 +230,8 @@ Overlay {
                     id: cancel
                     outlined: true
                     text: I18n.tr("common.cancel")
+                    // The focus starts here: a screen reader says what is asked along with the button.
+                    Accessible.description: root.question
                     enabled: !operation.running
                     Keys.onReturnPressed: clicked()
                     Keys.onEnterPressed: clicked()
