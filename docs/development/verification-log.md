@@ -1661,3 +1661,12 @@ Asked by the user: retake every README picture, checking what each one showed, a
 - The files were first saved with a rename and the shell did not reload; a temporary comment in `shell.qml` loaded them.
 - Always 16 segments, one for each press of the keys: the volume keys and the wheel on the bar move by 6.25% (they moved by 5%), the brightness keys by 5% along the curve of `brightnessctl -e4` as before, now from 1/256 of the maximum, which on this panel is the 2 of 400 it was (`brightnessctl` drops the decimals of a step: 4.9% moved by 4%). Simulated down and up: 1 to 16 one by one on panels of 400 levels and more, now and then a press of none or two near the bottom of coarser ones.
 - Not tried: muted, the microphone, a DDC monitor, a theme without rounding, the larger text sizes, a light theme.
+
+## Fixes of the review, #301 to #337 (2026-12-28)
+
+- Root broker, unprivileged with the stand-in `pkexec`: large environments and argument lists, a request over the limit, a caller that dies halfway or while its command runs, a newline that comes after its request. The new shim with the installed broker and the old one with the new broker work too; a very long argument list needs the new broker, which the installer copies.
+- Signed releases on throwaway repositories and keys: the first keys, unsigned releases, another key, a renamed tag, a change of keys over skipped releases, `publish`. No real key exists yet, so updates check nothing.
+- `desktop-power` with stand-ins only, first in a sandbox where the real programs were decoys: 23 deliberate bugs in it and in `hypridle.conf`, all caught. `network.py` with a fake `nmcli`: 27 of 28, the other changes nothing.
+- Contrast computed for every shipped theme: danger and accent as text at 4.5:1 or more, the focus ring at 3:1 or more; Glass over a white window with Hyprland's own blur.
+- Components and services (`ActionButton`, `ToggleTile`, `PopupMenu`, the password prompt, the power menu, the notification center, `Keyboard`, `Radio`, `Store`) offscreen, with stand-ins around them.
+- Not tried: the list under this review in the [roadmap](roadmap.md), the restarts of the helpers, the global menu with real apps, a real firewalld, a real agent installer.

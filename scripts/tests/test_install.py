@@ -921,6 +921,80 @@ class UninstallTests(unittest.TestCase):
         self.assertEqual(caught.exception.code, 2)
 
 
+class RestoreTests(unittest.TestCase):
+    """The files Stow moved aside come back on uninstall: the real backups(), on folders named as stow.py names them."""
+
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.home = Path(folder.name) / 'home'
+        self.home.mkdir()
+        state = Path(folder.name) / 'state'
+        self.old, self.new = (state / 'backups' / name for name in ('20260101-090000-000001', '20260301-090000-000001'))
+        for patcher in (mock.patch.object(Path, 'home', return_value=self.home), mock.patch.object(install_paths, 'STATE', state)):
+            patcher.start()
+            self.addCleanup(patcher.stop)
+
+    def write(self, path, text):
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text)
+        return path
+
+    def restore(self):
+        with mock.patch.object(install_undo.subprocess, 'run', side_effect=self.unlink) as run:
+            install_undo.unstow_apply(None, [])
+        return [call.args[0] for call in run.call_args_list]
+
+    def unlink(self, command, check):
+        # stow.py remove, for the links these tests make.
+        for link in install_undo.linked_files():
+            link.unlink()
+
+    def test_the_newest_backup_wins(self):
+        self.write(self.old / '.zshrc', 'old')
+        self.write(self.new / '.zshrc', 'new')
+        self.write(self.old / '.config/kitty/kitty.conf', 'only here')
+        self.assertEqual(self.restore(), [])
+        self.assertEqual((self.home / '.zshrc').read_text(), 'new')
+        self.assertEqual((self.home / '.config/kitty/kitty.conf').read_text(), 'only here')
+        # The copy that lost is still there for its owner, and nothing is left to do.
+        self.assertEqual((self.old / '.zshrc').read_text(), 'old')
+        self.assertEqual(install_undo.unstow_pending(None), [])
+
+    def test_what_is_there_now_stays(self):
+        self.write(self.new / '.bashrc', 'backup')
+        self.write(self.home / '.bashrc', 'written since')
+        self.write(self.new / '.profile', 'backup')
+        (self.home / '.profile').symlink_to('gone')  # A broken link is the user's too.
+        self.restore()
+        self.assertEqual((self.home / '.bashrc').read_text(), 'written since')
+        self.assertEqual(os.readlink(self.home / '.profile'), 'gone')
+        self.assertEqual((self.new / '.bashrc').read_text(), 'backup')
+
+    def test_links_come_back_as_links(self):
+        self.write(self.new / '.config/app/real/settings', 'mine')
+        (self.new / '.config/app/current').symlink_to('real')
+        (self.new / '.config/app/broken').symlink_to('/nowhere/at/all')
+        self.restore()
+        app = self.home / '.config/app'
+        self.assertEqual((os.readlink(app / 'current'), os.readlink(app / 'broken')), ('real', '/nowhere/at/all'))
+        self.assertEqual((app / 'current/settings').read_text(), 'mine')
+        self.assertFalse((app / 'real').is_symlink())
+
+    def test_our_link_is_replaced_by_the_file_it_took_the_place_of(self):
+        ours = self.home / '.config/kitty/kitty.conf'
+        ours.parent.mkdir(parents=True)
+        ours.symlink_to(REPO / 'kitty/.config/kitty/kitty.conf')
+        self.write(self.new / '.config/kitty/kitty.conf', 'mine')
+        self.assertEqual(self.restore(), [(str(REPO / 'scripts/stow.py'), 'remove')])
+        self.assertFalse(ours.is_symlink())
+        self.assertEqual(ours.read_text(), 'mine')
+
+    def test_no_backups_is_nothing_to_do(self):
+        self.assertEqual(install_undo.backups(), [])
+        self.assertEqual(self.restore(), [])
+
+
 # Three opt-in profiles over core: apps and gaming share a package and a repository.
 PROFILE_TABLE = {
     'repos': {'one': {'kind': 'copr', 'name': 'a/b'}, 'two': {'kind': 'copr', 'name': 'c/d'}},

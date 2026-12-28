@@ -85,3 +85,8 @@ Completed items indicate features present in the code; outstanding hardware chec
 - [x] Launcher (2026-12-27): the clipboard history as a fifth button and with `Super + Alt + Space`, a shadow, and clicks on the buttons.
 - [x] Touchpad gestures of macOS (2026-12-28), with App Exposé, Show desktop and icons for the files of the Desktop folder.
   - [ ] Try them on the touchpad; dragging files between the desktop and apps.
+- [x] Review of 2026-12-28 (#301 to #337): a `radio.json` that cannot be read is never written over, a ring for the keyboard focus, tests for `desktop-power`, `network.py` and the root broker, no skipped tests in CI, the firewall zone, updates that can check a signature.
+  - [ ] Signed releases: make the keys, ship `release-signers` in `scripts/` and publish the first signed release ([releasing](releasing.md#signing-releases)).
+  - [ ] Try by hand: Tab through Settings and the notification center, the password prompt with a wrong password and a refused finger, Glass over bright windows, a screen reader, larger text in notifications, automatic opening of the on-screen keyboard turned on and off, several quick pins in the radio.
+  - [ ] Glass Light over dark windows has the problem Glass had over bright ones (its `surface` would need about `c9`).
+  - [ ] Radio: a saved file that is away for a moment (a disk not plugged in) leaves `radio.json` at the next pin.

@@ -53,6 +53,8 @@ broker = module_from_spec(spec_from_loader("root_broker", loader))
 loader.exec_module(broker)
 broker.os.geteuid = lambda: 0
 broker.RUNTIME = Path(sys.argv[2])
+if "FAKE_PEER_UID" in os.environ:
+    broker.peer_uid = lambda connection: int(os.environ["FAKE_PEER_UID"])
 sys.argv = ["root-broker", sys.argv[3]]
 broker.main()
 ' "$BROKER_PATH" "$FAKE_RUNTIME" "$2"
@@ -188,7 +190,8 @@ class Operation(unittest.TestCase):
         self.assertEqual(self.run_installed('exit 3').returncode, 3)
 
     def test_the_environment_is_reset_for_root(self):
-        result = self.run_installed('SECRET=x sudo sh -c "echo ${SECRET:-none} \\$HOME \\$PATH"')
+        # Escaped: the shell of the operation must not expand them before the command sees them.
+        result = self.run_installed('SECRET=x sudo sh -c "echo \\${SECRET:-none} \\$HOME \\$PATH"')
         self.assertEqual(result.stdout.split(), ['none', '/root', broker.PATH])
 
     def test_large_requests(self):
@@ -224,6 +227,36 @@ class Operation(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertFalse(marker.exists())
         self.assertEqual(list(self.runtime.iterdir()), [])
+
+    def test_only_the_user_can_open_the_socket(self):
+        result = self.run_installed('stat -c "%a %u" "$DESKTOP_ROOT_SOCKET"')
+        self.assertEqual(result.stdout.split(), ['600', str(os.getuid())], result.stderr)
+
+    def test_another_user_who_reaches_the_socket_runs_nothing(self):
+        # Nobody can take another uid without root: the stand-in broker is told that the peer has one.
+        marker = self.root / 'ran'
+        result = self.run_installed(f'sudo touch {marker}; echo "status $?"', FAKE_PEER_UID=str(os.getuid() + 1))
+        self.assertIn('status', result.stdout, result.stderr)
+        self.assertNotIn('status 0', result.stdout)
+        self.assertFalse(marker.exists())
+
+    # A command of the operation that writes its pid and then stays; "started" once it runs.
+    STAYS = ('sudo sh -c "echo \\$\\$ > {pid}.new; mv {pid}.new {pid}; exec sleep 20" & sudo=$!\n'
+             'for i in $(seq 200); do [ -e {pid} ] && echo started && break; sleep 0.05; done\n')
+
+    def test_a_command_stops_when_its_sudo_dies(self):
+        pid = self.root / 'pid'
+        # The operation goes on, so only the end of that sudo can stop the command.
+        result = self.run_installed(self.STAYS.format(pid=pid) + f'kill -9 $sudo\n'
+                                    f'for i in $(seq 60); do kill -0 $(cat {pid}) || {{ echo stopped; exit; }}; sleep 0.05; done')
+        self.assertEqual(result.stdout.split(), ['started', 'stopped'], result.stderr)
+
+    def test_a_command_stops_when_the_operation_ends(self):
+        pid = self.root / 'pid'
+        result = self.run_installed(self.STAYS.format(pid=pid))
+        self.assertEqual(result.stdout.split(), ['started'], result.stderr)
+        with self.assertRaises(ProcessLookupError):
+            os.kill(int(pid.read_text()), 0)
 
     def run_installed(self, script, **extra):
         # privileged.installed() is patched only in this process: the child checks the real path, so a copy of

@@ -4,6 +4,7 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Services.UPower
 import ".."
+import "BatteryModel.js" as BatteryModel
 
 // Warns once per discharge when the battery runs low, and again when it is critical. Plugging the charger in
 // resets both; a level that wobbles around a threshold warns only once. With autoSaver (the battery panel, on
@@ -14,10 +15,10 @@ Singleton {
     id: root
     readonly property var device: UPower.displayDevice
     readonly property bool present: device?.isLaptopBattery ?? false
-    readonly property int percent: Math.round((device?.percentage ?? 0) * 100)
+    readonly property int percent: BatteryModel.percent(device?.percentage)
     readonly property bool discharging: present && UPower.onBattery
     // 0 fine, 1 low, 2 critical.
-    readonly property int level: !discharging ? 0 : percent <= Config.batteryCritical ? 2 : percent <= Config.batteryLow ? 1 : 0
+    readonly property int level: BatteryModel.level(discharging, percent, Config.batteryLow, Config.batteryCritical)
     // Saved, so a shell restart below a threshold does not warn again in the same discharge.
     readonly property int announced: settings.announced
     readonly property bool autoSaver: settings.autoSaver
@@ -58,19 +59,10 @@ Singleton {
         return isStylus(device) ? I18n.tr("battery.stylus") : (device?.model || I18n.tr("battery.device"));
     }
     function checkPeripherals() {
-        // A stylus comes and goes with the pen near the screen: one away keeps its warning.
-        const kept = lowPeripherals.filter(path => !peripherals.some(d => d.nativePath === path));
-        for (const device of peripherals) {
-            const percent = Math.round(device.percentage * 100);
-            const path = device.nativePath;
-            if (percent > Config.peripheralLow + 10 || !lowPeripherals.includes(path) && percent > Config.peripheralLow)
-                continue;
-            kept.push(path);
-            if (lowPeripherals.includes(path) || percent <= 0)
-                continue;
-            Quickshell.execDetached(["notify-send", "--app-name=" + I18n.tr("battery.title"), "--app-icon=battery-low", I18n.tr("battery.alert.peripheralTitle", [peripheralName(device), percent]), I18n.tr("battery.alert.peripheralBody")]);
-        }
-        lowPeripherals = kept;
+        const result = BatteryModel.peripherals(peripherals, lowPeripherals, Config.peripheralLow);
+        for (const device of result.warn)
+            Quickshell.execDetached(["notify-send", "--app-name=" + I18n.tr("battery.title"), "--app-icon=battery-low", I18n.tr("battery.alert.peripheralTitle", [peripheralName(device), BatteryModel.percent(device.percentage)]), I18n.tr("battery.alert.peripheralBody")]);
+        lowPeripherals = result.warned;
     }
 
     function duration(seconds) {
@@ -86,18 +78,20 @@ Singleton {
         settingsFile.writeAdapter();
     }
     function check() {
-        if (!discharging) {
-            // Only on the charger: a battery not yet read is not a charger.
-            if (present && !UPower.onBattery) {
-                announce(0);
-                restoreProfile();
-            }
-            return;
+        const action = BatteryModel.action({
+            present: present,
+            onBattery: UPower.onBattery,
+            discharging: discharging,
+            level: level,
+            announced: announced
+        });
+        if (action === "reset") {
+            announce(0);
+            restoreProfile();
         }
-        if (level <= announced)
+        if (action !== "warn")
             return;
-        // Once per discharge: a profile chosen after the switch stays.
-        const switched = announced === 0 && autoSaver && enableSaver();
+        const switched = BatteryModel.saves(announced, autoSaver) && enableSaver();
         announce(level);
         const left = duration(device?.timeToEmpty ?? 0);
         const critical = level === 2;

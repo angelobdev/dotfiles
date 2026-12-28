@@ -8,7 +8,7 @@ from unittest import mock
 
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / 'shell/.local/libexec/desktop'))
-# The containers of the workflow lack PyGObject, or have a gi package without its contents.
+# Without PyGObject, or with a gi package without its contents, there is nothing to test here.
 try:
     import desktop_files
 except (ImportError, AttributeError, ValueError) as error:
