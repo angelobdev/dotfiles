@@ -6,12 +6,16 @@ streams, the statuses and the shutdown are the same, only the privileges differ.
 """
 from importlib.machinery import SourceFileLoader
 import importlib.util
+import json
 import os
 from pathlib import Path
+import socket
 import stat
 import subprocess
 import sys
 import tempfile
+import threading
+import time
 import unittest
 from unittest import mock
 
@@ -96,6 +100,60 @@ class Broker(unittest.TestCase):
                     broker.checked_directory(private / 'socket', uid + 1)
 
 
+class Request(unittest.TestCase):
+    """One request over a socket pair: the shim's end sends, broker.receive reads."""
+
+    def setUp(self):
+        self.client, self.server = socket.socketpair()
+        self.addCleanup(self.client.close)
+        self.addCleanup(self.server.close)
+
+    def receive(self, data):
+        # In a thread: a request larger than the socket's buffer is sent only while the broker reads.
+        thread = threading.Thread(target=shim.send, args=(self.client, data), daemon=True)
+        thread.start()
+        argv, cwd, env, fds = broker.receive(self.server)
+        thread.join(5)
+        self.assertEqual(len(fds), 3)
+        for fd in fds:
+            os.close(fd)
+        return argv, cwd, env
+
+    def refused(self, data, error):
+        before = len(os.listdir('/proc/self/fd'))
+        shim.send(self.client, data)
+        with self.assertRaises(error):
+            broker.receive(self.server)
+        # The caller's three streams are closed again.
+        self.assertEqual(len(os.listdir('/proc/self/fd')), before)
+
+    def test_a_request_larger_than_one_read(self):
+        argv = ['echo', *('x' * 1000 for _ in range(600))]
+        self.assertEqual(self.receive(shim.request(argv))[0], argv)
+
+    def test_an_older_shim_sends_no_newline_and_its_whole_environment(self):
+        for secret in ('x', 'x' * 300000):
+            request = {'argv': ['true'], 'cwd': '/', 'env': {'LANG': 'C', 'SECRET': secret}}
+            self.assertEqual(self.receive(json.dumps(request).encode()), (['true'], '/', {'LANG': 'C'}))
+
+    def test_the_shim_sends_what_one_call_left(self):
+        send_fds = socket.send_fds
+        with mock.patch.object(shim.socket, 'send_fds', lambda connection, buffers, fds: send_fds(connection, [buffers[0][:10]], fds)):
+            self.assertEqual(self.receive(shim.request(['true']))[0], ['true'])
+
+    def test_the_shim_sends_only_the_locale_and_the_terminal(self):
+        with mock.patch.dict(os.environ, {'LC_TIME': 'C', 'TERM': 'dumb', 'SECRET': 'x'}, clear=True):
+            self.assertEqual(json.loads(shim.request(['true']))['env'], {'LC_TIME': 'C', 'TERM': 'dumb'})
+
+    def test_a_request_over_the_limit_is_refused(self):
+        with mock.patch.object(broker, 'LIMIT', 1000):
+            self.refused(shim.request(['x' * 5000]), ValueError)
+
+    def test_a_request_that_never_ends_is_refused(self):
+        with mock.patch.object(broker, 'TIMEOUT', 0.2):
+            self.refused(b'{"argv": ["true"', TimeoutError)
+
+
 class Operation(unittest.TestCase):
     """privileged.run with the stand-in pkexec: the operation's sudo calls go through the broker."""
 
@@ -132,6 +190,33 @@ class Operation(unittest.TestCase):
     def test_the_environment_is_reset_for_root(self):
         result = self.run_installed('SECRET=x sudo sh -c "echo ${SECRET:-none} \\$HOME \\$PATH"')
         self.assertEqual(result.stdout.split(), ['none', '/root', broker.PATH])
+
+    def test_large_requests(self):
+        big = {f'BIG_{index}': 'x' * 100000 for index in range(3)}
+        result = self.run_installed('sudo sh -c "echo \\$#" sh $(seq 1 40000)', **big)
+        self.assertEqual((result.stdout, result.stderr), ('40000\n', ''))
+
+    def test_a_request_over_the_limit_leaves_the_broker_running(self):
+        result = self.run_installed('sudo echo ' + '"$BIG" ' * 12 + '; echo "status $?"; sudo echo after', BIG='x' * 100000)
+        self.assertEqual(result.stdout, 'status 2\nafter\n', result.stderr)
+        self.assertEqual(result.stderr, f'sudo (Settings): a request has at most {broker.LIMIT} bytes\n')
+
+    def test_a_caller_that_dies_halfway_leaves_the_broker_running(self):
+        half = ('import os, socket; c = socket.socket(socket.AF_UNIX); c.connect(os.environ["DESKTOP_ROOT_SOCKET"]); '
+                'socket.send_fds(c, [b"{"], [0, 1, 2])')
+        result = self.run_installed(f"python3 -c '{half}'; sudo echo after")
+        self.assertEqual(result.stdout, 'after\n', result.stderr)
+
+    def test_a_newline_that_comes_late_does_not_hide_the_caller_dying(self):
+        # The request is whole without it, so the command is already running when it arrives.
+        late = ('import json, os, socket, time; c = socket.socket(socket.AF_UNIX); '
+                'c.connect(os.environ["DESKTOP_ROOT_SOCKET"]); '
+                'socket.send_fds(c, [json.dumps({"argv": ["sleep", "8"]}).encode()], [0, 1, 2]); '
+                'time.sleep(0.3); c.sendall(bytes([10])); time.sleep(0.3)')
+        start = time.monotonic()
+        result = self.run_installed(f"python3 -c '{late}'; sudo echo after")
+        self.assertEqual(result.stdout, 'after\n', result.stderr)
+        self.assertLess(time.monotonic() - start, 6)
 
     def test_a_dismissed_prompt_runs_nothing(self):
         marker = self.root / 'ran'

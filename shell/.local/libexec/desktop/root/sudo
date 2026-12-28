@@ -35,6 +35,19 @@ def command(arguments):
     return None
 
 
+def request(argv):
+    # The broker keeps only these variables anyway; the rest of the environment would just make the request larger.
+    env = {key: value for key, value in os.environ.items() if key in ('LANG', 'LANGUAGE', 'TERM') or key.startswith('LC_')}
+    return json.dumps({'argv': argv, 'cwd': os.getcwd(), 'env': env}).encode() + b'\n'
+
+
+def send(connection, data):
+    # One call may take only part of a large request. The connection stays open for writing after it: the broker reads
+    # its end as this process dying.
+    sent = socket.send_fds(connection, [data], [0, 1, 2])
+    connection.sendall(data[sent:])
+
+
 def main():
     path = os.environ.get('DESKTOP_ROOT_SOCKET')
     if not path:
@@ -42,16 +55,22 @@ def main():
     argv = command(sys.argv[1:])
     if argv is None:
         return 0
-    request = {'argv': argv, 'cwd': os.getcwd(), 'env': dict(os.environ)}
+    data = request(argv)
     with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as connection:
         try:
             connection.connect(path)
         except OSError as error:
             sys.exit(f'sudo (Settings): the root broker is not there ({error.strerror}).')
-        socket.send_fds(connection, [json.dumps(request).encode()], [0, 1, 2])
         reply = b''
-        while chunk := connection.recv(4096):
-            reply += chunk
+        try:
+            send(connection, data)
+        except OSError:
+            pass  # Refused before it was all sent: the reply says why.
+        try:
+            while chunk := connection.recv(4096):
+                reply += chunk
+        except OSError:
+            pass  # Closed with part of the request unread; what came before that is the reply.
     try:
         answer = json.loads(reply)
     except ValueError:

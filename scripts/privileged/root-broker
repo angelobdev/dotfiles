@@ -21,9 +21,12 @@ import stat
 import struct
 import subprocess
 import sys
+import time
 
 # One request: JSON, at most this many bytes, with the caller's three standard streams as file descriptors.
 LIMIT = 1 << 20
+# Seconds for a whole request to arrive: a caller that stops halfway must not hold the broker.
+TIMEOUT = 10
 # sudo's env_reset: a clean environment. The locale stays, so messages keep the user's language.
 KEPT = ('LANG', 'LANGUAGE', 'TERM') + tuple(f'LC_{name}' for name in (
     'ALL', 'CTYPE', 'MESSAGES', 'NUMERIC', 'TIME', 'COLLATE', 'MONETARY', 'PAPER', 'NAME', 'ADDRESS', 'TELEPHONE',
@@ -72,20 +75,48 @@ def peer_uid(connection):
     return struct.unpack('3i', credentials)[1]
 
 
+def complete(data):
+    # A newline ends a request. The shim may be older than this copy and send none: then a whole JSON object does.
+    if data.endswith(b'\n'):
+        return True
+    if not data.endswith(b'}'):
+        return False
+    try:
+        json.loads(data)
+    except ValueError:
+        return False
+    return True
+
+
 def receive(connection):
+    deadline = time.monotonic() + TIMEOUT
+    connection.settimeout(TIMEOUT)
     data, fds, _flags, _address = socket.recv_fds(connection, LIMIT, 3)
     if len(fds) != 3:
         for fd in fds:
             os.close(fd)
         raise ValueError('a request carries standard input, output and error')
     try:
+        # The kernel hands over a large request in pieces; the descriptors come with the first.
+        while not complete(data):
+            if len(data) >= LIMIT:
+                raise ValueError(f'a request has at most {LIMIT} bytes')
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                raise TimeoutError('timed out')
+            connection.settimeout(remaining)
+            chunk = connection.recv(LIMIT - len(data))
+            if not chunk:
+                raise ValueError('the request ended early')
+            data += chunk
+        connection.settimeout(None)
         request = json.loads(data)
         argv = request['argv']
         if not argv or not all(isinstance(arg, str) for arg in argv):
             raise ValueError('argv is a list of strings')
         cwd = request.get('cwd') or '/'
         env = {key: value for key, value in request.get('env', {}).items() if key in KEPT and isinstance(value, str)}
-    except (ValueError, KeyError, TypeError):
+    except (ValueError, KeyError, TypeError, OSError):
         for fd in fds:
             os.close(fd)
         raise
@@ -121,7 +152,10 @@ def serve(server, uid):
             try:
                 argv, cwd, env, fds = receive(connection)
             except (ValueError, KeyError, TypeError, OSError) as error:
-                connection.sendall(json.dumps({'status': 2, 'error': str(error)}).encode())
+                try:
+                    connection.sendall(json.dumps({'status': 2, 'error': str(error)}).encode())
+                except OSError:
+                    pass  # The caller died halfway: the operation's other commands still need the broker.
                 continue
             child, status = run(argv, cwd, env, fds)
             while child is not None and status is None:
@@ -131,7 +165,8 @@ def serve(server, uid):
                     os.killpg(child.pid, signal.SIGTERM)
                     child.wait()
                     return
-                if connection in ready and not connection.recv(1, socket.MSG_PEEK):
+                # Read, not peeked at: a newline that came after its request would hide the end behind it.
+                if connection in ready and not connection.recv(4096):
                     os.killpg(child.pid, signal.SIGTERM)
                     status = child.wait()
                     break
