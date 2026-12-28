@@ -194,9 +194,11 @@ def add_saved_item(raw_item, path=None):
     data = load_config(path)
     items = data['saved']
     entry = {'id': item_id, 'title': title, 'subtitle': subtitle, 'category': category, 'kind': kind, 'url': url, 'saved': True}
-    for index, existing in enumerate(items):
-        if isinstance(existing, dict) and (existing.get('url') == url or existing.get('id') == item_id):
-            entry['id'] = existing.get('id') or item_id
+    # The one with this address before the one with this id: replacing that would leave the address there twice.
+    for key, value in (('url', url), ('id', item_id)):
+        index = next((index for index, item in enumerate(items) if isinstance(item, dict) and item.get(key) == value), None)
+        if index is not None:
+            entry['id'] = items[index].get('id') or item_id
             items[index] = entry
             break
     else:
@@ -283,7 +285,9 @@ def match_station(identifier_or_url, stations=None, saved_items=None):
     for item in stations + saved:
         if str(item.get('id', '')).lower() == lower or same_url(item.get('url'), needle):
             return dict(item)
-        if any(str(alias).lower() == lower for alias in item.get('aliases', [])):
+        # A pin comes from the file as it was written, by hand too: anything can be there.
+        aliases = item.get('aliases')
+        if isinstance(aliases, list) and any(str(alias).lower() == lower for alias in aliases):
             return dict(item)
     return None
 

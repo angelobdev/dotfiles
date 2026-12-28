@@ -309,6 +309,23 @@ class CatalogTests(Sandbox):
                 self.assertTrue(radio.remove_saved_item(identifier))
                 self.assertEqual(json.loads(path.read_text())['saved'], [first, last])
 
+    def test_a_pin_replaces_the_one_with_its_address_before_the_one_with_its_id(self):
+        path = self.root / 'radio.json'
+        named, addressed = {'id': 'new', 'url': 'https://example.com/other'}, {'id': 'old', 'url': 'https://example.com/set'}
+        for order in ([named, addressed], [addressed, named]):
+            with self.subTest(order=[item['id'] for item in order]):
+                path.write_text(json.dumps({'saved': order}))
+                entry = radio.add_saved_item({'id': 'new', 'title': 'Set', 'url': 'https://example.com/set'})
+                self.assertEqual(entry['id'], 'old')
+                self.assertEqual(json.loads(path.read_text())['saved'], [entry if item is addressed else item for item in order])
+
+    def test_aliases_written_by_hand_can_be_anything(self):
+        path, wanted = self.root / 'radio.json', {'id': 'last', 'url': 'https://example.com/last', 'aliases': ['Mine', 7]}
+        odd = [{'id': str(n), 'url': f'https://example.com/{n}', 'aliases': value} for n, value in enumerate((None, 7, 'mine', {'mine': 1}))]
+        path.write_text(json.dumps({'saved': [*odd, wanted]}))
+        self.assertEqual(radio.match_station('mine'), wanted)
+        self.assertEqual(radio.match_station('7'), wanted)
+
     def test_a_file_that_cannot_be_read_is_never_written_over(self):
         path = self.root / 'radio.json'
         item = json.dumps({'title': 'Set', 'url': 'https://example.com/set'})
