@@ -97,7 +97,7 @@ ColumnLayout {
             }
             text: I18n.tr("settings.unreadable", [Config.directory + "/shell.json"])
             wrapMode: Text.Wrap
-            color: Theme.danger
+            color: Theme.dangerText
             font.family: Theme.font
             font.pixelSize: Theme.textSize(12)
         }

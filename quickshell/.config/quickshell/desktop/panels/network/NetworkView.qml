@@ -606,7 +606,7 @@ ColumnLayout {
                 Text {
                     visible: root.error !== "" || NetworkInfo.error !== ""
                     text: root.error || NetworkInfo.error
-                    color: Theme.danger
+                    color: Theme.dangerText
                     Layout.fillWidth: true
                     wrapMode: Text.Wrap
                     textFormat: Text.PlainText

@@ -151,6 +151,7 @@ ColumnLayout {
                 ansi: []
             }
             readonly property bool active: modelData.id === Theming.current
+            readonly property bool focused: themeGrid.currentIndex === index && themeGrid.activeFocus
             width: themeGrid.cellWidth
             height: themeGrid.cellHeight
             Rectangle {
@@ -159,9 +160,9 @@ ColumnLayout {
                     margins: 6
                 }
                 radius: Theme.corner(14)
-                color: themeCell.active ? Theme.active : themeMouse.containsMouse || themeGrid.currentIndex === themeCell.index && themeGrid.activeFocus ? Theme.raised : Theme.tile
-                border.width: themeCell.active ? 2 : 1
-                border.color: themeCell.active ? Theme.accent : Theme.stroke
+                color: themeCell.active ? Theme.active : themeMouse.containsMouse || themeCell.focused ? Theme.raised : Theme.tile
+                border.width: themeCell.active || themeCell.focused ? 2 : 1
+                border.color: themeCell.focused ? Theme.text : themeCell.active ? Theme.accent : Theme.stroke
                 ColumnLayout {
                     anchors {
                         fill: parent
@@ -294,7 +295,7 @@ ColumnLayout {
                         Text {
                             visible: themeCell.active
                             text: I18n.tr("theming.current")
-                            color: Theme.accent
+                            color: Theme.accentLabel
                             font.family: Theme.font
                             font.pixelSize: Theme.textSize(12)
                             font.bold: true

@@ -59,6 +59,7 @@ ColumnLayout {
             required property var modelData
             required property int index
             readonly property bool active: !modelData.custom && modelData.path === Theming.wallpaper
+            readonly property bool focused: wallpaperGrid.currentIndex === index && wallpaperGrid.activeFocus
             width: wallpaperGrid.cellWidth
             height: wallpaperGrid.cellHeight
             Rectangle {
@@ -108,8 +109,8 @@ ColumnLayout {
                 anchors.fill: frame
                 radius: Theme.corner(12)
                 color: "transparent"
-                border.width: wallCell.active || wallpaperGrid.currentIndex === wallCell.index && wallpaperGrid.activeFocus ? 2 : 1
-                border.color: wallCell.active ? Theme.accent : wallpaperGrid.currentIndex === wallCell.index && wallpaperGrid.activeFocus ? Theme.handleFocus : Theme.stroke
+                border.width: wallCell.active || wallCell.focused ? 2 : 1
+                border.color: wallCell.focused ? Theme.text : wallCell.active ? Theme.accent : Theme.stroke
             }
             MouseArea {
                 anchors.fill: parent

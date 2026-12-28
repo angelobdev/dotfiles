@@ -126,6 +126,8 @@ The files of the Desktop folder (`xdg-user-dir DESKTOP`) are on the empty deskto
 
 Files cannot be dragged between the desktop and an app. **Settings → Desktop → Desktop icons** turns them off.
 
+In every panel **Tab/Shift+Tab** moves between the controls, and the panel scrolls to the one it reaches; a ring marks it. **Enter or Space** presses a button. On a Control Center tile with a chevron, the next Tab reaches the chevron, which opens the details (the Menu key does too).
+
 In the session menu, **↑/↓ and Tab/Shift+Tab** move focus; **Enter or Space** activates the button. Confirmation requests focus **Cancel**: use **←/→ or Tab** to choose the other button, which names the action. **Esc** cancels confirmation, then closes the panel. The first button receives focus on opening.
 
 In the calendar, arrow keys move between days, PgUp/PgDn changes months, and Home selects today. In the wallpaper picker, arrows navigate the list, Enter opens a directory/selects an image, and Backspace goes to the parent; Tab reaches the path, apply, and restore controls.

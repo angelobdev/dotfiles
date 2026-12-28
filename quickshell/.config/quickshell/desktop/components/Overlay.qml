@@ -107,6 +107,9 @@ PanelWindow {
         else
             ShellState.close();
     }
+    FocusReveal {
+        item: root.contentItem.Window.activeFocusItem
+    }
     Region {
         id: passThrough
     }

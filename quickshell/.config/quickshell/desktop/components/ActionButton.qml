@@ -29,9 +29,14 @@ Button {
     // (accent fill), "state" is what is on or chosen (accent tint and text), "cursor" is where the keyboard
     // selection is in a list (neutral fill).
     property string tone: "primary"
-    readonly property bool filled: highlighted && tone === "primary"
-    readonly property color foreground: destructive ? Theme.danger : filled ? Theme.accentText : highlighted && tone === "state" ? Theme.accent : normalColor
-    readonly property color highlightColor: tone === "primary" ? Theme.accent : tone === "state" ? Theme.active : Theme.selection
+    // A destructive one is not filled with the accent, on which the danger colour does not read: it takes a frame of its own.
+    readonly property bool filled: highlighted && tone === "primary" && !destructive
+    readonly property bool framed: highlighted && tone === "primary" && destructive
+    readonly property color foreground: destructive ? Theme.dangerText : filled ? Theme.accentText : highlighted && tone === "state" ? Theme.accentLabel : normalColor
+    readonly property color highlightColor: framed ? Theme.raised : tone === "primary" ? Theme.accent : tone === "state" ? Theme.active : Theme.selection
+    // The keyboard is here. A ring says so: the fills of hover and highlights are too close to what is under them. Not
+    // after a click; a list that keeps the focus itself sets this for its current row.
+    property bool focusRing: keyboardFocusOnly ? visualFocus : activeFocus && focusReason !== Qt.MouseFocusReason
     implicitHeight: Theme.hit(36)
     implicitWidth: Math.max(Theme.hit(36), label.implicitWidth + (hasIcon ? iconSize + (text ? 10 : 0) : 0) + leftPadding + rightPadding)
     leftPadding: compact ? 0 : 12
@@ -49,6 +54,14 @@ Button {
         }
     }
     Accessible.name: text || tooltip
+    // Enter presses the button as Space does, once: the repeats of a held key are taken as well, or whatever holds the
+    // button would act on them.
+    function enter(event) {
+        if (!event.isAutoRepeat)
+            click();
+    }
+    Keys.onReturnPressed: event => enter(event)
+    Keys.onEnterPressed: event => enter(event)
     // The tooltip window exists only while the pointer is on the button (it shows after its own delay): a list
     // or a calendar month of buttons, rebuilt as it changes, does not create a window per button up front.
     Loader {
@@ -58,6 +71,21 @@ Button {
             text: root.tooltip
             hovered: root.hovered && !root.down
         }
+    }
+    // Inside the button, so a list or a card that clips does not cut it, with the corners of its background. On the
+    // accent it steps in from the edge, where its colour is close to that of the panel.
+    Rectangle {
+        readonly property bool inset: root.filled && root.highlightBackground
+        anchors {
+            fill: parent
+            margins: inset ? 3 : 0
+        }
+        z: 1
+        visible: root.focusRing
+        color: "transparent"
+        radius: Math.max(0, (root.background?.radius ?? 0) - anchors.margins)
+        border.width: 2
+        border.color: inset ? Theme.accentText : root.normalColor
     }
     contentItem: RowLayout {
         layoutDirection: root.iconAfterText ? Qt.RightToLeft : Qt.LeftToRight
@@ -107,8 +135,8 @@ Button {
     }
     background: Rectangle {
         radius: Theme.corner(11)
-        border.width: root.outlined && !root.highlighted ? 1 : 0
-        border.color: Theme.stroke
+        border.width: root.framed || root.outlined && !root.highlighted ? 1 : 0
+        border.color: root.framed ? Theme.danger : Theme.stroke
         color: root.highlighted ? (root.highlightBackground ? root.highlightColor : "transparent") : root.down || root.hovered || (root.keyboardFocusOnly ? root.visualFocus : root.activeFocus) ? Theme.raised : "transparent"
         Behavior on color {
             ColorAnimation {

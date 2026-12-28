@@ -163,7 +163,7 @@ Overlay {
                     // Without QtMultimedia the loader fails: the radio profile installs it.
                     text: videoLoader.status === Loader.Error ? I18n.tr("radio.videoMissing") : Radio.videoLoading || (videoLoader.item && videoLoader.item.loading) ? I18n.tr("radio.videoLoading") : ""
                     wrapMode: Text.Wrap
-                    color: videoLoader.status === Loader.Error ? Theme.danger : Theme.muted
+                    color: videoLoader.status === Loader.Error ? Theme.dangerText : Theme.muted
                     font.family: Theme.font
                     font.pixelSize: Theme.textSize(13)
                 }
@@ -446,7 +446,7 @@ Overlay {
                 Layout.fillWidth: true
                 wrapMode: Text.Wrap
                 text: Radio.error || (Radio.searching ? I18n.tr("radio.searching") : "")
-                color: Radio.error ? Theme.danger : Theme.muted
+                color: Radio.error ? Theme.dangerText : Theme.muted
                 font.family: Theme.font
                 font.pixelSize: Theme.textSize(12)
                 textFormat: Text.PlainText

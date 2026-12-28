@@ -201,7 +201,7 @@ ColumnLayout {
                             text: row.entry.resolved === undefined ? root.keys(row.modelData) : row.entry.resolved === "" ? I18n.tr("apps.none", [root.keys(row.modelData)]) : I18n.tr("apps.opens", [root.keys(row.modelData), root.label(row.role, row.entry.resolved)])
                             wrapMode: Text.WordWrap
                             textFormat: Text.PlainText
-                            color: row.entry.resolved === "" ? Theme.danger : Theme.muted
+                            color: row.entry.resolved === "" ? Theme.dangerText : Theme.muted
                             font.family: Theme.font
                             font.pixelSize: Theme.textSize(11)
                         }

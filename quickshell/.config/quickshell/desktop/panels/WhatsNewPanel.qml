@@ -56,7 +56,7 @@ Overlay {
                                 textFormat: Text.MarkdownText
                                 wrapMode: Text.Wrap
                                 color: Theme.text
-                                linkColor: Theme.accent
+                                linkColor: Theme.accentLabel
                                 font.family: Theme.font
                                 font.pixelSize: Theme.textSize(13)
                                 onLinkActivated: link => Qt.openUrlExternally(link)

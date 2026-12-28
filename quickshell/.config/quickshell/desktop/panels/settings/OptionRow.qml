@@ -63,6 +63,9 @@ Item {
         height: row.height + 8
         radius: Theme.corner(8)
         color: Theme.selection
+        // The ring of the focused buttons (ActionButton).
+        border.width: 2
+        border.color: Theme.text
     }
     function decimals() {
         return (String(option.step ?? 1).split(".")[1] || "").length;

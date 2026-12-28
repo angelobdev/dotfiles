@@ -107,6 +107,7 @@ ColumnLayout {
             visible: parent.switchable
             enabled: !Updates.applying
             checked: !root.skipped[parent.key]
+            Accessible.name: heading.text
             onToggled: root.toggle(parent.key, checked)
         }
     }
@@ -186,7 +187,7 @@ ColumnLayout {
         Layout.fillWidth: true
         visible: Updates.compositor
         text: I18n.tr("updates.compositor")
-        color: Theme.danger
+        color: Theme.dangerText
         font.family: Theme.font
         font.pixelSize: Theme.textSize(12)
         wrapMode: Text.Wrap
@@ -291,7 +292,7 @@ ColumnLayout {
                     Layout.fillWidth: true
                     visible: Updates.refused !== ""
                     text: I18n.tr(Updates.refused === "verifier" ? "updates.repositoryVerifier" : "updates.repositoryUnsigned", [root.release ? Updates.repository.latest : Updates.repository.head ?? ""])
-                    color: Theme.danger
+                    color: Theme.dangerText
                     font.family: Theme.font
                     font.pixelSize: Theme.textSize(12)
                     wrapMode: Text.Wrap
@@ -337,7 +338,7 @@ ColumnLayout {
                             textFormat: Text.MarkdownText
                             wrapMode: Text.Wrap
                             color: Theme.text
-                            linkColor: Theme.accent
+                            linkColor: Theme.accentLabel
                             font.family: Theme.font
                             font.pixelSize: Theme.textSize(12)
                             onLinkActivated: link => Qt.openUrlExternally(link)
@@ -368,7 +369,7 @@ ColumnLayout {
             required property string modelData
             Layout.fillWidth: true
             text: modelData
-            color: Theme.danger
+            color: Theme.dangerText
             font.family: Theme.font
             font.pixelSize: Theme.textSize(11)
             wrapMode: Text.Wrap
@@ -380,7 +381,7 @@ ColumnLayout {
         Layout.fillWidth: true
         visible: text !== ""
         text: root.result()
-        color: Updates.applying || root.applied.status === 0 ? Theme.text : Theme.danger
+        color: Updates.applying || root.applied.status === 0 ? Theme.text : Theme.dangerText
         font.family: Theme.font
         font.pixelSize: Theme.textSize(12)
         wrapMode: Text.Wrap

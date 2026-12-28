@@ -35,4 +35,13 @@ Slider {
         border.width: root.activeFocus ? 2 : 0
         border.color: Theme.handleFocus
     }
+    // The ring of the focused buttons (ActionButton): the border of the handle alone is too close to its fill.
+    Rectangle {
+        anchors.fill: parent
+        visible: root.activeFocus && root.focusReason !== Qt.MouseFocusReason
+        color: "transparent"
+        radius: Theme.corner(8)
+        border.width: 2
+        border.color: Theme.text
+    }
 }

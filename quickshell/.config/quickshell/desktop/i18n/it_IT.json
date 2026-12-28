@@ -649,6 +649,7 @@
     "unavailable": "Non disponibile"
   },
   "controlCenter": {
+    "tileDetails": "Dettagli di %1",
     "title": "Centro di controllo"
   },
   "directions": {

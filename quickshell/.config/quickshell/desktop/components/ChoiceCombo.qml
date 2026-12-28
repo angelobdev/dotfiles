@@ -69,7 +69,7 @@ ComboBox {
             textFormat: Text.PlainText
             verticalAlignment: Text.AlignVCenter
             elide: Text.ElideRight
-            color: entry.modelData.name === root.current ? Theme.accent : Theme.text
+            color: entry.modelData.name === root.current ? Theme.accentLabel : Theme.text
             font.family: Theme.font
             font.pixelSize: Theme.textSize(12)
             font.bold: entry.modelData.name === root.current

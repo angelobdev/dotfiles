@@ -169,6 +169,7 @@ Overlay {
                     }
                     ControlSwitch {
                         checked: !!root.picked[appRow.modelData.id]
+                        Accessible.name: appRow.modelData.name
                         onToggled: root.toggle(appRow.modelData.id)
                     }
                 }

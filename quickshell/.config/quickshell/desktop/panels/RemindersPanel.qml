@@ -75,7 +75,7 @@ Overlay {
             Text {
                 Layout.fillWidth: true
                 text: root.invalid ? I18n.tr("reminders.invalid") : I18n.tr("reminders.hint")
-                color: root.invalid ? Theme.danger : Theme.muted
+                color: root.invalid ? Theme.dangerText : Theme.muted
                 wrapMode: Text.WordWrap
                 font.family: Theme.font
                 font.pixelSize: Theme.textSize(11)

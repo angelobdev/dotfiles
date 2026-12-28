@@ -35,7 +35,7 @@ ColumnLayout {
         text: Theming.customError
         textFormat: Text.PlainText
         wrapMode: Text.Wrap
-        color: Theme.danger
+        color: Theme.dangerText
         font.family: Theme.font
         font.pixelSize: Theme.textSize(11)
     }

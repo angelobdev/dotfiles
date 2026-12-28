@@ -189,7 +189,7 @@ ColumnLayout {
         text: I18n.tr("settings.profiles.error", [root.error])
         textFormat: Text.PlainText
         wrapMode: Text.WordWrap
-        color: Theme.danger
+        color: Theme.dangerText
         font.family: Theme.font
         font.pixelSize: Theme.textSize(12)
     }
@@ -318,6 +318,7 @@ ColumnLayout {
                             ControlSwitch {
                                 enabled: !root.busy
                                 checked: root.partOn(partRow.modelData)
+                                Accessible.name: root.partName(partRow.modelData)
                                 onToggled: root.stage(partRow.modelData, checked)
                             }
                         }
@@ -382,7 +383,7 @@ ColumnLayout {
             text: root.review?.blocked ?? ""
             textFormat: Text.PlainText
             wrapMode: Text.WordWrap
-            color: Theme.danger
+            color: Theme.dangerText
             font.family: Theme.font
             font.pixelSize: Theme.textSize(12)
         }
@@ -416,7 +417,7 @@ ColumnLayout {
             return I18n.tr("settings.profiles.failed", [name, job.record.status ?? -1]);
         }
         wrapMode: Text.WordWrap
-        color: job.running || job.record.status === 0 ? Theme.text : Theme.danger
+        color: job.running || job.record.status === 0 ? Theme.text : Theme.dangerText
         font.family: Theme.font
         font.pixelSize: Theme.textSize(12)
     }

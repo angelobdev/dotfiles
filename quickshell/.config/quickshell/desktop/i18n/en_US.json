@@ -649,6 +649,7 @@
     "unavailable": "Unavailable"
   },
   "controlCenter": {
+    "tileDetails": "Details of %1",
     "title": "Control Center"
   },
   "directions": {

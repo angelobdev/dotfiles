@@ -442,7 +442,7 @@ ColumnLayout {
         visible: root.failure !== "" || NetworkInfo.error !== ""
         Layout.fillWidth: true
         text: root.failure || NetworkInfo.error
-        color: Theme.danger
+        color: Theme.dangerText
         wrapMode: Text.Wrap
         textFormat: Text.PlainText
     }

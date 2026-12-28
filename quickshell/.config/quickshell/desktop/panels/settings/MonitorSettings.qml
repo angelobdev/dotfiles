@@ -159,7 +159,7 @@ ColumnLayout {
                         horizontalAlignment: Text.AlignHCenter
                         verticalAlignment: Text.AlignVCenter
                         elide: Text.ElideRight
-                        color: box.chosen ? Theme.accent : Theme.muted
+                        color: box.chosen ? Theme.accentLabel : Theme.muted
                         font.family: Theme.font
                         font.pixelSize: Theme.textSize(11)
                     }
@@ -278,7 +278,7 @@ ColumnLayout {
             visible: HyprSettings.skipped.some(name => name.startsWith("monitors."))
             text: I18n.tr("settings.hypr.skipped", [HyprSettings.skipped.filter(name => name.startsWith("monitors.")).join(", ")])
             wrapMode: Text.WordWrap
-            color: Theme.danger
+            color: Theme.dangerText
             font.family: Theme.font
             font.pixelSize: Theme.textSize(11)
         }

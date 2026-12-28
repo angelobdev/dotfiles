@@ -16,6 +16,8 @@ Rectangle {
     // ← (-1), or → (1) on an entry without a submenu: a menu bar moves to the next menu.
     signal sideways(int direction)
     signal dismissed
+    // The arrow keys moved the selection last, not the pointer: it takes the ring of the focused buttons (ActionButton).
+    property bool byKeyboard: false
     function selectable(index) {
         const entry = entries[index];
         return !!entry && (entry.kind ?? "item") === "item" && entry.enabled !== false;
@@ -25,6 +27,7 @@ Rectangle {
             const index = (list.currentIndex + direction * i + entries.length * 2) % entries.length;
             if (selectable(index)) {
                 list.currentIndex = index;
+                byKeyboard = true;
                 return;
             }
         }
@@ -39,6 +42,7 @@ Rectangle {
     }
     // A menu with a checkable item reserves the leading column on every item, so the labels line up.
     readonly property bool hasCheck: entries.some(entry => entry.checked !== undefined)
+    Accessible.role: Accessible.PopupMenu
     implicitWidth: menuWidth
     implicitHeight: list.contentHeight + 12
     radius: Theme.radius
@@ -96,6 +100,11 @@ Rectangle {
             width: list.width
             height: kind === "separator" ? 9 : kind === "heading" ? Theme.hit(28) : Theme.hit(32)
             opacity: modelData.enabled === false ? 0.4 : 1
+            Accessible.role: kind === "separator" ? Accessible.Separator : kind === "heading" ? Accessible.StaticText : Accessible.MenuItem
+            Accessible.name: modelData.text ?? ""
+            Accessible.checkable: modelData.checked !== undefined
+            Accessible.checked: modelData.checked === true
+            Accessible.onPressAction: root.trigger(index)
             Rectangle {
                 anchors.centerIn: parent
                 visible: row.kind === "separator"
@@ -108,6 +117,8 @@ Rectangle {
                 visible: row.kind === "item"
                 radius: Theme.corner(7)
                 color: mouse.pressed ? Theme.track : row.current ? Theme.raised : "transparent"
+                border.width: row.current && root.byKeyboard ? 2 : 0
+                border.color: Theme.text
             }
             RowLayout {
                 anchors {
@@ -147,7 +158,7 @@ Rectangle {
                     text: row.modelData.text ?? ""
                     textFormat: Text.PlainText
                     elide: Text.ElideRight
-                    color: row.kind === "heading" ? Theme.muted : row.modelData.destructive ? Theme.danger : Theme.text
+                    color: row.kind === "heading" ? Theme.muted : row.modelData.destructive ? Theme.dangerText : Theme.text
                     font.family: Theme.font
                     font.pixelSize: Theme.textSize(row.kind === "heading" ? 12 : 13)
                     font.weight: row.kind === "heading" ? Font.DemiBold : Font.Normal
@@ -173,8 +184,10 @@ Rectangle {
                 anchors.fill: parent
                 enabled: row.kind === "item" && row.modelData.enabled !== false
                 hoverEnabled: true
-                onContainsMouseChanged: if (containsMouse)
-                    list.currentIndex = row.index
+                onContainsMouseChanged: if (containsMouse) {
+                    list.currentIndex = row.index;
+                    root.byKeyboard = false;
+                }
                 onClicked: root.trigger(row.index)
             }
         }

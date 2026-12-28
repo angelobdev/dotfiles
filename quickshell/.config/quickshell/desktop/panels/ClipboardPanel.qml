@@ -146,7 +146,7 @@ Overlay {
                 Layout.fillWidth: true
                 wrapMode: Text.Wrap
                 text: Clipboard.error || (!Config.clipboardEnabled ? I18n.tr("clipboard.disabled") : Clipboard.paused ? I18n.tr("clipboard.paused") : "")
-                color: Clipboard.error ? Theme.danger : Theme.muted
+                color: Clipboard.error ? Theme.dangerText : Theme.muted
                 font.pixelSize: Theme.textSize(12)
                 textFormat: Text.PlainText
             }

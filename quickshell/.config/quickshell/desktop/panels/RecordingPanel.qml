@@ -91,7 +91,7 @@ Overlay {
                 Layout.fillWidth: true
                 wrapMode: Text.Wrap
                 text: Recording.error || Recording.path || I18n.tr("recording.saveLocationHint")
-                color: Recording.error ? Theme.danger : Theme.muted
+                color: Recording.error ? Theme.dangerText : Theme.muted
                 font.pixelSize: Theme.textSize(12)
                 textFormat: Text.PlainText
             }

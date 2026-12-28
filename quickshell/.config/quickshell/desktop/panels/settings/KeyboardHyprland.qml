@@ -175,7 +175,7 @@ ColumnLayout {
                 Layout.fillWidth: true
                 visible: (layoutField.visible && layoutField.text.trim() !== "" && !HyprSettings.validLayout(layoutField.text.trim())) || !HyprSettings.validVariant(variantField.text.trim())
                 text: I18n.tr("settings.hypr.layoutInvalid")
-                color: Theme.danger
+                color: Theme.dangerText
                 wrapMode: Text.WordWrap
                 font.family: Theme.font
                 font.pixelSize: Theme.textSize(11)
@@ -217,7 +217,7 @@ ColumnLayout {
                             Layout.preferredWidth: 180
                             text: bindRow.keys
                             placeholderText: "SUPER + B"
-                            color: text === "" || HyprSettings.validKeys(text) ? Theme.text : Theme.danger
+                            color: text === "" || HyprSettings.validKeys(text) ? Theme.text : Theme.dangerText
                             Accessible.name: I18n.tr("settings.hypr.keys")
                             onEditingFinished: if (text !== bindRow.keys)
                                 root.editRow(bindRow.index, "keys", text)
@@ -250,7 +250,7 @@ ColumnLayout {
                         text: bindRow.takenBy.length > 0 ? I18n.tr("settings.hypr.taken", [bindRow.takenBy.join(", ")]) : I18n.tr("settings.hypr.twice")
                         textFormat: Text.PlainText
                         wrapMode: Text.WordWrap
-                        color: Theme.danger
+                        color: Theme.dangerText
                         font.family: Theme.font
                         font.pixelSize: Theme.textSize(11)
                     }
@@ -273,7 +273,7 @@ ColumnLayout {
         text: HyprSettings.error !== "" ? HyprSettings.error : I18n.tr("settings.hypr.skipped", [HyprSettings.skipped.join(", ")])
         textFormat: Text.PlainText
         wrapMode: Text.WordWrap
-        color: Theme.danger
+        color: Theme.dangerText
         font.family: Theme.font
         font.pixelSize: Theme.textSize(12)
     }

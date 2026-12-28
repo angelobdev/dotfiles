@@ -18,8 +18,8 @@ Rectangle {
     implicitHeight: Theme.hit(84)
     radius: Theme.corner(14)
     color: checked ? Theme.active : Theme.tile
-    // Keyboard focus shows as a thicker outline.
-    border.color: activeFocus ? Theme.handleFocus : Theme.stroke
+    // Keyboard focus shows as the ring of the buttons (ActionButton); on the chevron, that one has it.
+    border.color: activeFocus ? Theme.text : Theme.stroke
     border.width: activeFocus ? 2 : 1
     opacity: available ? 1 : 0.55
     activeFocusOnTab: true
@@ -88,7 +88,8 @@ Rectangle {
         }
     }
     // Above the tap area, so a tap on the chevron opens the details instead of toggling.
-    Item {
+    // A button takes the press, so the tile below neither toggles nor sees a long press. Tab reaches it after the tile.
+    CompactIconButton {
         visible: root.hasDetails && root.available
         anchors {
             top: parent.top
@@ -96,18 +97,12 @@ Rectangle {
         }
         width: Theme.hit(40)
         height: Theme.hit(40)
-        Icon {
-            anchors.centerIn: parent
-            name: root.detailsOpen ? "chevron-up" : "chevron-down"
-            color: Theme.muted
-            width: 16
-            height: 16
-        }
-        // A MouseArea takes the press, so the tile below neither toggles nor sees a long press (a TapHandler
-        // only grabs passively and let both happen).
-        MouseArea {
-            anchors.fill: parent
-            onClicked: root.detailsRequested()
-        }
+        iconName: root.detailsOpen ? "chevron-up" : "chevron-down"
+        iconSize: 16
+        normalColor: Theme.muted
+        // No fill left behind by a click.
+        keyboardFocusOnly: true
+        Accessible.name: I18n.tr("controlCenter.tileDetails", [root.title])
+        onClicked: root.detailsRequested()
     }
 }

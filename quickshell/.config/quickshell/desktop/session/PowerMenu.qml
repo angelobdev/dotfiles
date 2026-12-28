@@ -184,8 +184,6 @@ Overlay {
                     iconName: modelData.icon
                     alignLeft: true
                     enabled: !operation.running && root.pending === ""
-                    Keys.onReturnPressed: clicked()
-                    Keys.onEnterPressed: clicked()
                     Keys.onUpPressed: root.focusAction(index - 1)
                     Keys.onDownPressed: root.focusAction(index + 1)
                     Keys.onTabPressed: event => root.focusAction(index + ((event.modifiers & Qt.ShiftModifier) ? -1 : 1))
@@ -218,8 +216,6 @@ Overlay {
                     // The one place the danger colour belongs: the step that carries the action out.
                     destructive: true
                     outlined: true
-                    Keys.onReturnPressed: clicked()
-                    Keys.onEnterPressed: clicked()
                     Keys.onLeftPressed: cancel.forceActiveFocus()
                     Keys.onRightPressed: cancel.forceActiveFocus()
                     KeyNavigation.tab: cancel
@@ -233,8 +229,6 @@ Overlay {
                     // The focus starts here: a screen reader says what is asked along with the button.
                     Accessible.description: root.question
                     enabled: !operation.running
-                    Keys.onReturnPressed: clicked()
-                    Keys.onEnterPressed: clicked()
                     Keys.onLeftPressed: confirm.forceActiveFocus()
                     Keys.onRightPressed: confirm.forceActiveFocus()
                     KeyNavigation.tab: confirm
@@ -245,7 +239,7 @@ Overlay {
             Text {
                 visible: root.failure !== ""
                 text: root.failure
-                color: Theme.danger
+                color: Theme.dangerText
                 Layout.fillWidth: true
                 wrapMode: Text.Wrap
                 textFormat: Text.PlainText
@@ -255,8 +249,6 @@ Overlay {
                 outlined: true
                 text: I18n.tr("common.close")
                 Layout.fillWidth: true
-                Keys.onReturnPressed: clicked()
-                Keys.onEnterPressed: clicked()
                 Keys.onUpPressed: root.focusAction(buttons.count - 1)
                 Keys.onDownPressed: root.focusAction(0)
                 Keys.onTabPressed: event => root.focusAction((event.modifiers & Qt.ShiftModifier) ? buttons.count - 1 : 0)

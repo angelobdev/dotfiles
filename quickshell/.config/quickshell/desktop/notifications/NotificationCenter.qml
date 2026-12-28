@@ -109,6 +109,9 @@ Overlay {
                 Layout.fillHeight: true
                 clip: true
                 spacing: 10
+                // Every entry is built, not only those near the view (50 at most, Notices.historyLimit): Tab goes through
+                // the entries that exist, and in the order they were made.
+                cacheBuffer: 100000
                 // Live notifications and the archive kept across shell restarts.
                 model: ScriptModel {
                     values: root.stacks.entries

@@ -251,7 +251,7 @@ Overlay {
                         text: TimeZones.busy ? I18n.tr("timezone.waiting") : TimeZones.error !== "" ? TimeZones.error : I18n.tr("timezone.restartNote")
                         wrapMode: Text.WordWrap
                         textFormat: Text.PlainText
-                        color: TimeZones.error !== "" && !TimeZones.busy ? Theme.danger : Theme.muted
+                        color: TimeZones.error !== "" && !TimeZones.busy ? Theme.dangerText : Theme.muted
                         font.pixelSize: Theme.textSize(11)
                     }
                 }
@@ -497,7 +497,7 @@ Overlay {
                             text: Calendar.error
                             Layout.fillWidth: true
                             wrapMode: Text.Wrap
-                            color: Theme.danger
+                            color: Theme.dangerText
                             font.pixelSize: Theme.textSize(11)
                             textFormat: Text.PlainText
                         }

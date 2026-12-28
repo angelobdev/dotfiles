@@ -127,7 +127,7 @@ ColumnLayout {
                         Layout.preferredWidth: 64
                         horizontalAlignment: Text.AlignRight
                         text: page.panel.glassText(glassRow.entry, glassSlider.value)
-                        color: Math.abs(glassSlider.value - glassRow.entry.default) > glassRow.entry.step / 2 ? Theme.accent : Theme.muted
+                        color: Math.abs(glassSlider.value - glassRow.entry.default) > glassRow.entry.step / 2 ? Theme.accentLabel : Theme.muted
                         font.family: Theme.font
                         font.pixelSize: Theme.textSize(12)
                         HoverHandler {

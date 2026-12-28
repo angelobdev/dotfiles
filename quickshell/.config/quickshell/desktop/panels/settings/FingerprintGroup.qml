@@ -206,7 +206,7 @@ ColumnLayout {
             Text {
                 Layout.fillWidth: true
                 text: root.progress ? I18n.tr(root.resultKey(root.progress.result)) : I18n.tr("fingerprint.results.waiting")
-                color: root.progress && root.progress.done && root.progress.result !== "enroll-completed" ? Theme.danger : Theme.text
+                color: root.progress && root.progress.done && root.progress.result !== "enroll-completed" ? Theme.dangerText : Theme.text
                 wrapMode: Text.WordWrap
                 font.family: Theme.font
                 font.pixelSize: Theme.textSize(14)
@@ -242,7 +242,7 @@ ColumnLayout {
             Layout.fillWidth: true
             visible: root.error !== ""
             text: root.error
-            color: Theme.danger
+            color: Theme.dangerText
             wrapMode: Text.WordWrap
             textFormat: Text.PlainText
             font.family: Theme.font

@@ -215,7 +215,7 @@ Overlay {
                 Layout.fillWidth: true
                 text: root.failure
                 wrapMode: Text.Wrap
-                color: Theme.danger
+                color: Theme.dangerText
                 textFormat: Text.PlainText
             }
             RowLayout {

@@ -248,12 +248,23 @@ Item {
             width: parent.width
             visible: text !== ""
             text: root.note
-            color: root.noteIsError ? Theme.danger : "#ccffffff"
+            color: root.noteIsError ? "#ffffff" : "#ccffffff"
             font.family: Theme.font
             font.pixelSize: Theme.textSize(12)
             horizontalAlignment: Text.AlignHCenter
             wrapMode: Text.Wrap
             textFormat: Text.PlainText
+        }
+        // In words too, not only the colour and the shake; the last line, so nothing moves as it comes and goes.
+        Text {
+            width: parent.width
+            visible: root.rejected
+            text: I18n.tr("authentication.failed")
+            color: "#ffffff"
+            font.family: Theme.font
+            font.pixelSize: Theme.textSize(13)
+            horizontalAlignment: Text.AlignHCenter
+            wrapMode: Text.Wrap
         }
     }
     Text {

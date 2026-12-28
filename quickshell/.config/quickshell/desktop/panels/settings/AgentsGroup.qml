@@ -94,7 +94,7 @@ ColumnLayout {
             visible: Agent.installError !== "" || Agent.installJob.running || Agent.installJob.record.finished !== undefined && Agent.installName !== ""
             text: Agent.installError !== "" ? Agent.installError : Agent.installJob.running ? I18n.tr("assistant.install.running", [Agent.installName]) : Agent.installJob.record.status === 0 ? I18n.tr("assistant.install.done", [Agent.installName]) : I18n.tr("assistant.install.failed", [Agent.installName, Agent.installJob.record.status ?? -1])
             textFormat: Text.PlainText
-            color: Agent.installError !== "" || Agent.installJob.failed ? Theme.danger : Theme.text
+            color: Agent.installError !== "" || Agent.installJob.failed ? Theme.dangerText : Theme.text
         }
         Rectangle {
             Layout.fillWidth: true

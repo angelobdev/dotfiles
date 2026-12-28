@@ -168,7 +168,7 @@ ColumnLayout {
             visible: fact.folder
             implicitHeight: Theme.hit(28)
             text: fact.value
-            normalColor: Theme.accent
+            normalColor: Theme.accentLabel
             tooltip: I18n.tr("settings.system.openFolder")
             onClicked: fact.openFolder()
         }
@@ -323,7 +323,7 @@ ColumnLayout {
                         text: root.configErrors === "" ? I18n.tr("settings.system.noConfigErrors") : root.configErrors
                         textFormat: Text.PlainText
                         wrapMode: Text.WrapAnywhere
-                        color: root.configErrors === "" ? Theme.text : Theme.danger
+                        color: root.configErrors === "" ? Theme.text : Theme.dangerText
                         font.family: root.configErrors === "" ? Theme.font : "monospace"
                         font.pixelSize: Theme.textSize(12)
                     }

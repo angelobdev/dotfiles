@@ -94,7 +94,7 @@ The palette above is the **Graphite** theme. 26 more ship with the dotfiles: the
 | `vantablack` | Vantablack | dark | `#8d8d8d` | slate | Default Dark Modern |
 | `white` | White | light | `#6e6e6e` | slate | Default Light Modern |
 
-**Glass** and **Glass Light** are the macOS-style pair. Their panels are mostly glass: the card under a panel, the dock and the OSD keep about 30% (dark) or 40% (light) of their fill instead of 85%, tiles and hover states are a thin white veil instead of a second dark layer, popup notifications get a denser fill of their own (`shell.notice`, 72% dark and 80% light, while other themes keep `raised`) so their text reads over any page, and the stroke is brighter, with an 82–85% terminal and `glassStyle = "liquid"`: Hyprglass draws a lens rim that bends and mirrors what is around each card, toast and menu, a thin lit bevel and a little dispersion on the rim, over a flat, lightly frosted center ([plugins](../guide/plugins.md#behavior)). Without Hyprglass loaded they keep Hyprland's native blur and stay readable, only flatter. Both use the local wallpaper folders, like Graphite; glass shows best over a colourful wallpaper.
+**Glass** and **Glass Light** are the macOS-style pair. Their panels are mostly glass: the card under a panel, the dock and the OSD keep about 78% (dark: less, and white text does not read over a white window) or 40% (light) of their fill instead of 85%, tiles and hover states are a thin white veil instead of a second dark layer, popup notifications get a denser fill of their own (`shell.notice`, 72% dark and 80% light, while other themes keep `raised`) so their text reads over any page, and the stroke is brighter, with an 82–85% terminal and `glassStyle = "liquid"`: Hyprglass draws a lens rim that bends and mirrors what is around each card, toast and menu, a thin lit bevel and a little dispersion on the rim, over a flat, lightly frosted center ([plugins](../guide/plugins.md#behavior)). Without Hyprglass loaded they keep Hyprland's native blur and stay readable, only flatter. Both use the local wallpaper folders, like Graphite; glass shows best over a colourful wallpaper.
 
 **High Contrast** is for reading comfort: black surfaces, white text, a yellow accent, opaque panels and terminal, a 32 px cursor, an 11 pt interface font and 2 px window borders (yellow on the active window, white on the others; a border width chosen in the panel wins). It uses the local wallpaper folders.
 
@@ -110,7 +110,7 @@ A theme is one `theme.json` with:
 - `vscode` (`theme`, optional `extension`).
 
 Only `palette` (bg, base, raised, border, fg, muted, dim, accent, accentFg, link, danger, success, warning) and `ansi` are required. `theme.py` derives any missing value from them, and explicit values always win:
-- the `shell` tokens, with Graphite's alphas;
+- the `shell` tokens, with Graphite's alphas; `dangerText` and `accentLabel`, the danger and accent colours used for text, are the same colours moved toward white or black only until they read 4.5:1 on every surface of a panel;
 - the Qt bevel shades;
 - the Hyprland shadow and glass tint; `glassStyle` defaults to `desktop`.
 

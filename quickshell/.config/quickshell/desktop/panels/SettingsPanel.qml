@@ -308,6 +308,8 @@ Overlay {
                             text: I18n.tr(sidebarRow.modelData.labelKey)
                             highlighted: sidebarRow.modelData.name === root.section
                             tone: "state"
+                            // The list has the focus for its current section, not the button, unless Tab or a click gave it.
+                            focusRing: activeFocus ? focusReason !== Qt.MouseFocusReason : sidebar.activeFocus && highlighted
                             onClicked: root.showSection(sidebarRow.modelData.name, "")
                         }
                     }

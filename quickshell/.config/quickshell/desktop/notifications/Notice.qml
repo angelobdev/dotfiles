@@ -228,7 +228,8 @@ Rectangle {
             id: body
             text: NotificationText.styled(root.notification?.body ?? "")
             color: Theme.text
-            linkColor: Theme.accent
+            font.pixelSize: Theme.textSize(13)
+            linkColor: Theme.accentLabel
             visible: text !== ""
             Layout.fillWidth: true
             wrapMode: Text.Wrap

@@ -11,6 +11,8 @@
   "muted": "{{ shell.muted | qt }}",
   "accent": "{{ shell.accent | qt }}",
   "danger": "{{ shell.danger | qt }}",
+  "dangerText": "{{ shell.dangerText | qt }}",
+  "accentLabel": "{{ shell.accentLabel | qt }}",
   "scrim": "{{ shell.scrim | qt }}",
   "scrimModal": "{{ shell.scrimModal | qt }}",
   "scrimStrong": "{{ shell.scrimStrong | qt }}",

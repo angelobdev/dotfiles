@@ -26,6 +26,10 @@ Singleton {
     readonly property color muted: colors.muted
     readonly property color accent: colors.accent
     readonly property color danger: colors.danger
+    // The same two as the colour of text: a theme whose own is too close to its surfaces, or to the accent tint below,
+    // gets it moved until it reads (theme_core.py). Icons, borders and fills keep danger and accent.
+    readonly property color dangerText: colors.dangerText
+    readonly property color accentLabel: colors.accentLabel
     // What is on or chosen (a tab, the current device, a switch tile) and where the keyboard selection is in a
     // list: a tint of the accent and a neutral one, so neither reads as the accent-filled primary action.
     readonly property color active: Qt.alpha(accent, 0.22)
@@ -116,6 +120,9 @@ Singleton {
             property color muted: "#b8bbc1"
             property color accent: "#d4d6dc"
             property color danger: "#e99595"
+            // Missing from a file rendered before they existed.
+            property color dangerText: danger
+            property color accentLabel: accent
             property color scrim: "#14000000"
             property color scrimModal: "#99000000"
             property color scrimStrong: "#bb000000"

@@ -133,7 +133,7 @@ ControlTile {
             text: Brightness.error
             Layout.fillWidth: true
             wrapMode: Text.Wrap
-            color: Theme.danger
+            color: Theme.dangerText
             font.pixelSize: Theme.textSize(11)
         }
     }

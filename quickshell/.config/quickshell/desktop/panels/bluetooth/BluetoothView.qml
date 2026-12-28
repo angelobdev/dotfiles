@@ -175,7 +175,7 @@ ColumnLayout {
     }
     Text {
         text: BluetoothAgent.error || I18n.tr("bluetooth.pairingHint")
-        color: BluetoothAgent.error ? Theme.danger : Theme.muted
+        color: BluetoothAgent.error ? Theme.dangerText : Theme.muted
         textFormat: Text.PlainText
         font.pixelSize: Theme.textSize(11)
         wrapMode: Text.Wrap

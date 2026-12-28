@@ -4,6 +4,7 @@ from common import theme_name, write_atomic
 from i18n import tr
 import json
 import re
+from theme_import import readable
 import theme_paths
 
 
@@ -138,6 +139,26 @@ def alpha(color, value):
     return '#' + split_color(color, 'alpha')[0] + value
 
 
+# A translucent colour as it looks over an opaque one.
+def over(color, under):
+    rgb, own = split_color(color, 'over')
+    return mix(under, '#' + rgb, int(own or 'ff', 16) / 255)
+
+
+# The danger colour and the accent as the colour of text: moved just enough where the theme's own falls short of 4.5:1
+# on what a panel draws them on, the accent also on its own tint (Theme.active, 22%).
+def labels(shell, background):
+    panel = over(shell['background'], background)
+    surfaces = [panel, over(shell['surface'], background)] + [over(shell[key], panel) for key in ('raised', 'tile')]
+    surfaces.append(over(shell['raised'], surfaces[-1]))
+    danger, accent = shell['danger'], shell['accent']
+    for surface in surfaces:
+        danger = readable(danger, surface, 4.5)
+    for surface in surfaces + [mix(surface, shell['accent'], 0.22) for surface in surfaces]:
+        accent = readable(accent, surface, 4.5)
+    return {'dangerText': danger, 'accentLabel': accent}
+
+
 # Values a theme may leave out, derived from its palette. Explicit keys always win, so Graphite, which
 # spells everything out, renders exactly as before.
 def complete(theme):
@@ -164,6 +185,9 @@ def complete(theme):
         shell.setdefault(key, value)
     # Popup notifications float over any content; a theme with very clear surfaces gives them more body.
     shell.setdefault('notice', shell['raised'])
+    # The theme's own danger and accent stay for icons, borders and fills.
+    for key, value in labels(shell, palette['bg']).items():
+        shell.setdefault(key, value)
     hyprland = theme.setdefault('hyprland', {})
     hyprland.setdefault('shadow', alpha(palette['shadow'], '66'))
     hyprland.setdefault('glassTint', alpha(palette['bg'], '22'))

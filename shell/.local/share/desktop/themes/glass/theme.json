@@ -15,8 +15,8 @@
     "accentColor": "blue"
   },
   "shell": {
-    "background": "#1c1c1e80",
-    "surface": "#1c1c1e4d",
+    "background": "#1c1c1ec8",
+    "surface": "#1c1c1ec8",
     "raised": "#ffffff1f",
     "tile": "#ffffff12",
     "track": "#ffffff2e",

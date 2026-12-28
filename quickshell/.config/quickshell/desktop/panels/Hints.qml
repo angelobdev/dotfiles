@@ -239,7 +239,7 @@ Overlay {
                         Text {
                             text: modelData.keys
                             Layout.preferredWidth: 256
-                            color: Theme.accent
+                            color: Theme.accentLabel
                             font.family: Theme.font
                             font.pixelSize: Theme.textSize(12)
                             elide: Text.ElideRight
@@ -260,7 +260,7 @@ Overlay {
             Text {
                 visible: root.error !== ""
                 text: root.error
-                color: Theme.danger
+                color: Theme.dangerText
             }
             Text {
                 visible: !reader.running && list.count === 0 && !root.error

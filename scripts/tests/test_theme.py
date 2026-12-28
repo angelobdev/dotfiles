@@ -97,7 +97,9 @@ class GraphiteTests(unittest.TestCase):
         rendered = json.loads(self.out['quickshell.json'])
         self.assertEqual(set(rendered), set(defaults))
         for key, value in rendered.items():
-            self.assertEqual(str(value).lower(), defaults[key].lower(), key)
+            # A default may be another key's (dangerText: danger), for a file rendered before the key existed.
+            default = defaults.get(defaults[key], defaults[key])
+            self.assertEqual(str(value).lower(), default.lower(), key)
 
     def test_hyprland_matches_the_lua_defaults(self):
         source = (REPO / 'hypr/.config/hypr/config/theme.lua').read_text(encoding='utf-8')
@@ -147,6 +149,48 @@ class ShippedThemeTests(unittest.TestCase):
                 self.assertGreaterEqual(contrast(palette['muted'], palette['bg']), 4.5)
                 self.assertGreaterEqual(contrast(palette['accentFg'], palette['accent']), 4.5)
                 self.assertGreaterEqual(contrast(shell['text'], over(shell['background'], palette['bg'])), 7)
+
+    def test_labels_and_the_focus_ring_read_on_every_surface_of_a_panel(self):
+        # Theme.active in Theme.qml, the tint of what is on or chosen.
+        source = (REPO / 'quickshell/.config/quickshell/desktop/Theme.qml').read_text(encoding='utf-8')
+        tint = '%02x' % round(float(re.search(r'color active: Qt\.alpha\(accent, ([0-9.]+)\)', source)[1]) * 255)
+        for path in sorted((REPO / 'shell/.local/share/desktop/themes').glob('*/theme.json')):
+            theme = theme_core.complete(json.loads(path.read_text(encoding='utf-8')))
+            shell, background = theme['shell'], theme['palette']['bg']
+            panel = over(shell['background'], background)
+            card = over(shell['surface'], background)
+            for name, surface in (('panel', panel), ('card', card), ('raised', over(shell['raised'], panel)), ('tile', over(shell['tile'], panel))):
+                tinted = over(shell['accent'][:7] + tint, surface)
+                with self.subTest(theme=path.parent.name, surface=name):
+                    self.assertGreaterEqual(contrast(shell['dangerText'], surface), 4.5)
+                    self.assertGreaterEqual(contrast(shell['accentLabel'], surface), 4.5)
+                    self.assertGreaterEqual(contrast(shell['accentLabel'], tinted), 4.5)
+                    # The ring of the keyboard focus (ActionButton.qml), over a tint too.
+                    self.assertGreaterEqual(contrast(shell['text'], surface), 3)
+                    self.assertGreaterEqual(contrast(shell['text'], tinted), 3)
+
+    def test_labels_keep_a_colour_that_reads_and_a_theme_may_set_them(self):
+        self.assertEqual(theme_core.complete(GRAPHITE)['shell']['dangerText'], GRAPHITE['shell']['danger'])
+        self.assertEqual(theme_core.complete(GRAPHITE)['shell']['accentLabel'], GRAPHITE['shell']['accent'])
+        own = dict(GRAPHITE, shell=dict(GRAPHITE['shell'], dangerText='#ff0000'))
+        self.assertEqual(theme_core.complete(own)['shell']['dangerText'], '#ff0000')
+
+    def test_the_glass_theme_reads_over_a_white_window(self):
+        # What is behind its surfaces at worst: white through Hyprland's own blur, whose contrast is 0.8916 by default,
+        # and the scrim of the panels. Hyprglass, which not everyone has, darkens it far more.
+        shell = theme_core.complete(GLASS)['shell']
+        white = '#' + '%02x' % round(((1 - 0.5) * 0.8916 + 0.5) * 255) * 3
+        behind = over(shell['scrim'], white)
+        for key in ('surface', 'background', 'notice'):
+            panel = over(shell[key], behind)
+            with self.subTest(surface=key):
+                self.assertGreaterEqual(contrast(shell['text'], panel), 7)
+                self.assertGreaterEqual(contrast(shell['text'], over(shell['tile'], panel)), 4.5)
+                self.assertGreaterEqual(contrast(shell['text'], over(shell['raised'], panel)), 4.5)
+                self.assertGreaterEqual(contrast(shell['muted'], panel), 4.5)
+                # Popup notifications have no tiles.
+                if key != 'notice':
+                    self.assertGreaterEqual(contrast(shell['muted'], over(shell['tile'], panel)), 4.5)
 
     def test_completion_never_overrides_explicit_values(self):
         completed = theme_core.complete(GRAPHITE)

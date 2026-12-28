@@ -84,7 +84,7 @@ ColumnLayout {
             }
             Text {
                 text: meter.known ? Math.round(meter.used) + "%" : "–"
-                color: meter.used >= 90 ? Theme.danger : Theme.text
+                color: meter.used >= 90 ? Theme.dangerText : Theme.text
                 font.family: Theme.font
                 font.pixelSize: Theme.textSize(13)
                 font.bold: true

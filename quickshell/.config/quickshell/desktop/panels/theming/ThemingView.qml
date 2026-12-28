@@ -261,7 +261,7 @@ ColumnLayout {
         text: Theming.error
         textFormat: Text.PlainText
         wrapMode: Text.Wrap
-        color: Theme.danger
+        color: Theme.dangerText
         font.pixelSize: Theme.textSize(12)
     }
     // While a change is applied, that in place of the keys; tablet mode shows neither.

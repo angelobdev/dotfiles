@@ -95,7 +95,7 @@ ColumnLayout {
             Line {
                 visible: Plugins.error !== ""
                 text: Plugins.error
-                color: Theme.danger
+                color: Theme.dangerText
             }
             // The bundle and the plugins in it.
             GroupCard {
@@ -106,7 +106,7 @@ ColumnLayout {
                     text: root.stateKeys[root.status.state] ? I18n.tr(root.stateKeys[root.status.state]) : ""
                     font.weight: Font.DemiBold
                     font.pixelSize: Theme.textSize(13)
-                    color: root.status.state === "current" ? Theme.text : Theme.danger
+                    color: root.status.state === "current" ? Theme.text : Theme.dangerText
                 }
                 Line {
                     text: I18n.tr("settings.plugins.hyprland", [root.status.hyprland || "—", (root.status.verified ?? []).join(", ")])
@@ -160,7 +160,7 @@ ColumnLayout {
                 }
                 Line {
                     text: root.lastText()
-                    color: root.last.status === 0 || Plugins.running ? Theme.muted : Theme.danger
+                    color: root.last.status === 0 || Plugins.running ? Theme.muted : Theme.dangerText
                 }
             }
             Line {

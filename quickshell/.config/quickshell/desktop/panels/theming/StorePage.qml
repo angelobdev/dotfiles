@@ -35,7 +35,7 @@ ColumnLayout {
         visible: Store.error !== "" || Store.message !== ""
         text: Store.error || Store.message
         textFormat: Text.PlainText
-        color: Store.error !== "" ? Theme.danger : Theme.muted
+        color: Store.error !== "" ? Theme.dangerText : Theme.muted
         font.family: Theme.font
         font.pixelSize: Theme.textSize(12)
         wrapMode: Text.Wrap
