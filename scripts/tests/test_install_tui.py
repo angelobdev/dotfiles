@@ -246,9 +246,9 @@ class StatusTests(unittest.TestCase):
         # Without the hardware the parts detect, hardware brings only its firmware updates.
         with mock.patch.dict(install_plan.DETECT, {name: (lambda: False) for name in install_plan.DETECT}):
             with mock.patch.object(install_plan, 'touch_hardware', return_value=False):
-                self.assertEqual(tui.preselected({**FRESH, 'apps': tui.Status([], 2)}), ('core', 'hardware', 'hardware.firmware', 'plugins', 'plugins.hyprspace', 'plugins.hyprglass', 'plugins.hyprcapture', 'plugins.hyprbars'))
+                self.assertEqual(tui.preselected({**FRESH, 'apps': tui.Status([], 2)}), ('core', 'hardware', 'hardware.firmware', 'plugins', 'plugins.hyprglass', 'plugins.hyprcapture', 'plugins.hyprbars'))
             with mock.patch.object(install_plan, 'touch_hardware', return_value=True):
-                self.assertEqual(tui.preselected(FRESH), ('core', 'hardware', 'hardware.firmware', 'tablet', 'plugins', 'plugins.hyprspace', 'plugins.hyprglass', 'plugins.hyprcapture', 'plugins.hyprbars'))
+                self.assertEqual(tui.preselected(FRESH), ('core', 'hardware', 'hardware.firmware', 'tablet', 'plugins', 'plugins.hyprglass', 'plugins.hyprcapture', 'plugins.hyprbars'))
 
     def test_a_partial_profile_names_what_is_missing(self):
         self.assertEqual(tui.status_text(tui.Status(['a', 'b'], 5)), 'Partly installed (3/5); missing: a, b.')
@@ -838,8 +838,8 @@ class PluginPartTests(unittest.TestCase):
         current = install_plan.Plan(mock.Mock(), '45', table, [], ('core',))
         current.distro.installed_names.return_value = []
         with mock.patch.object(install_steps, 'packages_pending', return_value=[]), \
-                mock.patch.object(tui.bundle, 'repository_state', return_value={'Hyprspace': {'failed': False}, 'hyprglass': {'failed': True}}):
-            self.assertEqual(tui.profile_status(current, 'plugins.hyprspace'), tui.Status([], 1))
+                mock.patch.object(tui.bundle, 'repository_state', return_value={'hyprbars': {'failed': False}, 'hyprglass': {'failed': True}}):
+            self.assertEqual(tui.profile_status(current, 'plugins.hyprbars'), tui.Status([], 1))
             self.assertEqual(tui.profile_status(current, 'plugins.hyprglass'), tui.Status(['hyprglass'], 1))
 
 

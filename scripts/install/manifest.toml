@@ -338,17 +338,13 @@ hid_sensor_hub
 '''
 
 # Building the Hyprland plugins: the tools and Hyprland's headers here, and each plugin as a part with what it needs
-# beyond them (scripts/hyprpm: Hyprspace, hyprglass and hyprbars are make, HyprCapture is CMake and Qt; Hyprgrass, which tablet
+# beyond them (scripts/hyprpm: hyprglass and hyprbars are make, HyprCapture is CMake and Qt; Hyprgrass, which tablet
 # brings, is meson). hyprland-devel stays installed: the login check reads its version.
 [fedora.plugins]
 packages = [
     'hyprland-devel', 'git', 'gcc-c++', 'make', 'pkgconf-pkg-config', 'meson', 'ninja-build', 'patch', 'cpio',
     'glm-devel', 'lua-devel', 'pango-devel', 'libXcursor-devel', 'json-devel',
 ]
-
-# The overview (Super + Tab's workspaces, the corner of the bar, four fingers up).
-[fedora.plugins.parts.hyprspace]
-default = true
 
 # Liquid glass on the shell and the windows.
 [fedora.plugins.parts.hyprglass]
@@ -803,9 +799,6 @@ hid_sensor_hub
 # packages.
 [arch.plugins]
 packages = ['git', 'gcc', 'make', 'pkgconf', 'meson', 'ninja', 'patch', 'cpio', 'glm', 'lua', 'pango', 'libxcursor', 'nlohmann-json']
-
-[arch.plugins.parts.hyprspace]
-default = true
 
 [arch.plugins.parts.hyprglass]
 default = true

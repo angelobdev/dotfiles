@@ -318,12 +318,16 @@ class SelectionTests(unittest.TestCase):
         self.assertEqual(bundle.selected(), ('hyprglass',))
         # A version 3 record: plugins was every plugin.
         self.record({'profiles': ['core', 'plugins'], 'profiles_version': 3})
-        self.assertEqual(bundle.selected(), ('Hyprspace', 'hyprglass', 'HyprCapture', 'hyprbars'))
+        self.assertEqual(bundle.selected(), ('hyprglass', 'HyprCapture', 'hyprbars'))
         # A version 4 record had no title bars yet: they come with plugins, as on a new install.
         self.record({'profiles': ['core', 'plugins', 'plugins.hyprglass'], 'profiles_version': 4})
         self.assertEqual(bundle.selected(), ('hyprglass', 'hyprbars'))
         self.record({'profiles': ['core'], 'profiles_version': 4})
         self.assertEqual(bundle.selected(), ())
+        # A version 5 record still names Hyprspace, which left.
+        self.record({'profiles': ['core', 'plugins', 'plugins.hyprspace', 'plugins.hyprglass'], 'profiles_version': 5})
+        self.assertEqual(bundle.recorded_profiles(), ['core', 'plugins', 'plugins.hyprglass'])
+        self.assertEqual(bundle.selected(), ('hyprglass',))
 
     def test_a_record_from_before_the_tablet_profile_keeps_hyprgrass(self):
         # hardware held what tablet holds now.
@@ -378,12 +382,12 @@ class CacheTests(unittest.TestCase):
 
     def test_moving_one_pin_changes_only_its_key(self):
         before = self.keys()
-        repo, revision, artifact = build.PLUGINS['Hyprspace']
-        with mock.patch.dict(build.PLUGINS, {'Hyprspace': (repo, '0' * 40, artifact)}):
+        repo, revision, artifact = build.PLUGINS['hyprglass']
+        with mock.patch.dict(build.PLUGINS, {'hyprglass': (repo, '0' * 40, artifact)}):
             after = self.keys()
-        self.assertNotEqual(before['Hyprspace'], after['Hyprspace'])
-        self.assertEqual({k: v for k, v in before.items() if k != 'Hyprspace'},
-                         {k: v for k, v in after.items() if k != 'Hyprspace'})
+        self.assertNotEqual(before['hyprglass'], after['hyprglass'])
+        self.assertEqual({k: v for k, v in before.items() if k != 'hyprglass'},
+                         {k: v for k, v in after.items() if k != 'hyprglass'})
 
     def test_a_patch_counts_only_for_its_plugin(self):
         before = self.keys()
@@ -407,19 +411,19 @@ class CacheTests(unittest.TestCase):
         self.assertTrue(all(before[name] != after[name] for name in build.PLUGINS))
 
     def test_prune_keeps_the_current_build_and_the_other_plugins(self):
-        current = self.cache / 'Hyprspace/current'
-        for path in (current, self.cache / 'Hyprspace/old', self.cache / 'hyprglass/kept',
-                     self.cache / '1e76f99bfec7856f2614/Hyprspace'):
+        current = self.cache / 'hyprglass/current'
+        for path in (current, self.cache / 'hyprglass/old', self.cache / 'hyprgrass/kept',
+                     self.cache / '1e76f99bfec7856f2614/hyprglass'):
             path.mkdir(parents=True)
-        build.prune('Hyprspace', 'current')
+        build.prune('hyprglass', 'current')
         self.assertEqual(sorted(p.relative_to(self.cache).as_posix() for p in self.cache.glob('*/*')),
-                         ['Hyprspace/current', 'hyprglass/kept'])
+                         ['hyprglass/current', 'hyprgrass/kept'])
 
     def test_a_cached_build_is_copied_without_building(self):
-        key = build.cache_key('Hyprspace')
-        cache = self.cache / 'Hyprspace' / key
+        key = build.cache_key('hyprglass')
+        cache = self.cache / 'hyprglass' / key
         cache.mkdir(parents=True)
-        (cache / 'Hyprspace.so').write_bytes(b'built')
+        (cache / 'hyprglass.so').write_bytes(b'built')
         (cache / '.dotfiles-built').write_text('revision\n')
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
@@ -427,9 +431,9 @@ class CacheTests(unittest.TestCase):
         with mock.patch.object(build, 'run') as run:
             os.chdir(work)
             self.addCleanup(os.chdir, REPO)
-            build.build('Hyprspace')
+            build.build('hyprglass')
         run.assert_not_called()
-        self.assertEqual((work / 'out/Hyprspace.so').read_bytes(), b'built')
+        self.assertEqual((work / 'out/hyprglass.so').read_bytes(), b'built')
 
 
 class RebuildTests(StateDirectory):
@@ -505,21 +509,21 @@ class CacheCleanupTests(StateDirectory):
         for patcher in (mock.patch.object(build, 'CACHE', self.cache), mock.patch.object(build, 'package_version', return_value=RPM)):
             patcher.start()
             self.addCleanup(patcher.stop)
-        self.current = self.cache / 'Hyprspace' / build.cache_key('Hyprspace')
-        for path in (self.current, self.cache / 'Hyprspace/old', self.cache / 'hyprglass/old', self.cache / '1e76f99bfec7856f2614/Hyprspace'):
+        self.current = self.cache / 'hyprglass' / build.cache_key('hyprglass')
+        for path in (self.current, self.cache / 'hyprglass/old', self.cache / 'hyprgrass/old', self.cache / '1e76f99bfec7856f2614/hyprglass'):
             path.mkdir(parents=True)
             (path / 'file').write_bytes(b'x' * 10)
 
     def test_the_entries_and_their_sizes(self):
         entries = {(entry['plugin'], entry['key']): entry for entry in plugins.cache_entries()}
-        self.assertTrue(entries[('Hyprspace', self.current.name)]['current'])
-        self.assertFalse(entries[('Hyprspace', 'old')]['current'])
+        self.assertTrue(entries[('hyprglass', self.current.name)]['current'])
+        self.assertFalse(entries[('hyprglass', 'old')]['current'])
         self.assertFalse(entries[('', '1e76f99bfec7856f2614')]['current'])
-        self.assertEqual(entries[('hyprglass', 'old')]['bytes'], 10)
+        self.assertEqual(entries[('hyprgrass', 'old')]['bytes'], 10)
 
     def test_old_entries_go_and_the_current_ones_stay(self):
         plugins.main(['clear-cache', 'old'])
-        self.assertEqual([p.relative_to(self.cache).as_posix() for p in self.cache.glob('*/*')], [f'Hyprspace/{self.current.name}'])
+        self.assertEqual([p.relative_to(self.cache).as_posix() for p in self.cache.glob('*/*')], [f'hyprglass/{self.current.name}'])
 
     def test_all_of_it(self):
         plugins.main(['clear-cache', 'all'])

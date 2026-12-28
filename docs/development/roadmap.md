@@ -96,6 +96,6 @@ Completed items indicate features present in the code; outstanding hardware chec
 - [x] Every panel in the design of Settings (2026-12-28): solid background, header on glass with the search in it, content on cards (`SolidCard`). The Control Center, the launcher, the window switcher, menus, OSD and toasts stay glass.
 - [ ] Leave the third-party Hyprland plugins, one at a time: [plan](plugins-plan.md). The glass waits for a decision.
   - [x] Overview in the shell, in the place of Hyprspace, with `Super + Tab` (2026-12-28).
-  - [ ] Remove Hyprspace, once the overview has been used for a while.
+  - [x] Remove Hyprspace (2026-12-28).
   - [ ] The overview follows the fingers 1:1, with the gestures of our own plugin; the shell side (`track`, `commit`, `cancel`) is ready.
   - [ ] Try by hand: right click, long press and the Menu key on the pieces of the Control Center, the density slider, tablet mode, a second monitor, the battery with the glass in Settings.

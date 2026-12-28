@@ -4,32 +4,9 @@ local plugins = hl.plugin or {}
 local theme = require("config.theme")
 local shell = require("config.util").shell
 
+-- Hyprspace left the bundle, but a session started before that still has it loaded: its own gestures stay off.
 if plugins.overview then
-    hl.config({
-        plugin = {
-            overview = {
-                disableGestures = true, -- The gestures are in input.lua.
-                panelHeight = 200,
-                -- Do not reserve the overview strip or render shell bars in previews.
-                affectStrut = false,
-                hideTopLayers = true,
-                hideOverlayLayers = true,
-                hideRealLayers = true,
-                showNewWorkspace = true,
-                showSpecialWorkspace = false,
-                exitOnSwitch = true,
-            }
-        }
-    })
-end
-
-if plugins.overview then
-    -- Nothing calls it: the shell has its own overview (services/Overview.qml). To compare the two while the plugin is
-    -- still installed: hyprctl eval 'desktop_overview("eDP-1")'.
-    function desktop_overview(monitor)
-        hl.dispatch(hl.dsp.focus({ monitor = monitor }))
-        plugins.overview.toggle()
-    end
+    hl.config({ plugin = { overview = { disableGestures = true } } })
 end
 
 if plugins.hyprgrass then

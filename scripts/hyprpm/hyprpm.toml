@@ -2,11 +2,6 @@
 name = "dotfiles-desktop"
 authors = ["dotfiles"]
 
-[Hyprspace]
-description = "Workspace overview (KZDKM/Hyprspace)"
-output = "out/Hyprspace.so"
-build = ["python3 build.py Hyprspace"]
-
 [hyprgrass]
 description = "Touchscreen gestures (horriblename/hyprgrass)"
 output = "out/hyprgrass.so"

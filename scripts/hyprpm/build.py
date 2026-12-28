@@ -8,7 +8,6 @@ import subprocess
 import sys
 
 PLUGINS = {
-    'Hyprspace': ('KZDKM/Hyprspace', '258b7b8bcea177e99da74946cf5cddd1dfe0e1ab', 'Hyprspace.so'),
     'hyprgrass': ('horriblename/hyprgrass', 'ea826d73c1c3e00e8332e11d90da10afbecdefbb', 'build/src/libhyprgrass.so'),
     'hyprglass': ('hyprnux/hyprglass', '11c0dd6a3f8ce7ecfb22471a67931244b24ce367', 'hyprglass.so'),
     'HyprCapture': ('gfhdhytghd/HyprCapture', '654dac5b598c94a8e69d44d7c3194b9040825450', 'build/libhyprcapture.so'),

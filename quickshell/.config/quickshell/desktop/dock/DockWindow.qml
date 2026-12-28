@@ -11,8 +11,6 @@ PanelWindow {
     id: root
     readonly property var monitor: Hyprland.monitorFor(screen)
     readonly property var workspace: monitor?.activeWorkspace ?? null
-    // Hyprspace fades Top layers like the bar; keep the surface mapped but out of the way.
-    readonly property bool compositorHidden: BarVisibility.hidden(screen.name)
     readonly property bool fullscreen: workspace?.hasFullscreen ?? false
     // A focused special-workspace window (the AI assistant) covers an empty workspace.
     readonly property bool specialFocused: Agent.activeWindow?.activated === true && Agent.activeWindow.monitor === monitor && (Agent.activeWindow.workspace?.name ?? "").startsWith("special:")
@@ -45,7 +43,7 @@ PanelWindow {
     property bool selectionKept: false
     // Editing the bar has its hint and buttons where the dock is.
     readonly property bool barEdited: BarLayout.editingScreen === screen.name
-    readonly property bool shown: Config.dockEnabled && Dock.items.length > 0 && !compositorHidden && !fullscreen && !barEdited && (hovered || dragKey !== "" || Dock.menuScreen === screen.name || request === true || request !== false && (Dock.peeks[screen.name] !== undefined || emptyWorkspace))
+    readonly property bool shown: Config.dockEnabled && Dock.items.length > 0 && !fullscreen && !barEdited && (hovered || dragKey !== "" || Dock.menuScreen === screen.name || request === true || request !== false && (Dock.peeks[screen.name] !== undefined || emptyWorkspace))
     readonly property int margin: 14
     // Hover magnification is for the mouse. In tablet mode a touch also warps the pointer under the finger
     // (hyprgrass), so the icons would grow and slide under a tap; there they stay still.
@@ -76,7 +74,7 @@ PanelWindow {
     WlrLayershell.layer: WlrLayer.Top
     WlrLayershell.namespace: "desktop-dock"
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
-    mask: compositorHidden ? emptyInput : hitInput
+    mask: hitInput
     // Start on the focused app, or the first item.
     onKeyboardModeChanged: if (keyboardMode) {
         if (!selectionKept || selection >= Dock.items.length)
@@ -118,11 +116,6 @@ PanelWindow {
     DockMenu {
         id: menu
         screen: root.screen
-    }
-    Region {
-        id: emptyInput
-        width: 0
-        height: 0
     }
     // The strip stays in the input region while shown: otherwise a pointer resting on the edge beside the
     // dock falls outside it, the dock hides, the strip reveals it again, and it bounces.

@@ -18,12 +18,9 @@ import "widgets/Registry.js" as Registry
 PanelWindow {
     id: bar
     readonly property var monitor: Hyprland.monitorFor(screen)
-    // Keep the surface mapped: Hyprspace restores its alpha when it closes.
-    // An invisible bar must neither reserve space nor intercept preview clicks, but its corner still closes
-    // the overview.
-    // Hidden by the overview, or by the user (Super + B): no reserved space and no input but the corner, and
+    // Hidden by the user (Super + B): no reserved space and no input but the corner, which still opens the overview, and
     // nothing drawn, while the surface stays mapped.
-    readonly property bool compositorHidden: BarVisibility.hidden(screen.name) || BarVisibility.userHidden
+    readonly property bool hiddenByUser: BarVisibility.userHidden
     readonly property string style: Theme.barStyle
     readonly property bool pills: style === "pills"
     readonly property bool merged: pills && Config.barMergeCenter
@@ -213,8 +210,8 @@ PanelWindow {
     }
     implicitHeight: editing ? screen.height : stripHeight
     color: "transparent"
-    exclusiveZone: compositorHidden ? 0 : stripHeight
-    mask: compositorHidden ? cornerInput : null
+    exclusiveZone: hiddenByUser ? 0 : stripHeight
+    mask: hiddenByUser ? cornerInput : null
     WlrLayershell.namespace: "desktop-bar"
     // Latched editing takes the keyboard on a click, for Escape.
     WlrLayershell.keyboardFocus: editing && BarLayout.latched ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None

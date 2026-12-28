@@ -2,7 +2,7 @@
 
 [← Roadmap](roadmap.md)
 
-Step 1 is written (2026-12-28) and Hyprspace stays installed until it has been used for a while; the rest is a plan, to be taken one plugin at a time. Numbers are from the pinned revisions on 2026-12-28 (Hyprland 0.57.2, Quickshell 0.3.2).
+Step 1 is done and Hyprspace removed (2026-12-28); the rest is a plan, to be taken one plugin at a time. Numbers are from the pinned revisions on 2026-12-28 (Hyprland 0.57.2, Quickshell 0.3.2).
 
 ## Why
 
@@ -28,7 +28,7 @@ Step 1 is written (2026-12-28) and Hyprspace stays installed until it has been u
 
 Move to Quickshell what a client can do, and put the rest in one small plugin of our own, `desktop-hypr`, kept in this repository. It has only the events and decorations Hyprland exposes, without function hooks where possible.
 
-1. **Overview in Quickshell.** Done, except for the removal: `services/Overview.qml` and `overview/`, in the place of Hyprspace everywhere it was opened, plus `Super + Tab` ([guide](../guide/interface.md#overview)). 120 Hz and about 40 ms before it moves, on the built-in display. Still to see: two monitors, a finger on the screen. Then `plugins.hyprspace`, its pin, `desktop_overview` and `bar_visibility.py` (it exists because Hyprspace hides the bar) go.
+1. **Overview in Quickshell.** Done, Hyprspace removed: `services/Overview.qml` and `overview/`, in the place of Hyprspace everywhere it was opened, plus `Super + Tab` ([guide](../guide/interface.md#overview)). 120 Hz and about 40 ms before it moves, on the built-in display. Still to see: two monitors, a finger on the screen.
 2. **Screenshots in Quickshell.** Freeze each monitor in a still `ScreencopyView`, select an area, a window or a monitor, then edit: arrow, box, text, highlight, pixelate. Save, copy, notify as now. Done when: native pixels at scale 1.667 and across monitors of different scale. Recording already uses wf-recorder.
 3. **`desktop-hypr`, title bars and minimize.** From hyprbars (BSD-3, notice kept): our two patches become plain code, and what we do not use goes.
 4. **`desktop-hypr`, touch.** From hyprgrass (BSD-3): swipes, pinches, long presses, held touches and one finger as pointer, the ones bound in `plugins.lua`. The riskiest step to test, since it needs hands on the screen. **The overview must follow the fingers 1:1**, on the touchscreen and on the touchpad: `hl.gesture` calls its function once, when the swipe is recognised, so the plugin reads the swipe itself and sends `desktop-overview track VALUE` (0 to 1) as it moves, then `commit` or `cancel` by how far and how fast it was let go. The shell already takes them; what is missing is the speed at release, to carry into the animation.
