@@ -994,6 +994,7 @@
     "tailscaleOff": "Spento",
     "tailscalePeers": "%1/%2 dispositivi online",
     "tailscaleStarting": "Avvio in corso…",
+    "tailscaleUnavailable": "Non risponde",
     "title": "Rete e Wi-Fi",
     "tooltip": "Reti e Wi-Fi",
     "vpn": "VPN",
@@ -2218,6 +2219,8 @@
       "videos": "Mix e video"
     },
     "errors": {
+      "configInvalid": "Non è stato salvato nulla: %1 deve essere un oggetto JSON e il suo “saved” una lista. Correggilo, poi riprova.",
+      "configUnreadable": "Non è stato salvato nulla: %1 non si può leggere (%2). Correggilo, poi riprova.",
       "missingUrl": "Non è uno stream, un link di YouTube o un file.",
       "unknown": "Stazione sconosciuta, oppure non è uno stream, un link di YouTube o un file: %1",
       "noMpv": "mpv non è installato: lo installa il profilo radio (Impostazioni → Sistema → Profili).",

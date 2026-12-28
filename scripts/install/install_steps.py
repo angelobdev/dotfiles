@@ -217,8 +217,11 @@ def archive_url(item):
     return item['url'].format(version=item['version'], arch=machine())
 
 
+# The program goes to its place last: while it is missing the archive is still to do (archive_missing), so a run
+# that stops anywhere before is done again whole, and one that finished never comes back for a link the user removed.
 def unpack_archive(item):
     home = Path.home()
+    ready = []
     with tempfile.TemporaryDirectory() as folder:
         folder = Path(folder)
         tarball = folder / 'archive.tar.gz'
@@ -237,7 +240,7 @@ def unpack_archive(item):
                 shutil.rmtree(staged)
             staged.unlink(missing_ok=True)
             shutil.move(folder / 'unpacked' / member, staged)
-            staged.replace(target)
+            ready.append((staged, target))
     # A link or file already there (a program of the same name, a launcher entry of its own) stays.
     for link, target in item.get('links', {}).items():
         path = home / link
@@ -249,7 +252,11 @@ def unpack_archive(item):
         target = home / path
         if not target.exists():
             target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_text(content.lstrip().replace('{home}', str(home)), encoding='utf-8')
+            staged = target.with_name(target.name + '.new')
+            staged.write_text(content.lstrip().replace('{home}', str(home)), encoding='utf-8')
+            staged.replace(target)
+    for staged, target in ready:
+        staged.replace(target)
 
 
 def archives_apply(plan, items):

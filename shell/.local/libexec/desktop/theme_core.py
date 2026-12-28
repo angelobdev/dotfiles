@@ -200,6 +200,8 @@ def themes(details=False):
                 theme = json.loads(path.read_text(encoding='utf-8'))
             except (OSError, ValueError):
                 continue
+            if not isinstance(theme, dict):
+                continue
             found[path.parent.name] = {'id': path.parent.name, 'name': theme.get('name', path.parent.name),
                                        'mode': theme.get('mode', 'dark'),
                                        # Made by theme.py import (theme_import.MARK): Theming offers to remove it.

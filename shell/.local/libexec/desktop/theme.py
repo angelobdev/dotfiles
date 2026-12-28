@@ -5,7 +5,6 @@ from i18n import tr
 import argparse
 import colorsys
 import contextlib
-import fcntl
 import io
 import json
 from pathlib import Path
@@ -417,9 +416,11 @@ def build_parser():
 
 
 # Commands that change the theme state run one at a time: the panel queue and DynamicTheme.qml can overlap,
-# and each rewrites current.json, preferences.json and the rendered files.
+# and each rewrites current.json, preferences.json, wallpapers.json and the rendered files. Two write without being here:
+# import takes the lock itself after its download (theme_import.install), and fetch, which can download for minutes,
+# writes only whole files of its own.
 LOCKED = {'apply', 'herdr', 'set', 'generate', 'dynamic', 'window-style', 'font', 'icon-theme', 'cursor', 'shell-icons',
-          'bar-style', 'glass', 'text-scale', 'reduce-effects'}
+          'bar-style', 'glass', 'text-scale', 'reduce-effects', 'remove', 'remember-wallpaper'}
 
 
 # Read the preferences, change them, save them and apply the current theme with them.
@@ -716,11 +717,8 @@ COMMANDS = {name.removeprefix('command_').replace('_', '-'): function for name, 
 
 def main():
     arguments = build_parser().parse_args()
-    if arguments.command in LOCKED:
-        theme_paths.STATE.mkdir(parents=True, exist_ok=True)
-        lock = open(theme_paths.STATE / '.lock', 'a')
-        fcntl.flock(lock, fcntl.LOCK_EX)
-    return COMMANDS[arguments.command](arguments) or 0
+    with theme_paths.exclusive() if arguments.command in LOCKED else contextlib.nullcontext():
+        return COMMANDS[arguments.command](arguments) or 0
 
 
 # The line the panel shows for a failed command. A ValueError raised here on purpose is translated already;

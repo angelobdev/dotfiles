@@ -6,6 +6,7 @@ from pathlib import Path
 import os
 import re
 import shutil
+import signal
 import subprocess
 import sys
 
@@ -68,15 +69,18 @@ try:
         for path in conflicts:
             saved = backup / path.relative_to(target)
             saved.parent.mkdir(parents=True, exist_ok=True)
-            shutil.move(str(path), str(saved))
+            # Noted before the move: Ctrl+C can come right after it.
             moved.append((path, saved))
+            shutil.move(str(path), str(saved))
         print(f'Backup: {backup}', flush=True)
     # Check the entire transaction before creating any links.
     subprocess.run(command + ['--simulate', '--stow', *selected], check=True)
     subprocess.run(command + ['--stow', *selected], check=True)
-except (OSError, subprocess.CalledProcessError):
+except BaseException:
+    # Ctrl+C too, and a second one does not stop the files on their way back.
+    signal.signal(signal.SIGINT, signal.SIG_IGN)
     for original, saved in reversed(moved):
-        # Never overwrite a new file that appeared while Stow was running.
-        if not original.exists() and not original.is_symlink():
+        # Never overwrite a new file that appeared while Stow was running, nor one that was not moved yet.
+        if os.path.lexists(saved) and not os.path.lexists(original):
             shutil.move(str(saved), str(original))
     raise

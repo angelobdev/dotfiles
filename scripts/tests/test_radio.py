@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """radio.py: the station catalog, ytfzf and yt-dlp results, saved items, state, and the radio's own mpv only."""
+import io
 import json
 from pathlib import Path
 import socket
@@ -267,6 +268,40 @@ class CatalogTests(Sandbox):
         data = json.loads((self.root / 'radio.json').read_text())
         self.assertEqual(data['stations'][0]['id'], 'mine')
         self.assertEqual(len(data['saved']), 1)
+
+    def test_a_file_that_cannot_be_read_is_never_written_over(self):
+        path = self.root / 'radio.json'
+        item = json.dumps({'title': 'Set', 'url': 'https://example.com/set'})
+        for content in (b'{"stations": [{"id": "mine", "url": "https://example.com/a"},]}', b'', b'\xff\xfe{}', b'\xef\xbb\xbf{}',
+                        b'[{"id": "mine"}]', b'{"saved": {"mine": "https://example.com/a"}}'):
+            for command in (['save', item], ['remove', 'mine']):
+                with self.subTest(content=content, command=command[0]):
+                    path.write_bytes(content)
+                    with mock.patch('sys.stderr', new_callable=io.StringIO) as errors:
+                        self.assertEqual(radio.main(command), 1)
+                    self.assertIn(f'{path}', errors.getvalue())
+                    self.assertTrue(errors.getvalue().startswith('radio.errors.config'))
+                    self.assertEqual(path.read_bytes(), content)
+                    self.assertEqual([entry.name for entry in self.root.iterdir() if entry.name != 'run'], ['radio.json'])
+
+    def test_a_file_without_permission_is_said_in_one_line(self):
+        path = self.root / 'radio.json'
+        path.write_text('{}')
+        original = Path.read_text
+
+        def denied(target, *args, **kwargs):
+            if target == path:
+                raise PermissionError(13, 'Permission denied', str(target))
+            return original(target, *args, **kwargs)
+        with mock.patch.object(Path, 'read_text', denied), mock.patch('sys.stderr', new_callable=io.StringIO) as errors:
+            self.assertEqual(radio.main(['remove', 'mine']), 1)
+        self.assertTrue(errors.getvalue().startswith('radio.errors.configUnreadable'))
+        # Readable, but the folder or the disk does not take the new file.
+        with mock.patch.object(radio, 'write_atomic', side_effect=OSError(28, 'No space left on device')), \
+                mock.patch('sys.stderr', new_callable=io.StringIO) as errors:
+            self.assertEqual(radio.main(['remove', 'mine']), 1)
+        self.assertEqual(errors.getvalue(), '[Errno 28] No space left on device\n')
+        self.assertEqual(path.read_text(), '{}')
 
 
 class PlayTests(Sandbox):

@@ -994,6 +994,7 @@
     "tailscaleOff": "Off",
     "tailscalePeers": "%1/%2 devices online",
     "tailscaleStarting": "Starting…",
+    "tailscaleUnavailable": "Not answering",
     "title": "Network & Wi-Fi",
     "tooltip": "Networks & Wi-Fi",
     "vpn": "VPN",
@@ -2218,6 +2219,8 @@
       "videos": "Mixes & videos"
     },
     "errors": {
+      "configInvalid": "Nothing was saved: %1 must be a JSON object, and its “saved” a list. Correct it, then try again.",
+      "configUnreadable": "Nothing was saved: %1 cannot be read (%2). Correct it, then try again.",
       "missingUrl": "Not a stream, a YouTube link or a file.",
       "unknown": "Unknown station, or not a stream, a YouTube link or a file: %1",
       "noMpv": "mpv is not installed: the radio profile installs it (Settings → System → Profiles).",

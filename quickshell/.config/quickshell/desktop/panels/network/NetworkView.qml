@@ -40,6 +40,8 @@ ColumnLayout {
             return I18n.tr("network.tailscaleOff");
         if (tailscale.state === "NeedsLogin")
             return I18n.tr("network.tailscaleNeedsLogin");
+        if (tailscale.state === "Unavailable")
+            return I18n.tr("network.tailscaleUnavailable");
         return I18n.tr("network.tailscaleStarting");
     }
     function personal(network) {

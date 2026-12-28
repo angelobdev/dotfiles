@@ -353,10 +353,14 @@ def hotspot_off():
 def tailscale():
     if not shutil.which('tailscale'):
         return {'installed': False}
-    result = subprocess.run(['tailscale', 'status', '--json'], capture_output=True, text=True, timeout=10)
+    # A tailscaled that hangs or answers with something else takes nothing but its own row: the VPNs and the hotspot
+    # of the same snapshot (extras) stay. It answers over a local socket, so 5 seconds are plenty even when busy.
     try:
+        result = subprocess.run(['tailscale', 'status', '--json'], capture_output=True, text=True, timeout=5)
         data = json.loads(result.stdout)
-    except ValueError:
+    except (OSError, ValueError, subprocess.SubprocessError):
+        data = None
+    if not isinstance(data, dict):
         return {'installed': True, 'state': 'Unavailable'}
     peers = list((data.get('Peer') or {}).values())
     exit_node = next((peer.get('HostName', '') for peer in peers if peer.get('ExitNode')), '')

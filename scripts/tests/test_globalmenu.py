@@ -3,6 +3,7 @@
 set and put back."""
 from pathlib import Path
 import json
+import os
 import sys
 import tempfile
 import unittest
@@ -157,6 +158,53 @@ class TitleTests(unittest.TestCase):
             reader.handle({'cmd': 'menu', 'address': '0x1'})
             answer = reader.emit.call_args.args[0]
             self.assertEqual((answer['source'], answer['titled']), (name, titled))
+
+
+class RequestTests(unittest.TestCase):
+    def setUp(self):
+        # run() with the loop of GLib replaced: watch is what GLib calls once each time the pipe has something to read.
+        read, write = os.pipe()
+        self.stdin, self.pipe = os.fdopen(read), os.fdopen(write, 'wb', buffering=0)
+        self.addCleanup(self.stdin.close)
+        self.addCleanup(self.pipe.close)
+        glib, self.handled, self.emitted = mock.MagicMock(), [], []
+        reader = mock.Mock(handle=self.handled.append, emit=self.emitted.append)
+        with mock.patch.object(globalmenu_reader, 'gi_modules', return_value=(mock.Mock(), mock.Mock(), glib)), \
+                mock.patch.object(globalmenu_reader, 'Reader', return_value=reader):
+            globalmenu_reader.run()
+        self.watch, self.loop = glib.io_add_watch.call_args.args[-1], glib.MainLoop.return_value
+
+    def wake(self, data=None):
+        if data is not None:
+            self.pipe.write(data)
+        with mock.patch('sys.stdin', self.stdin):
+            return self.watch(None, None)
+
+    def test_two_requests_in_one_read_are_both_answered(self):
+        self.assertTrue(self.wake(b'{"cmd": "menu"}\n{"cmd": "open"}\n'))
+        self.assertEqual(self.handled, [{'cmd': 'menu'}, {'cmd': 'open'}])
+
+    def test_a_request_in_pieces_waits_for_its_end(self):
+        title = '{"title": "caffè"}\n'.encode()
+        self.assertTrue(self.wake(b'{"cmd": "menu"}\n' + title[:-5]))
+        self.assertEqual(self.handled, [{'cmd': 'menu'}])
+        self.assertTrue(self.wake(title[-5:]))
+        self.assertEqual(self.handled[1:], [{'title': 'caffè'}])
+
+    def test_a_line_that_is_not_a_request_does_not_stop_the_next(self):
+        self.assertTrue(self.wake(b'no\n{"cmd": "open"}\n'))
+        self.assertEqual(self.handled, [{'cmd': 'open'}])
+        self.assertEqual([list(message) for message in self.emitted], [['error']])
+
+    def test_the_end_of_the_shell_ends_the_loop(self):
+        self.pipe.write(b'{"cmd": "menu"}\n')
+        self.pipe.close()
+        # What came before the end is still answered.
+        self.assertTrue(self.wake())
+        self.assertEqual(self.handled, [{'cmd': 'menu'}])
+        self.loop.quit.assert_not_called()
+        self.assertFalse(self.wake())
+        self.loop.quit.assert_called_once()
 
 
 class CandidateTests(unittest.TestCase):

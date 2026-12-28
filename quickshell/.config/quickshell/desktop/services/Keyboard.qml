@@ -366,9 +366,11 @@ Singleton {
     // Without a touchscreen the helper runs only while the keyboard is shown, and never as the input method, so
     // it does not take that place from fcitx5 or IBus. Tablet.touchscreen arrives just after the start.
     readonly property bool autoShow: Config.oskAutoShow && Tablet.touchscreen
-    // Later, once the command has the input method flag: the handler can run before that binding.
+    // Later, once the command has the input method flag: the handler can run before that binding. A helper already
+    // running has the other flag: it ends, and starts again if it is still needed.
     onAutoShowChanged: Qt.callLater(() => {
-        if (root.autoShow && !process.running)
+        process.running = false;
+        if (root.autoShow || root.shown)
             process.running = true;
     })
     Timer {

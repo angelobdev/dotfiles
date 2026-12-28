@@ -155,8 +155,16 @@ def load_saved(path=None):
 
 def save_saved(items, path=None):
     target = Path(path or config_path())
-    # The rest of the file (the user's own stations) stays as it is.
-    data = read_json(target)
+    # The rest of the file (the user's own stations) stays as it is: one that cannot be read, a comma too many in what
+    # was written by hand, is never written over.
+    try:
+        data = json.loads(target.read_text(encoding='utf-8'))
+    except FileNotFoundError:
+        data = {}
+    except (OSError, ValueError) as error:
+        raise ValueError(tr('radio.errors.configUnreadable', [target, error])) from error
+    if not isinstance(data, dict) or not isinstance(data.get('saved') or [], list):
+        raise ValueError(tr('radio.errors.configInvalid', [target]))
     data['saved'] = items
     write_atomic(target, json.dumps(data, indent=2, ensure_ascii=False) + '\n')
 
@@ -621,7 +629,7 @@ def main(argv=None):
                     result = play_target(matched)
                 print(json.dumps(result, ensure_ascii=False))
                 return 0
-    except ValueError as error:
+    except (OSError, ValueError) as error:
         print(error, file=sys.stderr)
         return 1
     print(tr('radio.errors.usage', [command]), file=sys.stderr)

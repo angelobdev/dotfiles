@@ -12,6 +12,8 @@ Singleton {
     property string kind: "icons"
     property string query: ""
     property int page: 0
+    // The last page whose results are in items, -1 for none: a page that failed is asked for again.
+    property int loaded: -1
     property int total: 0
     property var items: []
     property bool searching: false
@@ -32,6 +34,7 @@ Singleton {
         kind = newKind;
         query = newQuery.trim();
         page = 0;
+        loaded = -1;
         items = [];
         searcher.running = false;
         run(searcher, ["search", kind, query, "0"]);
@@ -42,7 +45,7 @@ Singleton {
     function next() {
         if (searching || !more)
             return;
-        page += 1;
+        page = loaded + 1;
         run(searcher, ["search", kind, query, String(page)]);
     }
     function install(id, index) {
@@ -101,6 +104,7 @@ Singleton {
                 if (value.items) {
                     root.items = root.page === 0 ? value.items : root.items.concat(value.items);
                     root.total = value.total ?? 0;
+                    root.loaded = root.page;
                 }
             }
         }

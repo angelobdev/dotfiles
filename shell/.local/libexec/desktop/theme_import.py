@@ -156,20 +156,22 @@ def install(source, name=None):
         if not theme_name(theme_id) or not theme_name(title):
             raise ValueError(tr('theme.errors.importSource', [source]))
         target = theme_paths.CONFIG / 'themes' / theme_id
-        if target.exists() and not (target / MARK).exists():
-            raise ValueError(tr('theme.errors.importExists', [theme_id]))
         theme = convert(colors, title)
         images = sorted(path for path in (folder / 'backgrounds').glob('*') if path.suffix.lower() in IMAGES and path.is_file()) \
             if (folder / 'backgrounds').is_dir() else []
-        if target.exists():
-            shutil.rmtree(target)
-        (target / 'backgrounds').mkdir(parents=True)
-        for image in images:
-            shutil.copy2(image, target / 'backgrounds' / image.name)
-        if images:
-            theme['wallpaperDirectories'] = [str(target / 'backgrounds')]
-        write_atomic(target / 'theme.json', json.dumps(theme, indent=2, ensure_ascii=False) + '\n')
-        write_atomic(target / MARK, json.dumps({'source': str(source)}, ensure_ascii=False) + '\n')
+        # Only now, so a slow clone does not hold up the other theme commands (theme.LOCKED leaves import out).
+        with theme_paths.exclusive():
+            if target.exists() and not (target / MARK).exists():
+                raise ValueError(tr('theme.errors.importExists', [theme_id]))
+            if target.exists():
+                shutil.rmtree(target)
+            (target / 'backgrounds').mkdir(parents=True)
+            for image in images:
+                shutil.copy2(image, target / 'backgrounds' / image.name)
+            if images:
+                theme['wallpaperDirectories'] = [str(target / 'backgrounds')]
+            write_atomic(target / 'theme.json', json.dumps(theme, indent=2, ensure_ascii=False) + '\n')
+            write_atomic(target / MARK, json.dumps({'source': str(source)}, ensure_ascii=False) + '\n')
     return theme_id
 
 

@@ -1,5 +1,6 @@
 """Where the theme lives and where it goes: the state, config and data folders theme.py and its modules
 read and write, in one place, so the tests redirect them once (theme_paths.STATE = <a temporary folder>)."""
+import fcntl
 import os
 from pathlib import Path
 
@@ -69,3 +70,12 @@ THUMBS = Path(os.environ.get('XDG_CACHE_HOME') or HOME / '.cache') / 'desktop-th
 # (STATE/herdr-app.json): a theme or font picked in Herdr itself stays. A settings.json that does not parse is
 # left alone. Herdr reloads both live.
 HERDR = Path(os.environ.get('XDG_CONFIG_HOME') or HOME / '.config') / 'herdr-app'
+
+
+# Held by whoever changes the theme state, until the returned file is closed. Not reentrant: taking it twice in one
+# process waits forever.
+def exclusive():
+    STATE.mkdir(parents=True, exist_ok=True)
+    lock = open(STATE / '.lock', 'a')
+    fcntl.flock(lock, fcntl.LOCK_EX)
+    return lock

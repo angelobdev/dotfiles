@@ -19,6 +19,7 @@ atexit.register(SANDBOX.cleanup)
 os.environ['XDG_STATE_HOME'] = str(Path(SANDBOX.name) / 'state')
 os.environ['XDG_CACHE_HOME'] = str(Path(SANDBOX.name) / 'cache')
 sys.path.insert(0, str(REPO / 'shell/.local/libexec/desktop'))
+from common import lock_held  # noqa: E402
 import theme  # noqa: E402
 import theme_apps  # noqa: E402
 import theme_assets  # noqa: E402
@@ -980,6 +981,50 @@ class WrapperTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(list((home / 'state/dotfiles').iterdir()), [])
         self.assertEqual((home / '.local/libexec/desktop/applied').read_text(), 'apply')
+
+
+class ListTests(unittest.TestCase):
+    def test_a_file_that_is_not_a_theme_does_not_hide_the_others(self):
+        with tempfile.TemporaryDirectory() as directory:
+            folders = (Path(directory), REPO / 'shell/.local/share/desktop/themes')
+            for name, text in (('list', '[]'), ('word', '"x"'), ('nothing', 'null'), ('broken', '{')):
+                (folders[0] / name).mkdir()
+                (folders[0] / name / 'theme.json').write_text(text)
+            with mock.patch.object(theme_paths, 'THEME_DIRS', folders):
+                for details in (False, True):
+                    found = {item['id'] for item in theme_core.themes(details)}
+                    self.assertIn('graphite', found)
+                    self.assertFalse(found & {'list', 'word', 'nothing', 'broken'})
+
+
+class LockTests(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        patcher = mock.patch.object(theme_paths, 'STATE', Path(folder.name))
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+    # Whether the lock is held while command runs, seen as another process would.
+    def held(self, *arguments):
+        seen = []
+
+        def command(_):
+            seen.append(lock_held(theme_paths.STATE / '.lock'))
+        with mock.patch.dict(theme.COMMANDS, {arguments[0]: command}), mock.patch.object(theme.sys, 'argv', ['theme.py', *arguments]):
+            self.assertEqual(theme.main(), 0)
+        self.assertFalse(lock_held(theme_paths.STATE / '.lock'))
+        return seen == [True]
+
+    def test_commands_that_change_the_state_wait_for_each_other(self):
+        for arguments in (['set', 'graphite'], ['remove', 'mine'], ['remember-wallpaper', '/x.png']):
+            self.assertTrue(self.held(*arguments), arguments)
+
+    def test_reading_and_downloading_never_wait(self):
+        # import waits too, but only once its download is over (test_theme_import.py).
+        for arguments in (['list'], ['wallpapers'], ['fonts'], ['icons'], ['cursors'], ['previews'], ['tone'], ['fetch'], ['thumbs'],
+                          ['next-wallpaper'], ['import', '/x']):
+            self.assertFalse(self.held(*arguments), arguments)
 
 
 class MainErrorTests(unittest.TestCase):

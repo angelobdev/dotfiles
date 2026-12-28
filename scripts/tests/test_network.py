@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """network.py: the extras poll lists the saved connections once and asks for every Wi-Fi mode in one call."""
+import json
 from pathlib import Path
+import subprocess
 import sys
 import unittest
 from unittest import mock
@@ -48,6 +50,32 @@ class ExtrasTests(unittest.TestCase):
         self.assertEqual(network.hotspot_profile([('lo', 'u-lo', 'loopback', 'yes')]), '')
         self.assertEqual(self.calls, [])
 
+
+
+class TailscaleFailureTests(unittest.TestCase):
+    def extras(self, **run):
+        output = mock.Mock()
+        with mock.patch.object(network.shutil, 'which', return_value='/usr/bin/tailscale'), \
+                mock.patch.object(network.subprocess, 'run', **run), mock.patch.object(network, 'connections', return_value=[]), \
+                mock.patch.object(network, 'vpns', return_value=['a VPN']), mock.patch.object(network, 'hotspot', return_value={'active': True}), \
+                mock.patch.object(network, 'speed_test_tool', return_value=''), \
+                mock.patch.object(network.sys, 'argv', ['network.py', 'extras']), mock.patch('builtins.print', output):
+            self.assertEqual(network.main(), 0)
+        return json.loads(output.call_args.args[0])
+
+    def test_whatever_tailscale_does_the_rest_of_the_snapshot_stays(self):
+        failures = [{'side_effect': subprocess.TimeoutExpired('tailscale', 5)}, {'side_effect': FileNotFoundError(2, 'gone')},
+                    {'side_effect': PermissionError(13, 'denied')}]
+        failures += [{'return_value': mock.Mock(stdout=text, returncode=1)} for text in ('', 'not running', '[]', 'null', '"x"')]
+        for run in failures:
+            with self.subTest(run=run):
+                self.assertEqual(self.extras(**run), {'vpn': ['a VPN'], 'hotspot': {'active': True}, 'speedTest': '',
+                                                      'tailscale': {'installed': True, 'state': 'Unavailable'}})
+
+    def test_an_answer_is_read(self):
+        status = {'BackendState': 'Running', 'Self': {'TailscaleIPs': ['fd7a::1', '100.64.0.1']}, 'Peer': {'k': {'Online': True}}}
+        found = self.extras(return_value=mock.Mock(stdout=json.dumps(status), returncode=0))['tailscale']
+        self.assertEqual((found['state'], found['address'], found['peers'], found['online']), ('Running', '100.64.0.1', 1, 1))
 
 
 class TimeoutTests(unittest.TestCase):

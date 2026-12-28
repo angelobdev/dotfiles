@@ -532,6 +532,14 @@ class Reader:
             self.windows.pop(address, None)
 
 
+def lines(buffer, chunk):
+    """The whole lines there are once chunk is added to buffer (a bytearray), which keeps the start of the next one."""
+    buffer.extend(chunk)
+    *whole, rest = buffer.split(b'\n')
+    buffer[:] = rest
+    return whole
+
+
 def run():
     modules = gi_modules()
     Atspi, Gio, GLib = modules
@@ -545,17 +553,22 @@ def run():
 
     reader.bus.signal_subscribe(None, BUS, 'WindowRegistered', REGISTRAR, None, Gio.DBusSignalFlags.NONE, on_registered)
 
-    def on_line(channel, condition):
-        line = sys.stdin.readline()
-        if not line:
+    # Straight from the descriptor GLib watches: sys.stdin would keep a second line in its own buffer, where GLib does
+    # not see it, until the next request.
+    buffer = bytearray()
+
+    def on_input(channel, condition):
+        chunk = os.read(sys.stdin.fileno(), 65536)
+        if not chunk:
             loop.quit()
             return False
-        try:
-            reader.handle(json.loads(line))
-        except Exception as error:  # noqa: BLE001
-            reader.emit({'error': str(error)})
+        for line in lines(buffer, chunk):
+            try:
+                reader.handle(json.loads(line))
+            except Exception as error:  # noqa: BLE001
+                reader.emit({'error': str(error)})
         return True
 
-    GLib.io_add_watch(GLib.IOChannel.unix_new(sys.stdin.fileno()), GLib.PRIORITY_DEFAULT, GLib.IOCondition.IN | GLib.IOCondition.HUP, on_line)
+    GLib.io_add_watch(GLib.IOChannel.unix_new(sys.stdin.fileno()), GLib.PRIORITY_DEFAULT, GLib.IOCondition.IN | GLib.IOCondition.HUP, on_input)
     loop = GLib.MainLoop()
     loop.run()

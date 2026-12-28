@@ -61,8 +61,12 @@ def run_steps(plan, preview, steps=install_steps.STEPS):
     # or the next uninstall would trust a record that knows only what this run added.
     installing = all(step in install_steps.STEPS for step in steps)
     record = None if preview else install_record.load_record(set_aside=installing)
+    left = {}
     if record and record.get('uninstalled'):
-        record = {}  # A new install after an uninstall starts its own record.
+        # A new install after an uninstall starts its own record, with what the uninstall had to leave: still not the
+        # user's, for the next one to finish.
+        left = {key: record[key] for key in ('packages', 'repos') if isinstance(record.get(key), list)}
+        record = {}
     if record is not None and installing:
         if not install_record.knows_changes(record) and install_undo.desktop_present():
             # Installed before there was a record: what came then is told by the history, or uninstall would miss it.
@@ -71,6 +75,8 @@ def run_steps(plan, preview, steps=install_steps.STEPS):
             # A new install starts in the current form: the migrations of its version have nothing to move.
             subprocess.run((sys.executable, str(install_paths.REPO / 'shell/.local/libexec/desktop/migrations.py'), 'mark-all'),
                            check=False)
+        for key, values in left.items():
+            install_record.keep(record, key, values)
         # Only a whole install says the profiles are installed.
         if tuple(steps) == install_steps.STEPS:
             install_record.keep(record, 'profiles', plan.profiles)

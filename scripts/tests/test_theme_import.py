@@ -9,6 +9,7 @@ from unittest import mock
 
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / 'shell/.local/libexec/desktop'))
+from common import lock_held  # noqa: E402
 import theme_core  # noqa: E402
 import theme_import  # noqa: E402
 import theme_paths  # noqa: E402
@@ -102,6 +103,19 @@ class ImportTests(unittest.TestCase):
         self.assertEqual(theme_import.install(self.source()), 'tokyo-night')
         theme_import.remove('tokyo-night')
         self.assertFalse(target.exists())
+
+    def test_only_the_writing_holds_the_lock_of_the_theme_commands(self):
+        seen = []
+
+        def watched(name, function):
+            def call(*args, **kwargs):
+                seen.append((name, lock_held(theme_paths.STATE / '.lock')))
+                return function(*args, **kwargs)
+            return mock.patch.object(theme_import, name, call)
+        with watched('fetch', lambda url, folder: self.source()), watched('write_atomic', theme_import.write_atomic):
+            theme_import.install('https://example.com/omarchy-tokyo-night-theme')
+        self.assertEqual(seen, [('fetch', False), ('write_atomic', True), ('write_atomic', True)])
+        self.assertFalse(lock_held(theme_paths.STATE / '.lock'))
 
     def test_a_theme_of_your_own_is_neither_replaced_nor_removed(self):
         own = self.root / 'config/themes/tokyo-night'

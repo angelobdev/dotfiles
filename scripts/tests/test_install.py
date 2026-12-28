@@ -10,6 +10,7 @@ import json
 import os
 from pathlib import Path
 import platform
+import shutil
 import subprocess
 import sys
 import tarfile
@@ -873,6 +874,20 @@ class UninstallTests(unittest.TestCase):
             install_run.run_steps(plan(fake_distro()), False)
         self.assertNotIn('uninstalled', install_record.load_record())
 
+    def test_a_new_install_still_knows_what_the_uninstall_left(self):
+        self.system(True)
+        install_record.save_record({'uninstalled': True, 'version': 1, 'packages': ['left'], 'repos': ['two']})
+        with mock.patch('subprocess.run') as run:
+            install_run.run_steps(plan(fake_distro()), False)
+        record = install_record.load_record()
+        self.assertNotIn('uninstalled', record)
+        self.assertEqual(record['packages'][0], 'left')
+        self.assertEqual(record['repos'][0], 'two')
+        # A record that starts again, not one from before: the migrations are marked, nothing comes from the history.
+        self.assertNotIn('reconstructed', record)
+        self.assertTrue([call for call in run.call_args_list if 'mark-all' in call.args[0]])
+        self.assertIn('left', install_undo.uninstall_plan(plan(fake_distro())).record['packages'])
+
     def test_the_order_keeps_the_system_usable(self):
         titles = [step.title for step in install_undo.UNSTEPS]
         # PAM and the login shell before the packages they point at; stow while it is installed.
@@ -1641,6 +1656,57 @@ class ArchiveTests(unittest.TestCase):
         self.apply()
         self.assertEqual((self.home / '.local/bin/hc').read_text(), 'another hc')
         self.assertEqual(self.plan.record['archives'], ['.local/bin/herdr-core'])
+
+    def test_an_install_that_stopped_halfway_is_finished_by_the_next(self):
+        # Ctrl+C at each move, link and rename of an install: the next run has work to do, and finishes it.
+        made = ['.local/bin/hc', '.local/bin/herdr-app', '.local/bin/herdr-core', '.local/share/applications/herdr-app.desktop',
+                '.local/share/herdr-app/herdr-app', '.local/share/herdr-app/herdr-app.svg',
+                '.local/share/icons/hicolor/scalable/apps/herdr-app.svg']
+        home = self.home
+        stops = 0
+        for number, (owner, name, last) in enumerate([(shutil, 'move', False), (Path, 'symlink_to', False), (Path, 'symlink_to', True),
+                                                      (Path, 'write_text', False), (Path, 'replace', False), (Path, 'replace', True)]):
+            for after in (False, True):
+                with self.subTest(name=name, last=last, after=after):
+                    self.home = home / f'{number}{after}'
+                    self.home.mkdir()
+                    Path.home.return_value = self.home
+                    self.plan.record.clear()
+                    original, calls = getattr(owner, name), []
+
+                    def stop(*args, **kwargs):
+                        calls.append(args)
+                        # The archive of the app makes two links and renames twice: stop at the first or at the second.
+                        if len(calls) < (2 if last else 1):
+                            return original(*args, **kwargs)
+                        if after:
+                            original(*args, **kwargs)
+                        raise KeyboardInterrupt
+                    with mock.patch.object(owner, name, stop), self.assertRaises(KeyboardInterrupt):
+                        items = ['herdr-app 0.1.13']
+                        install_steps.archives_remember(self.plan, items, self.plan.record)
+                        install_steps.archives_apply(self.plan, items)
+                    stops += 1
+                    finished = name == 'replace' and last and after
+                    self.assertEqual('herdr-app 0.1.13' in install_steps.archives_pending(self.plan), not finished)
+                    self.apply()
+                    self.assertEqual(install_steps.archives_pending(self.plan), [])
+                    self.assertEqual(sorted(str(path.relative_to(self.home)) for path in self.home.rglob('*') if path.is_file()), made)
+                    # Uninstall takes what either run made.
+                    install_undo.unarchives_apply(self.plan, install_undo.unarchives_pending(self.plan))
+                    self.assertEqual([path for path in self.home.rglob('*') if not path.is_dir()], [])
+        self.assertEqual(stops, 12)
+
+    def test_a_program_that_updated_itself_is_left_as_it_is(self):
+        self.apply()
+        core, app = self.home / '.local/bin/herdr-core', self.home / '.local/share/herdr-app'
+        core.write_text('newer')
+        (app / 'herdr-app.svg').rename(app / 'icon.svg')
+        (self.home / '.local/share/applications/herdr-app.desktop').unlink()
+        # Neither the icon it no longer has nor the launcher entry the user removed brings the installer back.
+        self.assertEqual(install_steps.archives_pending(self.plan), [])
+        self.apply()
+        self.assertEqual(core.read_text(), 'newer')
 
     def test_a_download_that_does_not_match_installs_nothing(self):
         self.items[0]['sha256']['x86_64'] = '1' * 64

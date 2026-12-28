@@ -176,13 +176,31 @@ Singleton {
     function saveItem(item) {
         if (!item)
             return;
-        runAction(["python3", helper, "save", JSON.stringify(item)]);
+        change(["save", JSON.stringify(item)]);
     }
 
     function removeItem(idOrUrl) {
         if (!idOrUrl)
             return;
-        runAction(["python3", helper, "remove", String(idOrUrl)]);
+        change(["remove", String(idOrUrl)]);
+    }
+
+    // Pins and unpins run one after another, apart from what plays: runAction ends the action it replaces, and a pin
+    // ended before it wrote is lost.
+    property var changes: []
+    function change(args) {
+        changes = changes.concat([args]);
+        if (!saveProc.running) {
+            error = "";
+            nextChange();
+        }
+    }
+    function nextChange() {
+        if (changes.length === 0)
+            return;
+        saveProc.command = ["python3", helper].concat(changes[0]);
+        changes = changes.slice(1);
+        saveProc.running = true;
     }
 
     function search(query, mode) {
@@ -257,13 +275,34 @@ Singleton {
             if (out) {
                 try {
                     const parsed = JSON.parse(out);
-                    if (Array.isArray(parsed.saved))
-                        root.saved = parsed.saved;
-                    else if ("active" in parsed)
+                    if ("active" in parsed)
                         root.applyStateObj(parsed);
                 } catch (e) {}
             }
             stateFile.reload();
+        }
+    }
+
+    Process {
+        id: saveProc
+        stdout: StdioCollector {
+            id: saveOut
+        }
+        stderr: StdioCollector {
+            id: saveErr
+        }
+        onExited: code => {
+            if (code !== 0) {
+                root.error = saveErr.text.trim();
+            } else {
+                try {
+                    const parsed = JSON.parse(saveOut.text);
+                    if (Array.isArray(parsed.saved))
+                        root.saved = parsed.saved;
+                } catch (e) {}
+            }
+            // After a failure too: the pins still waiting are other clicks.
+            root.nextChange();
         }
     }
 
