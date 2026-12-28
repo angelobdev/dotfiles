@@ -4,6 +4,7 @@ import Quickshell
 import Quickshell.Io
 import ".."
 import "../osk/KeyScore.js" as KeyScore
+import "KeyboardModel.js" as KeyboardModel
 
 // The on-screen keyboard: what it shows (osk/layouts/<layout>.json) and what it types, through osk.py, a
 // virtual keyboard with the keymap of the physical one. Docked or floating and the extra row are saved.
@@ -56,11 +57,11 @@ Singleton {
     // Words that finish the one being typed, likeliest first.
     property var suggestions: []
     // The field has to be one the prediction may look at: never a password, a terminal, a URL or the lock screen.
-    readonly property bool fieldOpen: Config.oskPrediction && shown && !locked && ["", "normal", "alpha", "name"].includes(purpose)
+    readonly property bool fieldOpen: Config.oskPrediction && shown && !locked && KeyboardModel.predictable(purpose)
     readonly property bool predicting: fieldOpen && page === "letters"
     // Teaching takes more: the field has to say what it is. One that says nothing could be anything.
     readonly property bool learning: Config.oskLearning && fieldOpen && purpose !== ""
-    // Offsets of touches from the centre of their letter, as running totals.
+    // Offsets of touches from the centre of their letter, as running totals (KeyboardModel.touched).
     property var touchTotals: {
         try {
             return JSON.parse(SessionState.oskTouch);
@@ -81,19 +82,7 @@ Singleton {
         })
     // The emoji page has no rows: KeyboardView draws its grid in their place, as tall as the letters.
     readonly property var rows: layout.pages[page] ?? []
-    // Every letter by its label, the accented ones too, with Backspace and Space by their action.
-    readonly property var letterKeys: {
-        const found = {};
-        for (const row of layout.pages.letters ?? []) {
-            for (const key of row.keys)
-                found[key.label ?? key.action] = key;
-        }
-        for (const variants of Object.values(layout.accents ?? {})) {
-            for (const key of variants)
-                found[key.label] = key;
-        }
-        return found;
-    }
+    readonly property var letterKeys: KeyboardModel.letterKeys(layout)
     property bool ready: false
     // A full-screen layer that maps over a shown keyboard (a panel, a password prompt) asks for it to be
     // mapped again on top (KeyboardWindow).
@@ -108,11 +97,12 @@ Singleton {
             setLocked(action === "locked");
             return true;
         }
-        if (!["show", "hide", "toggle", "float", "dock"].includes(action))
+        const next = KeyboardModel.shown(action, shown);
+        if (next === undefined)
             return false;
         if (action === "float" || action === "dock")
             setFloating(action === "float");
-        setShown(action !== "hide" && (action !== "toggle" || !shown));
+        setShown(next);
         return true;
     }
     function setShown(value) {
@@ -209,31 +199,11 @@ Singleton {
     function noteTouch(dx, dy) {
         if (!Config.oskTouchStats || !predicting)
             return;
-        const totals = touchTotals;
-        touchTotals = {
-            count: totals.count + 1,
-            x: totals.x + dx,
-            y: totals.y + dy,
-            xx: totals.xx + dx * dx,
-            yy: totals.yy + dy * dy
-        };
+        touchTotals = KeyboardModel.touched(touchTotals, dx, dy);
         saveTouch.start();
     }
-    // Pixels: the mean offset of a touch and how far touches spread around it.
     function touchSpread() {
-        const t = touchTotals;
-        if (t.count === 0)
-            return {
-                count: 0
-            };
-        const spread = (sum, squares) => Math.sqrt(Math.max(0, squares / t.count - (sum / t.count) ** 2));
-        return {
-            count: t.count,
-            meanX: t.x / t.count,
-            meanY: t.y / t.count,
-            spreadX: spread(t.x, t.xx),
-            spreadY: spread(t.y, t.yy)
-        };
+        return KeyboardModel.spread(touchTotals);
     }
     // Space goes down with the finger and up with it, like a physical key: held, the app sees it repeat,
     // which is how Claude Code tells its hold-to-talk Space from a typed one.
@@ -253,21 +223,10 @@ Singleton {
     }
     // A key of the layout: shift and the one-shot modifiers apply to it, then reset.
     function type(key) {
-        let mods = key.mods ?? 0;
-        if (!key.mods && shift > 0 && (key.shift || /^[a-z]$/.test(key.label ?? "")))
-            mods |= 1;
-        if (ctrl)
-            mods |= 4;
-        if (alt)
-            mods |= 8;
-        send(key.code, mods);
-        // A word counts once it is finished. Moving away with an arrow or a shortcut says nothing about it.
-        if (key.action === "enter" || /^[.,;:!?)]$/.test(key.label ?? ""))
+        send(key.code, KeyboardModel.mods(key, shift, ctrl, alt));
+        if (KeyboardModel.finishes(key))
             learn(word);
-        if (key.action === "backspace")
-            setWord(word.slice(0, -1));
-        else
-            setWord(!ctrl && !alt && /^[a-zàèéìòù]$/.test(key.label ?? "") ? word + key.label : "");
+        setWord(KeyboardModel.word(word, key, ctrl, alt));
         accents = [];
         if (shift === 1)
             shift = 0;
@@ -275,8 +234,7 @@ Singleton {
         alt = false;
     }
     function shiftTapped() {
-        // A second tap while shift is on for one key locks it; a tap on a lock releases it.
-        shift = shift === 0 ? 1 : shift === 1 && shiftTimer.running ? 2 : 0;
+        shift = KeyboardModel.tappedShift(shift, shiftTimer.running);
         shiftTimer.restart();
     }
     function longPress(key) {
@@ -311,7 +269,7 @@ Singleton {
             autoShown = true;
         }
         if (autoShown)
-            page = ["digits", "number", "phone", "pin"].includes(fieldPurpose) ? "symbols" : "letters";
+            page = KeyboardModel.pageFor(fieldPurpose);
     }
     function focusOut() {
         purpose = "";

@@ -4,6 +4,7 @@ import Quickshell
 import Quickshell.Io
 import ".."
 import "BindKeys.js" as BindKeys
+import "HyprSettingsModel.js" as HyprSettingsModel
 import "DeviceNames.js" as DeviceNames
 
 // Hyprland settings chosen in Settings: the keyboard layout, personal shortcuts, the language of the assistant, the
@@ -13,15 +14,15 @@ import "DeviceNames.js" as DeviceNames
 // Hyprland reloads it on its own.
 Singleton {
     id: root
-    readonly property var current: (Config.user.hyprland && typeof Config.user.hyprland === "object" && !Array.isArray(Config.user.hyprland)) ? Config.user.hyprland : ({})
+    readonly property var current: HyprSettingsModel.object(Config.user.hyprland)
     readonly property string layout: current.keyboard?.layout ?? ""
     readonly property string variant: current.keyboard?.variant ?? ""
     readonly property string language: current.assistantLanguage ?? ""
     readonly property var binds: Array.isArray(current.binds) ? current.binds : []
     // Per monitor name: { mode, position, scale } as chosen in Settings → Displays.
-    readonly property var monitors: (current.monitors && typeof current.monitors === "object" && !Array.isArray(current.monitors)) ? current.monitors : ({})
+    readonly property var monitors: HyprSettingsModel.object(current.monitors)
     // The options of Settings → Mouse & Touchpad that differ from config/input.lua, by SettingsSchema.js key.
-    readonly property var pointer: (current.pointer && typeof current.pointer === "object" && !Array.isArray(current.pointer)) ? current.pointer : ({})
+    readonly property var pointer: HyprSettingsModel.object(current.pointer)
     // A touchpad is connected (hyprctl devices, read by readDevices()): Settings shows its options.
     property bool hasTouchpad: false
     // What hyprsettings.py left out as not valid, by name (keyboard, assistantLanguage, binds.N).
@@ -38,33 +39,17 @@ Singleton {
     function takenBy(keys, description) {
         return BindKeys.takenBy(taken, keys, description);
     }
-    // The same checks as hyprsettings.py, so a field can say what is wrong before it is saved.
     function validLayout(text) {
-        return /^[a-z]{2,8}(,[a-z]{2,8})*$/.test(text);
+        return HyprSettingsModel.validLayout(text);
     }
     function validVariant(text) {
-        return /^[a-z0-9_-]*(,[a-z0-9_-]*)*$/.test(text);
+        return HyprSettingsModel.validVariant(text);
     }
     function validKeys(text) {
         return BindKeys.valid(text);
     }
-    // Empty parts drop out, so a cleared setting leaves no trace in shell.json.
     function save(next) {
-        const cleaned = {};
-        const keyboard = next.keyboard ?? {};
-        if ((keyboard.layout ?? "") !== "")
-            cleaned.keyboard = {
-                layout: keyboard.layout,
-                variant: keyboard.variant ?? ""
-            };
-        if ((next.assistantLanguage ?? "") !== "")
-            cleaned.assistantLanguage = next.assistantLanguage;
-        if ((next.binds ?? []).length > 0)
-            cleaned.binds = next.binds;
-        if (Object.keys(next.monitors ?? {}).length > 0)
-            cleaned.monitors = next.monitors;
-        if (Object.keys(next.pointer ?? {}).length > 0)
-            cleaned.pointer = next.pointer;
+        const cleaned = HyprSettingsModel.cleaned(next);
         if (!Config.set("hyprland", cleaned, {})) {
             error = I18n.tr("settings.unreadable", [Config.directory + "/shell.json"]);
             return;
@@ -89,14 +74,7 @@ Singleton {
     }
     // A monitor's settings, or null to give it back to its own rules.
     function setMonitor(name, fields) {
-        const monitors = Object.assign({}, current.monitors ?? {});
-        if (fields)
-            monitors[name] = fields;
-        else
-            delete monitors[name];
-        save(Object.assign({}, current, {
-            monitors: monitors
-        }));
+        setMonitors(HyprSettingsModel.withMonitor(current.monitors ?? {}, name, fields));
     }
     // All monitors at once (the revert of Settings → Displays).
     function setMonitors(monitors) {
@@ -156,15 +134,9 @@ Singleton {
         secondsLeft = 0;
         monitorsReverted();
     }
-    // A pointer option; its default removes it, so shell.json keeps only what was changed.
     function setPointer(key, value, fallback) {
-        const next = Object.assign({}, pointer);
-        if (JSON.stringify(value) === JSON.stringify(fallback))
-            delete next[key];
-        else
-            next[key] = value;
         save(Object.assign({}, current, {
-            pointer: next
+            pointer: HyprSettingsModel.withPointer(pointer, key, value, fallback)
         }));
     }
     // Every pointer option back to its default (Settings → System → Advanced).
@@ -193,11 +165,7 @@ Singleton {
         stdout: StdioCollector {
             onStreamFinished: {
                 try {
-                    root.taken = JSON.parse(text).filter(bind => bind.submap === "" && !bind.mouse).map(bind => ({
-                                mask: bind.modmask,
-                                key: String(bind.key).toLowerCase(),
-                                description: bind.description || bind.key
-                            }));
+                    root.taken = HyprSettingsModel.taken(JSON.parse(text));
                 } catch (failure) {
                     root.taken = [];
                 }

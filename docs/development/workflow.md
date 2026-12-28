@@ -42,6 +42,16 @@ The running desktop reads files through symlinks into this repository:
 3. Behavior or visual changes: describe what was verified physically versus in isolation, and record it in `docs/development/verification-log.md`.
 4. Never leave test state behind (temporary preloads, debug ports, test symlinks, fake devices).
 
+## Tests of the services
+
+`scripts/tests/test_services.py` runs the real files of `quickshell/.config/quickshell/desktop/services/` offscreen, in a copy of the shell where stand-ins take the place of Quickshell and of the session (`scripts/tests/services/`):
+
+- `run_*.qml` are the tests. `Stand.process("text")` is the program with that text in its command: `answer(output, code, errors)` ends it, `say(line)` is a line of one that keeps running, `written` is what it was told. `Stand.file("name.json")` is a file the service reads, `Stand.took("text")` counts the detached commands. Nothing runs and no file is read.
+- `Quickshell/` holds the stand-ins of its modules, only what these services use; `desktop/` the ones of `Config`, `I18n` and the services that are not under test.
+- To test one more service, add it to `SERVICES` and write a `run_*.qml`; a missing stand-in shows as an import that fails.
+
+An exception in a handler or a binding loop fails the test, though Qt only warns about it. `DESKTOP_QML=DIR` runs the same tests on another copy of the shell, such as the one before a refactor. The same file checks that every function QML calls on a `.js` library exists.
+
 ## Reporting
 
 Keep cleanups and behavior changes apart. When a fix would change behavior (even a bug fix), propose it with evidence and let the owner decide; add accepted-but-pending items to `docs/development/roadmap.md`.

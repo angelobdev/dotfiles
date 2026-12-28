@@ -5,6 +5,7 @@ import Quickshell.Io
 import Quickshell.Services.Notifications
 import ".."
 import "../notifications/NotificationDeck.js" as NotificationDeck
+import "NoticesModel.js" as NoticesModel
 
 Singleton {
     id: root
@@ -60,45 +61,13 @@ Singleton {
     }
     // Saved copies of live notifications, held until reconcile().
     property var pendingCopies: []
-    // Older files (and the reloads before this check) hold the same notification more than once.
-    function unique(entries) {
-        const seen = {};
-        return entries.filter(entry => {
-            const key = [entry.time, entry.appName, entry.summary, entry.body].join("\u0001");
-            if (seen[key])
-                return false;
-            seen[key] = true;
-            return true;
-        });
-    }
     // A copy still live after a config reload is dropped and gives back its arrival time; one that is not
-    // was live in a Quickshell process that has gone (a restart) and joins the archive. Ids restart at 1
-    // in every process, so a copy matches on content as well. Saving waits for this, or it would drop the
-    // copies still held.
+    // was live in a Quickshell process that has gone (a restart) and joins the archive. Saving waits for this, or it
+    // would drop the copies still held.
     function reconcile() {
-        const live = server.trackedNotifications.values;
-        const arrivedTimes = Object.assign({}, arrived);
-        const gone = [];
-        const kept = {};
-        const key = entry => [entry.time, entry.appName, entry.summary, entry.body].join("\u0001");
-        for (const copy of pendingCopies) {
-            const n = live.find(item => item.id === copy.source && (item.appName ?? "") === copy.appName && (item.summary ?? "") === copy.summary && (item.body ?? "") === copy.body);
-            if (n) {
-                if (arrivedTimes[n.id] === undefined)
-                    arrivedTimes[n.id] = copy.time;
-                kept[key(copy)] = true;
-            } else {
-                gone.push(Object.assign({}, copy, {
-                    id: "archived-" + copy.time + "-" + copy.source,
-                    live: false,
-                    archived: true,
-                    actions: []
-                }));
-            }
-        }
-        arrived = arrivedTimes;
-        // Earlier reloads archived copies of notifications that are still live; those go too.
-        archived = unique(gone.concat(archived)).filter(entry => !kept[key(entry)]).sort((a, b) => b.time - a.time).slice(0, historyLimit);
+        const next = NoticesModel.reconciled(pendingCopies, server.trackedNotifications.values, arrived, archived, historyLimit);
+        arrived = next.arrived;
+        archived = next.archived;
         pendingCopies = [];
         historyLoaded = true;
         saveHistory.restart();
@@ -108,52 +77,19 @@ Singleton {
         interval: 1500
         onTriggered: root.reconcile()
     }
-    function archive(n) {
-        const time = arrived[n.id] ?? Date.now();
-        // Icons served by the notification itself (image://) do not survive the server.
-        const icon = n.appIcon && !n.appIcon.startsWith("image:") ? n.appIcon : "";
-        return {
-            id: "archived-" + time + "-" + n.id,
-            source: n.id,
-            archived: true,
-            appName: n.appName ?? "",
-            appIcon: icon,
-            desktopEntry: n.desktopEntry ?? "",
-            summary: n.summary ?? "",
-            body: n.body ?? "",
-            time: time,
-            actions: []
-        };
-    }
     onLiveCountChanged: saveHistory.restart()
     Timer {
         id: saveHistory
         interval: 500
         onTriggered: {
-            // Only live notifications need their arrival time (archive() reads it): the rest go, or the map, copied
-            // at every arrival, would grow for the whole session.
-            const kept = {};
-            for (const n of server.trackedNotifications.values)
-                if (root.arrived[n.id] !== undefined)
-                    kept[n.id] = root.arrived[n.id];
-            if (Object.keys(kept).length !== Object.keys(root.arrived).length)
-                root.arrived = kept;
+            const live = server.trackedNotifications.values;
+            const arrived = NoticesModel.arrivals(root.arrived, live);
+            if (arrived !== root.arrived)
+                root.arrived = arrived;
             // Until the file has been read, saving would replace the history with an empty one.
             if (!root.historyLoaded)
                 return;
-            const live = server.trackedNotifications.values.slice().reverse().map(n => Object.assign(root.archive(n), {
-                        live: true
-                    }));
-            history.entries = live.concat(root.archived).slice(0, root.historyLimit).map(entry => ({
-                        live: entry.live === true,
-                        source: entry.source,
-                        appName: entry.appName,
-                        appIcon: entry.appIcon,
-                        desktopEntry: entry.desktopEntry,
-                        summary: entry.summary,
-                        body: entry.body,
-                        time: entry.time
-                    }));
+            history.entries = NoticesModel.saved(live, root.arrived, root.archived, Date.now(), root.historyLimit);
             historyFile.writeAdapter();
         }
     }
@@ -167,17 +103,11 @@ Singleton {
             property var entries: []
         }
         onLoaded: {
-            const now = Date.now();
-            const entries = Array.from(history.entries ?? []).filter(entry => entry && typeof entry.time === "number" && now - entry.time < root.historyAge);
             // Saved copies of live notifications wait until the server has restored those (a config reload
             // keeps them, but they arrive after this file): see reconcile().
-            root.pendingCopies = entries.filter(entry => entry.live === true);
-            root.archived = root.unique(entries.filter(entry => entry.live !== true)).map((entry, index) => Object.assign({}, entry, {
-                    id: "archived-" + entry.time + "-" + index,
-                    live: false,
-                    archived: true,
-                    actions: []
-                }));
+            const saved = NoticesModel.restored(Array.from(history.entries ?? []), Date.now(), root.historyAge);
+            root.pendingCopies = saved.copies;
+            root.archived = saved.archived;
             reconcileTimer.start();
         }
         onLoadFailed: {

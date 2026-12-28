@@ -1670,4 +1670,5 @@ Asked by the user: retake every README picture, checking what each one showed, a
 - Radio (#338), `test_radio.py` on temporary files: a pin or an unpin leaves in `radio.json` what cannot be played now or is not understood, and the file is listed again when it is back. Not tried with a real disk or in the panel.
 - Contrast computed for every shipped theme: danger and accent as text at 4.5:1 or more, the focus ring at 3:1 or more; Glass over a white window with Hyprland's own blur.
 - Components and services (`ActionButton`, `ToggleTile`, `PopupMenu`, the password prompt, the power menu, the notification center, `Keyboard`, `Radio`, `Store`) offscreen, with stand-ins around them.
+- Services (#335): the same tests pass on the services of v2.4.1 and on the ones that take their decisions from the new libraries. 33 deliberate bugs in those: 30 noticed at first, the other three after more cases.
 - Not tried: the list under this review in the [roadmap](roadmap.md), the restarts of the helpers, the global menu with real apps, a real firewalld, a real agent installer.

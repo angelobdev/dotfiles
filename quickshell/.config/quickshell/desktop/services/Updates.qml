@@ -3,6 +3,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import "JobRecord.js" as JobRecord
+import "UpdatesModel.js" as UpdatesModel
 import ".."
 
 // Available updates: updates.py check (desktop-updates.timer 5 minutes after login and every 6 hours, or Check
@@ -19,40 +20,22 @@ Singleton {
     readonly property var packages: Array.isArray(data.packages) ? data.packages : []
     readonly property var flatpaks: Array.isArray(data.flatpaks) ? data.flatpaks : []
     // Devices with a newer firmware (fwupd): {name, version, current}.
-    readonly property var firmware: Array.isArray(data.firmware) ? data.firmware.filter(item => item && typeof item === "object") : []
+    readonly property var firmware: UpdatesModel.objects(data.firmware)
     // The id of this boot (/proc/sys/kernel/random/boot_id), empty until read.
     property string boot: ""
     // What an update left running in its old version (updates.py restart_state): kernel, system, compositor, firmware.
-    // Only the state found in this boot: the one saved before a reboot is done with, until the next check.
-    readonly property bool restartCurrent: !!data.restart && typeof data.restart.boot === "string" && boot !== "" && data.restart.boot === boot
-    readonly property var restartReasons: restartCurrent && Array.isArray(data.restart.reasons) ? data.restart.reasons.filter(reason => typeof reason === "string") : []
+    readonly property var restartReasons: UpdatesModel.restartReasons(data, boot)
     readonly property bool restartNeeded: restartReasons.length > 0
     // The repository against its upstream branch: {upstream, head, behind, ahead, dirty, commits, refused}, or {}.
-    readonly property var repository: data.repository && typeof data.repository === "object" && !Array.isArray(data.repository) ? data.repository : ({})
-    readonly property int behind: Number.isInteger(repository.behind) && repository.behind > 0 ? repository.behind : 0
-    readonly property var commits: Array.isArray(repository.commits) ? repository.commits.filter(commit => commit && typeof commit === "object") : []
+    readonly property var repository: UpdatesModel.repository(data)
+    readonly property int behind: UpdatesModel.behind(repository)
+    readonly property var commits: UpdatesModel.objects(repository.commits)
     readonly property int count: packages.length + flatpaks.length + firmware.length + (behind > 0 ? 1 : 0)
     // Hyprland is among them: the plugins need rebuilding after the update and a new login.
     readonly property bool compositor: data.compositor === true
     readonly property var errors: Array.isArray(data.errors) ? data.errors : []
     readonly property real checked: (data.checked ?? 0) * 1000
     readonly property bool checking: checker.running
-    function parse(text) {
-        try {
-            const value = JSON.parse(text);
-            return value && typeof value === "object" ? value : {};
-        } catch (failure) {
-            return {};
-        }
-    }
-    function names(value) {
-        // Guarded like the properties above: a malformed file must not stop onLoaded before data is updated.
-        const list = items => Array.isArray(items) ? items.filter(item => item && typeof item === "object") : [];
-        const repository = value.repository && typeof value.repository === "object" ? value.repository : {};
-        // The repository by the commit its upstream is at: new commits are a new update.
-        const pull = Number.isInteger(repository.behind) && repository.behind > 0 ? ["repository " + repository.head] : [];
-        return list(value.packages).map(p => p.name + " " + p.version).concat(list(value.flatpaks).map(f => f.id + " " + f.version), list(value.firmware).map(f => "firmware " + f.name + " " + f.version), pull);
-    }
     function check() {
         if (!checker.running)
             checker.running = true;
@@ -65,9 +48,9 @@ Singleton {
     property real requested: 0
     readonly property bool applying: applyState.running === true
     // Why the new release may not be installed (channel.py verify): "unsigned", "verifier", or "" when it may.
-    readonly property string refused: behind > 0 && typeof repository.refused === "string" ? repository.refused : ""
+    readonly property string refused: UpdatesModel.refused(repository)
     // The repository can be fast-forwarded: behind its upstream, with nothing of its own and no local changes.
-    readonly property bool pullable: behind > 0 && !(repository.ahead > 0) && repository.dirty !== true && refused === ""
+    readonly property bool pullable: UpdatesModel.pullable(repository)
     function apply(keys) {
         if (applying || keys.length === 0)
             return;
@@ -85,11 +68,9 @@ Singleton {
             applyReader.running = true;
     }
     function announce(next) {
-        const before = names(data);
-        const added = names(next).filter(name => !before.includes(name));
-        if (added.length === 0)
+        if (UpdatesModel.added(data, next).length === 0)
             return;
-        const total = names(next).length;
+        const total = UpdatesModel.names(next).length;
         notifier.title = I18n.plural("updates.notice.one", "updates.notice.other", total);
         notifier.body = I18n.tr(next.compositor ? "updates.compositor" : "updates.noticeBody");
         notifier.running = false;
@@ -111,7 +92,7 @@ Singleton {
         command: [root.wrapper, "apply-status"]
         stdout: StdioCollector {
             onStreamFinished: {
-                const value = root.parse(text);
+                const value = UpdatesModel.parse(text);
                 // Not the file of an earlier apply over the one just started (unless it never started), as Job.qml.
                 if (JobRecord.stale(value, root.requested, Date.now() / 1000))
                     return;
@@ -154,7 +135,7 @@ Singleton {
         printErrors: false
         onFileChanged: reload()
         onLoaded: {
-            const next = root.parse(text());
+            const next = UpdatesModel.parse(text());
             if (root.loaded)
                 root.announce(next);
             root.data = next;

@@ -5,6 +5,7 @@ import Quickshell.Hyprland
 import Quickshell.Io
 import Quickshell.Services.Pipewire
 import ".."
+import "PrivacyModel.js" as PrivacyModel
 
 // What is listening or watching right now, for the privacy indicator of the bar: apps recording audio
 // (PipeWire capture streams), processes with a camera open (privacy.py; PipeWire itself stands for the apps
@@ -20,19 +21,12 @@ Singleton {
     property bool screencast: false
     readonly property var shareStreams: Pipewire.nodes.values.filter(n => (n.name ?? "").startsWith("xdph-streaming-"))
     readonly property bool sharing: screencast || shareStreams.length > 0
-    readonly property var microphoneApps: unique(recorders.map(n => appName(n)))
-    readonly property var cameraApps: unique(Array.from(cameraHolders).reduce((names, name) => names.concat(name === "pipewire" || name === "wireplumber" ? videoStreams.map(n => appName(n)) : [name]), []))
+    readonly property var microphoneApps: PrivacyModel.unique(recorders.map(n => PrivacyModel.appName(n)))
+    readonly property var cameraApps: PrivacyModel.cameraApps(Array.from(cameraHolders), videoStreams)
     readonly property bool microphone: recorders.length > 0
     readonly property bool camera: cameraHolders.length > 0
     readonly property bool active: microphone || camera || sharing
 
-    function appName(node) {
-        const properties = node?.properties ?? {};
-        return properties["application.name"] || node?.description || node?.name || "";
-    }
-    function unique(names) {
-        return names.filter((name, index) => name !== "" && names.indexOf(name) === index);
-    }
     PwObjectTracker {
         objects: root.recorders.concat(root.videoStreams)
     }

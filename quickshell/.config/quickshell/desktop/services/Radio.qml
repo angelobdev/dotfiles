@@ -3,6 +3,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import ".."
+import "RadioModel.js" as RadioModel
 
 // Radio & music (radio.py): the stations and categories, the saved items, YouTube search, and the own mpv of the radio,
 // which plays sound only. The state file follows play and stop; while the panel is open, status reads the title and
@@ -49,17 +50,7 @@ Singleton {
             resetState();
             return;
         }
-        active = Boolean(s.active);
-        playing = Boolean(s.playing);
-        paused = Boolean(s.paused);
-        stationId = s.stationId || "";
-        title = s.title || "";
-        stationTitle = s.stationTitle || "";
-        subtitle = s.subtitle || "";
-        url = s.url || "";
-        kind = s.kind || "";
-        position = Number(s.position) || 0;
-        item = s.item || s.url || "";
+        take(RadioModel.state(s));
         // mpv moved to another item (a playlist, a skip): the picture follows.
         if (videoOpen && videoItem !== "" && item !== "" && item !== videoItem && !videoProc.running)
             openVideo();
@@ -68,29 +59,25 @@ Singleton {
     }
 
     function applyStateText(raw) {
-        if (!raw || raw.trim() === "") {
-            resetState();
-            return;
-        }
-        try {
-            applyStateObj(JSON.parse(raw));
-        } catch (e) {
-            resetState();
-        }
+        applyStateObj(RadioModel.parse(raw));
     }
 
     function resetState() {
-        active = false;
-        playing = false;
-        paused = false;
-        stationId = "";
-        title = "";
-        stationTitle = "";
-        subtitle = "";
-        url = "";
-        kind = "";
-        position = 0;
-        item = "";
+        take(RadioModel.state(null));
+    }
+
+    function take(state) {
+        active = state.active;
+        playing = state.playing;
+        paused = state.paused;
+        stationId = state.stationId;
+        title = state.title;
+        stationTitle = state.stationTitle;
+        subtitle = state.subtitle;
+        url = state.url;
+        kind = state.kind;
+        position = state.position;
+        item = state.item;
     }
 
     function refresh() {
@@ -99,14 +86,7 @@ Singleton {
     }
 
     function isSaved(targetUrl) {
-        if (!targetUrl)
-            return false;
-        const norm = targetUrl.replace(/\/+$/, "");
-        for (const item of saved) {
-            if (item.url === targetUrl || item.id === targetUrl || (item.url && item.url.replace(/\/+$/, "") === norm))
-                return true;
-        }
-        return false;
+        return RadioModel.isSaved(saved, targetUrl);
     }
 
     function play(itemOrId) {

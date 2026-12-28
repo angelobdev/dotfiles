@@ -3,6 +3,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import ".."
+import "TabletModel.js" as TabletModel
 
 // The 2-in-1 posture and the rotation that follows it. Hyprland reports the tablet mode switch through
 // desktop-shell; the accelerometer is read only in tablet mode, and leaving it puts the internal display
@@ -36,6 +37,7 @@ Singleton {
     property bool rotationLoaded: false
     readonly property bool ready: postureLoaded && rotationLoaded
     onReadyChanged: rotate()
+    // Here, not in TabletModel.js: transform follows this, so reading it when not locked is a binding loop.
     readonly property int wanted: !active ? 0 : locked ? transform : sensed
     // A new tablet session starts upright until the sensor reports, not in the last orientation of the
     // previous one (which flipped twice on entry).
@@ -115,17 +117,10 @@ Singleton {
                 } catch (failure) {
                     return;
                 }
-                const known = root.monitorTransforms;
-                const seen = {};
-                const turned = [];
-                for (const monitor of monitors) {
-                    seen[monitor.name] = monitor.transform;
-                    if (known[monitor.name] !== undefined && known[monitor.name] !== monitor.transform)
-                        turned.push(monitor.name);
-                }
-                root.monitorTransforms = seen;
-                if (turned.length > 0) {
-                    root.remapping = turned;
+                const next = TabletModel.turned(root.monitorTransforms, monitors);
+                root.monitorTransforms = next.transforms;
+                if (next.turned.length > 0) {
+                    root.remapping = next.turned;
                     remapEnd.restart();
                 }
             }
@@ -212,8 +207,7 @@ Singleton {
         path: root.stateDir + "/rotation.lua"
         printErrors: false
         onLoaded: {
-            const match = /transform\s*=\s*([0-3])/.exec(text());
-            root.transform = match ? Number(match[1]) : 0;
+            root.transform = TabletModel.saved(text());
             root.sensed = root.transform;
             root.rotationLoaded = true;
         }

@@ -27,3 +27,39 @@ function asked(known, window, now) {
     asked: now,
   });
 }
+
+// { clients: the windows that count, targets: by monitor name, the window whose menu its bar shows }.
+function plan(all, monitors, active) {
+  // A window on a special workspace not shown is the hidden console keeping the focus (Agent.activeWindow).
+  const special = active.workspace?.name ?? "";
+  if (special.startsWith("special:") && !monitors.some((monitor) => monitor.specialWorkspace?.name === special)) active = {};
+  const clients = all.filter((client) => client.mapped !== false && ((client.workspace?.id ?? -1) > 0 || client.address === active.address));
+  const targets = {};
+  for (const monitor of monitors) {
+    let window = null;
+    if (monitor.focused && active.address) window = clients.find((client) => client.address === active.address) ?? null;
+    if (!window) {
+      // Elsewhere, the window last used on the workspace it shows.
+      const shown = clients.filter((client) => client.workspace?.id === monitor.activeWorkspace?.id && client.monitor === monitor.id);
+      shown.sort((a, b) => a.focusHistoryID - b.focusHistoryID);
+      window = shown[0] ?? null;
+    }
+    if (window)
+      targets[monitor.name] = {
+        address: window.address,
+        class: window.class ?? "",
+        title: window.title ?? "",
+        pid: window.pid ?? 0,
+        xwayland: window.xwayland === true,
+        floating: window.floating === true,
+      };
+  }
+  return { clients: clients, targets: targets };
+}
+
+// The menus of the windows still there; the same object when none goes.
+function kept(menus, clients) {
+  const next = {};
+  for (const address in menus) if (clients.some((client) => client.address === address)) next[address] = menus[address];
+  return Object.keys(next).length === Object.keys(menus).length ? menus : next;
+}

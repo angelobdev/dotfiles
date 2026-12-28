@@ -1,0 +1,2 @@
+module StandIns
+singleton Stand 1.0 Stand.qml

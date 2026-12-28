@@ -3,6 +3,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import ".."
+import "CalendarModel.js" as CalendarModel
 
 Singleton {
     id: root
@@ -32,14 +33,10 @@ Singleton {
         deadline.restart();
     }
     function forDay(date) {
-        const first = new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
-        const last = new Date(date.getFullYear(), date.getMonth(), date.getDate() + 1).getTime();
-        return events.filter(e => e.start < last && (e.end > first || e.start >= first)).sort((a, b) => Number(b.allDay) - Number(a.allDay) || a.start - b.start);
+        return CalendarModel.forDay(events, date);
     }
     function hasEvents(date) {
-        const first = new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
-        const last = new Date(date.getFullYear(), date.getMonth(), date.getDate() + 1).getTime();
-        return events.some(e => e.start < last && (e.end > first || e.start >= first));
+        return CalendarModel.hasEvents(events, date);
     }
     function source(uid) {
         return sources.find(s => s.uid === uid);
@@ -57,11 +54,10 @@ Singleton {
                     if (data.error)
                         root.error = data.error;
                     else {
-                        // Keep cached entries for unavailable accounts instead of silently losing them.
-                        const failed = data.sources.filter(s => s.error).map(s => s.uid);
-                        root.events = data.events.concat(root.events.filter(e => failed.includes(e.source)));
+                        const next = CalendarModel.merged(data, root.events);
+                        root.events = next.events;
                         root.sources = data.sources;
-                        root.error = data.sources.filter(s => s.error).map(s => s.name + ": " + s.error).join("\n");
+                        root.error = next.error;
                     }
                 } catch (e) {
                     root.error = I18n.tr("calendar.errors.unavailable");

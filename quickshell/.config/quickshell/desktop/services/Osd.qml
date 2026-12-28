@@ -4,6 +4,7 @@ import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Services.UPower
 import ".."
+import "OsdModel.js" as OsdModel
 
 Singleton {
     id: root
@@ -13,11 +14,11 @@ Singleton {
     property string detail: ""
     property string iconName: "volume-high"
     property int percent: 0
-    // The bar in whole segments: every press of the volume and brightness keys moves one (config/binds.lua). Any
-    // level above zero shows at least one. level: the segments of a backlight, -1 to count them from percent.
+    // The bar in whole segments: every press of the volume and brightness keys moves one (config/binds.lua).
+    // level: the segments of a backlight, -1 to count them from percent.
     readonly property int segments: 16
     property int level: -1
-    readonly property int filled: muted ? 0 : level >= 0 ? level : percent <= 0 ? 0 : Math.max(1, Math.round(Math.min(100, percent) * segments / 100))
+    readonly property int filled: OsdModel.filled(muted, level, percent, segments)
     property bool muted: false
     property var targetScreen: null
     property bool armed: false
@@ -53,7 +54,7 @@ Singleton {
         level = filledSegments ?? -1;
         title = "";
         detail = "";
-        iconName = type === "brightness" ? "sun" : type === "microphone" ? (isMuted ? "microphone-muted" : "microphone") : (isMuted || percent === 0) ? "volume-muted" : percent < 35 ? "volume-low" : "volume-high";
+        iconName = OsdModel.icon(type, percent, isMuted);
         visible = true;
         expiry.restart();
     }

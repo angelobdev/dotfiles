@@ -91,3 +91,4 @@ Completed items indicate features present in the code; outstanding hardware chec
   - [ ] Try by hand: Tab through Settings and the notification center, the password prompt with a wrong password and a refused finger, Glass over bright windows, a screen reader, larger text in notifications, automatic opening of the on-screen keyboard turned on and off, several quick pins in the radio.
   - [ ] Glass Light over dark windows has the problem Glass had over bright ones (its `surface` would need about `c9`).
   - [x] Radio: a saved file that is away for a moment (a disk not plugged in) stays in `radio.json` at the next pin (#338).
+  - [x] The services run in tests (#335), and what they decide is in `.js` libraries.

@@ -3,6 +3,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import ".."
+import "BrightnessModel.js" as BrightnessModel
 
 Singleton {
     id: root
@@ -22,15 +23,8 @@ Singleton {
     readonly property var primary: monitors.find(m => m.name === Config.primaryMonitor) || monitors[0] || null
     readonly property var others: monitors.filter(m => m !== primary)
     readonly property string helper: Quickshell.env("HOME") + "/.local/libexec/desktop/brightness.py"
-    // The keys move a backlight along the curve of brightnessctl -e4 (config/binds.lua) and stop above zero: their
-    // lowest level is one segment, 100% is all of them. A DDC monitor has no curve.
     function segments(monitor, percent) {
-        const floor = monitor.backend?.type === "backlight" ? backlightLevels?.[monitor.backend.device]?.floor : undefined;
-        if (floor === undefined || floor >= 100)
-            return -1;
-        const curve = level => Math.pow(level / 100, 1 / 4);
-        const position = (curve(percent) - curve(floor)) / (1 - curve(floor));
-        return Math.max(1, 1 + Math.round(position * (Osd.segments - 1)));
+        return BrightnessModel.segments(monitor, percent, backlightLevels, Osd.segments);
     }
     // Keep the UI at the user's latest value until the queue is confirmed by a read.
     function displayPercent(monitor) {
@@ -41,32 +35,16 @@ Singleton {
         backlightLevels = levels;
         if (previous === null)
             return;
-        monitors = monitors.map(m => {
-            const device = m.backend?.type === "backlight" ? m.backend.device : "";
-            if (!m.available || !(device in levels) || requested[m.name] !== undefined)
-                return m;
-            if (previous[device] !== undefined && previous[device].percent !== levels[device].percent)
-                brightnessChanged(m.name, Math.round(levels[device].percent), segments(m, levels[device].percent));
-            return Object.assign({}, m, {
-                percent: Math.round(levels[device].percent)
-            });
-        });
+        const next = BrightnessModel.sampled(monitors, previous, levels, requested);
+        for (const change of next.changes)
+            brightnessChanged(change.monitor.name, Math.round(change.percent), segments(change.monitor, change.percent));
+        monitors = next.monitors;
     }
     function applyReading(data) {
-        // A slow DDC read must not roll back newer sysfs samples on other monitors.
-        if (Config.osdEnabled && backlightLevels !== null) {
-            data = data.map(m => {
-                const device = m.backend?.type === "backlight" ? m.backend.device : "";
-                return m.available && requested[m.name] === undefined && device in backlightLevels ? Object.assign({}, m, {
-                    percent: Math.round(backlightLevels[device].percent)
-                }) : m;
-            });
-        }
-        for (const monitor of data) {
-            const old = monitors.find(m => m.name === monitor.name);
-            if (old?.available && monitor.available && old.percent !== monitor.percent && requested[monitor.name] === undefined)
-                brightnessChanged(monitor.name, monitor.percent, segments(monitor, monitor.percent));
-        }
+        if (Config.osdEnabled && backlightLevels !== null)
+            data = BrightnessModel.overSamples(data, backlightLevels, requested);
+        for (const monitor of BrightnessModel.moved(data, monitors, requested))
+            brightnessChanged(monitor.name, monitor.percent, segments(monitor, monitor.percent));
         monitors = data;
     }
     function refresh() {
@@ -79,7 +57,7 @@ Singleton {
     function setBrightness(monitor, value) {
         if (!monitor?.available)
             return;
-        const percent = Math.max(1, Math.min(100, Math.round(value)));
+        const percent = BrightnessModel.clamp(value);
         if (percent !== displayPercent(monitor))
             brightnessChanged(monitor.name, percent, segments(monitor, percent));
         requested = Object.assign({}, requested, {

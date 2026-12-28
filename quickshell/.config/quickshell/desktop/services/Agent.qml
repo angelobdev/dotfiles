@@ -4,6 +4,7 @@ import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Io
 import ".."
+import "AgentModel.js" as AgentModel
 
 // The coding assistant (desktop-ai) and its drop-down console, the special workspace "ai" laid out by
 // hypr/config/console.lua: which screen shows it, what the agents are doing, the subscription usage of Claude
@@ -63,11 +64,7 @@ Singleton {
     // the dock and the window menu would follow a window out of sight.
     readonly property var activeWindow: {
         const window = Hyprland.activeToplevel;
-        const workspace = window?.workspace?.name;
-        if (window && workspace === "special:minimized")
-            return null;
-        const shown = workspace === "special:ai" ? consoleScreen : workspace === "special:shelf" ? shelfScreen : null;
-        return window && shown !== null && shown !== (window.monitor?.name ?? "") ? null : window;
+        return window && !AgentModel.inSight(window.workspace?.name, window.monitor?.name ?? "", consoleScreen, shelfScreen) ? null : window;
     }
     property var record: ({})
     // The first read (a shell start) only takes the state: notifications are for changes after it.
@@ -83,13 +80,12 @@ Singleton {
     property bool unseen: false
     property var usage: ({})
     readonly property string plan: {
-        const tier = usage.tier ?? "";
-        const match = /max_(\d+)x/.exec(tier);
-        if (match)
-            return I18n.tr("assistant.plans.max", [match[1]]);
-        if (/max/.test(tier))
+        const plan = AgentModel.plan(usage.tier ?? "");
+        if (plan.times !== "")
+            return I18n.tr("assistant.plans.max", [plan.times]);
+        if (plan.name === "max")
             return I18n.tr("assistant.plans.maxPlain");
-        if (/pro/.test(tier))
+        if (plan.name === "pro")
             return I18n.tr("assistant.plans.pro");
         return "";
     }
@@ -116,99 +112,27 @@ Singleton {
                     terminal: address
                 })]);
     }
-    // The words of herdr-core for the state, as the rest of the shell names them.
-    function mapped(status) {
-        switch (status?.state) {
-        case "blocked":
-            return "permission";
-        case "done":
-            return "finished";
-        case "error":
-            return "error";
-        case "working":
-            return "working";
-        default:
-            return "ready";
-        }
-    }
-    // A few agents herdr knows that have no JSON file here.
-    readonly property var herdrNames: ({
-            "claude-code": "Claude Code",
-            "codex": "Codex",
-            "opencode": "opencode",
-            "cursor": "Cursor",
-            "gemini": "Gemini CLI",
-            "grok": "Grok"
-        })
-    // herdr's name for an agent, as its JSON file names it, else one of herdrNames.
-    function agentName(app) {
-        const known = (catalog.agents ?? []).find(agent => agent.herdr === app);
-        if (known)
-            return known.name;
-        return herdrNames[app] ?? app;
-    }
-    // herdr names whatever runs in a terminal, a plain shell ("zsh") too: only agents count.
-    function knownAgent(app) {
-        return !!app && ((catalog.agents ?? []).some(agent => agent.herdr === app) || app in herdrNames);
-    }
     // A new `hc ls`: the agents, most urgent first, and a notification for each that moved to asking,
     // finished or failed (none for the first read, a shell start).
     function takeAgents(text) {
-        const order = {
-            permission: 5,
-            error: 4,
-            working: 3,
-            finished: 2,
-            ready: 1
-        };
-        // `hc ls` says which agents run and their state ("agent", "status" as a word); the events keep the rest of
-        // each one (status.msg, status.kind, status_ms), by address.
         let list = [];
         try {
-            list = (JSON.parse(text).terminals ?? []).filter(terminal => terminal.state === "live" && (knownAgent(terminal.agent) || details[terminal.address]?.status?.app)).map(terminal => {
-                const detail = details[terminal.address] ?? {};
-                const app = knownAgent(terminal.agent) ? terminal.agent : detail.status?.app || terminal.agent;
-                const word = typeof terminal.status === "string" ? terminal.status : detail.status?.state;
-                return {
-                    address: terminal.address,
-                    app: app,
-                    name: agentName(app),
-                    state: mapped({
-                        state: word
-                    }),
-                    kind: detail.status?.kind ?? "",
-                    msg: detail.status?.state === word ? detail.status?.msg ?? "" : "",
-                    where: terminal.where ?? detail.labels?.where ?? "",
-                    since: detail.status_ms ?? 0
-                };
-            });
+            list = AgentModel.list(JSON.parse(text).terminals ?? [], details, catalog.agents ?? []);
         } catch (failure) {
             return;
         }
-        list.sort((a, b) => (order[b.state] - order[a.state]) || (b.since - a.since));
-        const before = {};
-        for (const agent of agents)
-            before[agent.address] = agent.state;
-        const first = !herdrLoaded;
+        const moved = herdrLoaded ? AgentModel.moved(agents, list) : [];
         agents = list;
         herdrLoaded = true;
-        if (first)
-            return;
-        for (const agent of list)
-            if (agent.state !== before[agent.address] && ["permission", "finished", "error"].includes(agent.state))
-                agentMoved(agent);
+        for (const agent of moved)
+            agentMoved(agent);
     }
     property bool herdrLoaded: false
     // The last full record of each terminal from `hc events`, by address.
     property var details: ({})
     function takeEvent(line) {
         try {
-            const event = JSON.parse(line);
-            const next = Object.assign({}, details);
-            for (const terminal of event.terminals ?? [])
-                if (terminal?.address)
-                    next[terminal.address] = terminal;
-            details = next;
+            details = AgentModel.withEvent(details, JSON.parse(line));
         } catch (failure) {}
         // Started, not restarted: a steady stream of events (an agent at work) would otherwise keep putting the
         // list off, and the bar stay on the old state.
@@ -249,7 +173,7 @@ Singleton {
         notifier.running = true;
     }
     function stateMoved() {
-        if (herdr || consoleOpen || !running || !["permission", "finished", "error"].includes(state))
+        if (herdr || consoleOpen || !running || !AgentModel.calls(state))
             return;
         unseen = true;
         if (state === "permission")
@@ -392,14 +316,8 @@ Singleton {
             if (event.name !== "activespecial")
                 return;
             const [workspace, monitor] = event.data.split(",");
-            if (workspace === "special:ai")
-                root.consoleScreen = monitor;
-            else if (root.consoleScreen === monitor)
-                root.consoleScreen = "";
-            if (workspace === "special:shelf")
-                root.shelfScreen = monitor;
-            else if (root.shelfScreen === monitor)
-                root.shelfScreen = "";
+            root.consoleScreen = AgentModel.specialScreen(root.consoleScreen, "special:ai", workspace, monitor);
+            root.shelfScreen = AgentModel.specialScreen(root.shelfScreen, "special:shelf", workspace, monitor);
         }
     }
     // A console or shelf on a monitor that went away is no longer open: the console would keep holding back every

@@ -156,44 +156,16 @@ Singleton {
     }
     // The window of each monitor, and a menu asked for each one that needs it (GlobalMenuModel.js).
     function plan(all, monitors, active) {
-        // A window on a special workspace not shown is the hidden console keeping the focus (Agent.activeWindow).
-        const special = active.workspace?.name ?? "";
-        if (special.startsWith("special:") && !monitors.some(monitor => monitor.specialWorkspace?.name === special))
-            active = {};
-        clients = all.filter(client => client.mapped !== false && ((client.workspace?.id ?? -1) > 0 || client.address === active.address));
-        const next = {};
-        for (const monitor of monitors) {
-            let window = null;
-            if (monitor.focused && active.address)
-                window = clients.find(client => client.address === active.address) ?? null;
-            if (!window) {
-                // Elsewhere, the window last used on the workspace it shows.
-                const shown = clients.filter(client => client.workspace?.id === monitor.activeWorkspace?.id && client.monitor === monitor.id);
-                shown.sort((a, b) => a.focusHistoryID - b.focusHistoryID);
-                window = shown[0] ?? null;
-            }
-            if (window)
-                next[monitor.name] = {
-                    address: window.address,
-                    class: window.class ?? "",
-                    title: window.title ?? "",
-                    pid: window.pid ?? 0,
-                    xwayland: window.xwayland === true,
-                    floating: window.floating === true
-                };
-        }
-        targets = next;
-        for (const name in next) {
-            const window = next[name];
+        const plan = Model.plan(all, monitors, active);
+        clients = plan.clients;
+        targets = plan.targets;
+        for (const window of Object.values(targets)) {
             if (Model.asks(menus[window.address] ?? null, window, Date.now()))
                 ask(window);
         }
         // Windows gone: their menus too.
-        const kept = {};
-        for (const address in menus)
-            if (clients.some(client => client.address === address))
-                kept[address] = menus[address];
-        if (Object.keys(kept).length !== Object.keys(menus).length)
+        const kept = Model.kept(menus, clients);
+        if (kept !== menus)
             menus = kept;
     }
     function ask(window) {
