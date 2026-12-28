@@ -28,7 +28,7 @@ Without a layout of your own the bar is the **classic** one, item for item the b
 | `clock` | Date and time, in one of five formats (`barClockFormat`) | Calendar; right click: the next format |
 | `power` | — | Session menu |
 | `weather` | Temperature and conditions (with `weatherEnabled`), refreshed every 30 minutes | Calendar |
-| `volume` | The output volume | Sound panel; wheel ±5%; middle click mutes |
+| `volume` | The output volume | Sound panel; wheel ±6.25%, a segment of the OSD; middle click mutes |
 | `network` | Wi-Fi strength or cable | Network panel |
 | `keyboardLayout` | The input layout in use, as its code | Next layout |
 | `separator` | A thin line | — |

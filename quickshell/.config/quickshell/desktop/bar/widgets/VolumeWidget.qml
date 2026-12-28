@@ -17,6 +17,7 @@ BarButton {
         onTapped: Audio.toggleMute()
     }
     WheelHandler {
-        onWheel: event => Audio.setVolume((Audio.volume + (event.angleDelta.y > 0 ? 5 : -5)) / 100)
+        // A segment of the OSD, as the keys.
+        onWheel: event => Audio.setVolume((Audio.sink?.audio?.volume ?? 0) + (event.angleDelta.y > 0 ? 1 : -1) / Osd.segments)
     }
 }

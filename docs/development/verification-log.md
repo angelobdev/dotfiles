@@ -1654,3 +1654,10 @@ Asked by the user: retake every README picture, checking what each one showed, a
 - App Exposé there: two windows of one app, the arrows and `Return` focused the other one.
 - Live: the configuration loads without errors and the binds are registered.
 - Not tried: the gestures themselves (they need fingers on a touchpad), `Super + F11` from the keyboard, App Exposé closing the overview, touch, the real second monitor.
+
+## OSD as a capsule with a segmented bar (2026-12-28)
+
+- Live, with screenshots of the three forms: the volume (icon and bar only), a toggle with its name and state, `desktop-shell osd update Build "Compiling plugins" 40` with the text above the bar. `check.sh` passes.
+- The files were first saved with a rename and the shell did not reload; a temporary comment in `shell.qml` loaded them.
+- Always 16 segments, one for each press of the keys: the volume keys and the wheel on the bar move by 6.25% (they moved by 5%), the brightness keys by 5% along the curve of `brightnessctl -e4` as before, now from 1/256 of the maximum, which on this panel is the 2 of 400 it was (`brightnessctl` drops the decimals of a step: 4.9% moved by 4%). Simulated down and up: 1 to 16 one by one on panels of 400 levels and more, now and then a press of none or two near the bottom of coarser ones.
+- Not tried: muted, the microphone, a DDC monitor, a theme without rounding, the larger text sizes, a light theme.

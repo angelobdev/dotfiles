@@ -47,8 +47,8 @@ Singleton {
     // "pills" one surface per section, "transparent" none (bar colours then follow BarStyle).
     readonly property string barStyle: colors.barStyle
     // Corners follow the window rounding chosen in the Theming panel. Top-level surfaces (panels, dock,
-    // OSD, popup notifications, menus) take exactly that radius, so they match the windows and the glass
-    // behind them; radii inside them scale from the design size of 16 through corner().
+    // popup notifications, menus) take exactly that radius, so they match the windows and the glass
+    // behind them (the OSD is a capsule, square only without rounding); radii inside them scale from the design size of 16 through corner().
     readonly property real cornerScale: Math.max(0, colors.rounding) / 16
     readonly property int radius: Math.max(0, Math.round(colors.rounding))
     // In tablet mode hit targets grow for fingers (Config.touchScale); in laptop mode every size is the

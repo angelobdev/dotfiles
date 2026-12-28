@@ -69,6 +69,13 @@ class BackendTests(Sandbox):
             brightness.read_backend({'type': 'ddc', 'bus': 4})
         self.assertEqual(str(caught.exception), 'brightness.errors.ddcUnsupported')
 
+    def test_the_watcher_tells_apart_levels_under_one_percent(self):
+        self.device('intel_backlight', 3, 400)
+        self.device('fine', 19200, 19200)
+        self.device('broken', 3, 0)
+        self.assertEqual(brightness.backlight_snapshot(), {'intel_backlight': {'percent': 0.75, 'floor': 0.5},
+                                                           'fine': {'percent': 100, 'floor': 0.3906}})
+
     def test_a_new_level_stays_between_1_and_100_percent(self):
         self.device('intel_backlight', 10, 100)
         with mock.patch.object(brightness, 'run') as run:

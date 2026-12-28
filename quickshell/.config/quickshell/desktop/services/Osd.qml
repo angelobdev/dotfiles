@@ -13,6 +13,11 @@ Singleton {
     property string detail: ""
     property string iconName: "volume-high"
     property int percent: 0
+    // The bar in whole segments: every press of the volume and brightness keys moves one (config/binds.lua). Any
+    // level above zero shows at least one. level: the segments of a backlight, -1 to count them from percent.
+    readonly property int segments: 16
+    property int level: -1
+    readonly property int filled: muted ? 0 : level >= 0 ? level : percent <= 0 ? 0 : Math.max(1, Math.round(Math.min(100, percent) * segments / 100))
     property bool muted: false
     property var targetScreen: null
     property bool armed: false
@@ -34,18 +39,20 @@ Singleton {
         visible = false;
         expiry.stop();
     }
-    function show(type, level, isMuted, description, monitorName) {
-        if (!Config.osdEnabled || suppressed(type) || !Number.isFinite(level))
+    // A level (volume, microphone, brightness): its icon and its bar say it all, so it has no text.
+    function show(type, value, isMuted, monitorName, filledSegments) {
+        if (!Config.osdEnabled || suppressed(type) || !Number.isFinite(value))
             return;
         const screen = ShellState.screenNamed(monitorName || Hyprland.focusedMonitor?.name);
         if (!screen)
             return;
         targetScreen = screen;
         kind = type;
-        percent = Math.max(0, Math.round(level));
+        percent = Math.max(0, Math.round(value));
         muted = isMuted;
-        detail = description;
-        title = type === "brightness" ? I18n.tr("brightness.title") : type === "microphone" ? I18n.tr("audio.microphone") : I18n.tr("audio.volume");
+        level = filledSegments ?? -1;
+        title = "";
+        detail = "";
         iconName = type === "brightness" ? "sun" : type === "microphone" ? (isMuted ? "microphone-muted" : "microphone") : (isMuted || percent === 0) ? "volume-muted" : percent < 35 ? "volume-low" : "volume-high";
         visible = true;
         expiry.restart();
@@ -70,6 +77,7 @@ Singleton {
         kind = progress >= 0 ? "progress" : "state";
         percent = progress >= 0 ? Math.min(100, Math.round(progress)) : 0;
         muted = false;
+        level = -1;
         iconName = icon;
         title = heading;
         detail = line;
@@ -115,7 +123,7 @@ Singleton {
         if (!armed || !next || !previous || next.node !== previous.node)
             return;
         if (next.percent !== previous.percent || next.muted !== previous.muted)
-            show(input ? "microphone" : "volume", next.percent, next.muted, Audio.deviceName(next.node), "");
+            show(input ? "microphone" : "volume", next.percent, next.muted, "");
     }
     Connections {
         target: Audio
@@ -184,8 +192,8 @@ Singleton {
     }
     Connections {
         target: Brightness
-        function onBrightnessChanged(monitorName, percent) {
-            root.show("brightness", percent, false, HyprSettings.displayName(monitorName), monitorName);
+        function onBrightnessChanged(monitorName, percent, filled) {
+            root.show("brightness", percent, false, monitorName, filled);
         }
     }
     Connections {

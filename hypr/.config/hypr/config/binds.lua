@@ -374,15 +374,19 @@ bind("XF86AudioPause", hl.dsp.exec_cmd(shell .. " media pause"), "Pause", { lock
 bind("XF86AudioNext", hl.dsp.exec_cmd(shell .. " media next"), "Next", { locked = true })
 bind("XF86AudioPrev", hl.dsp.exec_cmd(shell .. " media previous"), "Previous", { locked = true })
 bind("XF86AudioStop", hl.dsp.exec_cmd(shell .. " media stop"), "Stop", { locked = true })
-bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+"), "Volume up",
+-- The OSD has 16 segments (services/Osd.qml) and every press moves one: 100/16% of the volume, and 5% of the
+-- brightness (brightnessctl drops decimals) along the curve of -e4, where 15 presses go from the full level to
+-- 1/256 of it, the lowest (never under 2).
+local brightness = "brightnessctl -e4 -n$(m=$(brightnessctl m); echo $((m > 512 ? m / 256 : 2))) set 5%"
+bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 6.25%+"), "Volume up",
     { locked = true, repeating = true })
-bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"), "Volume down",
+bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 6.25%-"), "Volume down",
     { locked = true, repeating = true })
 bind("XF86AudioMute", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"), "Mute", { locked = true })
 bind("XF86AudioMicMute", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"), "Microphone", { locked = true })
-bind("XF86MonBrightnessUp", hl.dsp.exec_cmd("brightnessctl -e4 -n2 set 5%+"), "Brightness up",
+bind("XF86MonBrightnessUp", hl.dsp.exec_cmd(brightness .. "+"), "Brightness up",
     { locked = true, repeating = true })
-bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("brightnessctl -e4 -n2 set 5%-"), "Brightness down",
+bind("XF86MonBrightnessDown", hl.dsp.exec_cmd(brightness .. "-"), "Brightness down",
     { locked = true, repeating = true })
 
 -- Power Management

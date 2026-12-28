@@ -100,14 +100,21 @@ def set_brightness(backend, percent):
         run(['ddcutil', '--bus', str(backend['bus']), 'setvcp', '10', str(value)])
 
 
+# The lowest value the brightness keys reach, the same as in config/binds.lua.
+def keys_minimum(maximum):
+    return max(2, maximum // 256)
+
+
 def backlight_snapshot():
+    # Two decimals: near the bottom a press of the key moves the light by less than one percent.
     levels = {}
     for device in BACKLIGHT.glob('*'):
         try:
             maximum = int((device / 'max_brightness').read_text())
             current = int((device / 'brightness').read_text())
             if maximum > 0:
-                levels[device.name] = max(0, min(100, round(current * 100 / maximum)))
+                levels[device.name] = {'percent': max(0, min(100, round(current * 100 / maximum, 2))),
+                                       'floor': min(100, round(keys_minimum(maximum) * 100 / maximum, 4))}
         except (OSError, ValueError):
             continue
     return levels
