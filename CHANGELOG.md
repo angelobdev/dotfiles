@@ -4,6 +4,35 @@ What changed in each release of the desktop. The desktop shows the sections of t
 
 Releases are `vMAJOR.MINOR.PATCH`: a new minor version brings new features, a patch only fixes, and a new major version changes something you may have to act on (said in its notes). How a release is made: [Releasing](docs/development/releasing.md).
 
+## v2.4.0 - 2026-12-28
+
+### Added
+
+- **A new launcher.** It opens as a search field with round buttons for Apps, Files, Clipboard, Toggles and System, and grows into the results as you type. Apps is a grid with categories and your most used apps first; Files also searches inside the files of your home folder; Clipboard is your clipboard history, also with **Super + Alt + Space**.
+- **Touchpad gestures as on macOS**, with three or four fingers: sideways to change workspace, up for the overview, down for the windows of the active app. Bring thumb and three fingers together for the apps, spread them to show the desktop. They replace the earlier touchpad gestures; the touchscreen keeps its own.
+- **Show desktop** (**Super + F11**) and **icons for the files in your Desktop folder**: open them, drag them on the grid or into a folder, rename them or move them to the trash. **Settings → Desktop → Desktop icons** turns them off.
+- **Easier to use from the keyboard.** A ring marks the focused control, panels scroll to it as you press `Tab`, `Enter` presses buttons, and `Tab` reaches the details of the Control Center tiles and older notifications.
+- **Signed releases.** Once this version is installed, updates are taken only if they are signed with the key of this project; one that is not is refused, and the updates panel says so.
+- **Reset** while editing the bar goes back to the classic layout.
+
+### Changed
+
+- The volume and brightness display is a capsule with 16 segments, one for each press of the keys.
+- **The Glass theme is much less transparent**, so its text stays readable over bright windows. In some other themes red and accent-coloured text is slightly different, for the same reason.
+- The power menu names what it is about to do, and **Clear all** in the notification center asks first.
+- A wrong password in the administrator prompt is now said in words too.
+- The radius of the rounded screen corners is now in **Settings → Appearance → Layout**.
+- On Fedora Server, a new install sets the stricter `public` firewall zone, so Cockpit is no longer reachable from other computers. Fedora Workstation and a zone you chose stay as they are. A Server installed with an earlier version keeps its more open zone: `sudo firewall-cmd --set-default-zone=public` tightens it.
+
+### Fixed
+
+- **Pinning a radio station could delete the stations you wrote yourself**, when `radio.json` had a mistake such as an extra comma. The file is now left alone and the panel says what is wrong with it. Pinning several stations quickly keeps them all.
+- Installing a coding agent no longer says it worked when the download failed.
+- An installation interrupted while unpacking a program is completed at the next run, and `Ctrl+C` while linking the files puts yours back.
+- VPNs and the hotspot stay visible when Tailscale does not answer.
+- The on-screen keyboard follows its automatic opening setting at once.
+- Notifications follow the text size chosen in Settings.
+
 ## v2.3.0 - 2026-12-27
 
 ### Added
