@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls
 import ".."
+import "Panel.js" as Panel
 
 TextField {
     id: root
@@ -14,8 +15,9 @@ TextField {
     font.family: Theme.font
     font.pixelSize: Theme.textSize(14)
     background: Rectangle {
-        radius: Theme.corner(8)
-        color: Theme.background
-        border.color: root.activeFocus ? Theme.accent : Theme.raised
+        readonly property bool solid: Panel.solid(root)
+        radius: solid ? Theme.corner(11) : Theme.corner(8)
+        color: solid ? Theme.panelCard : Theme.background
+        border.color: root.activeFocus ? Theme.accent : solid ? Theme.panelEdge : Theme.raised
     }
 }

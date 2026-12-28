@@ -22,7 +22,16 @@
     "track": "#ffffff2e",
     "stroke": "#ffffff40",
     "tooltip": "#2c2c2ee6",
-    "notice": "#1c1c1eb8"
+    "notice": "#1c1c1eb8",
+    "glass": "#1c1c1e",
+    "glassMuted": "#dcdce1",
+    "panelSide": "#29292e",
+    "panelBody": "#1d1d1f",
+    "panelCard": "#29292b",
+    "panelControl": "#3c3c40",
+    "panelLine": "#ffffff17",
+    "panelEdge": "#ffffff29",
+    "panelMuted": "#b4b4ba"
   },
   "palette": {
     "bg": "#1c1c1e",

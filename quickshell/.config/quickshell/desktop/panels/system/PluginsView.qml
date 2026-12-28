@@ -174,7 +174,7 @@ ColumnLayout {
                 visible: root.log.length > 0
                 implicitHeight: logText.implicitHeight + 20
                 radius: Theme.corner(10)
-                color: Theme.tile
+                color: Theme.panelCard
                 Text {
                     id: logText
                     anchors {

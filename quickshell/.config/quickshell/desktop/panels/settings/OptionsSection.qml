@@ -11,7 +11,9 @@ import "../../SettingsSchema.js" as Schema
 ColumnLayout {
     id: root
     required property string section
-    property string title: ""
+    // What floats over the top of the page (SettingsPanel): the options scroll under it.
+    property real covered: 0
+    readonly property bool scrollsUnder: true
     readonly property Item focusItem: scroll
     // The keyboard: up and down pick a row, Space or Enter changes it, left and right adjust it.
     readonly property var flat: Schema.forSection(section).filter(option => shows(option))
@@ -39,8 +41,8 @@ ColumnLayout {
         const flick = scroll.contentItem;
         const top = item.mapToItem(column, 0, 0).y - 8;
         const bottom = top + item.height + 16;
-        if (top < flick.contentY)
-            flick.contentY = Math.max(0, top);
+        if (top - covered < flick.contentY)
+            flick.contentY = Math.max(0, top - covered);
         else if (bottom > flick.contentY + flick.height)
             flick.contentY = bottom - flick.height;
     }
@@ -64,7 +66,7 @@ ColumnLayout {
         if (!item)
             return;
         const flick = scroll.contentItem;
-        const middle = item.mapToItem(column, 0, 0).y + item.height / 2 - flick.height / 2;
+        const middle = item.mapToItem(column, 0, 0).y + item.height / 2 - (flick.height + covered) / 2;
         flick.contentY = Math.max(0, Math.min(flick.contentHeight - flick.height, middle));
     }
     // The layouts are placed before the scene is synchronized, so the row is where it will be drawn by then (it
@@ -77,17 +79,14 @@ ColumnLayout {
             root.center(key);
         }
     }
-    Heading {
-        Layout.fillWidth: true
-        text: root.title
-    }
     // shell.json exists but is not valid JSON: nothing is written until it is fixed or removed.
     Rectangle {
         Layout.fillWidth: true
+        Layout.topMargin: root.covered
         visible: Config.unreadable
         implicitHeight: warning.implicitHeight + 20
         radius: Theme.corner(12)
-        color: Theme.tile
+        color: Theme.panelCard
         Text {
             id: warning
             anchors {
@@ -104,6 +103,8 @@ ColumnLayout {
     }
     ScrollView {
         id: scroll
+        // components/FocusReveal.qml
+        readonly property real covered: root.covered
         Layout.fillWidth: true
         Layout.fillHeight: true
         clip: true
@@ -121,6 +122,10 @@ ColumnLayout {
             id: column
             width: scroll.availableWidth
             spacing: 18
+            Item {
+                visible: !Config.unreadable
+                implicitHeight: root.covered - column.spacing
+            }
             Repeater {
                 model: Schema.groups(root.section).map(group => ({
                             name: group.name,
@@ -133,10 +138,10 @@ ColumnLayout {
                     spacing: 6
                     Text {
                         text: I18n.tr(Schema.groupKey(group.modelData.name))
-                        color: Theme.muted
+                        color: Theme.panelMuted
                         font.family: Theme.font
                         font.pixelSize: Theme.textSize(12)
-                        font.weight: Font.DemiBold
+                        font.weight: 650
                     }
                     GroupCard {
                         Layout.fillWidth: true
@@ -171,6 +176,8 @@ ColumnLayout {
         }
     }
     KeyHints {
+        Layout.bottomMargin: 14
+        caps: false
         visible: !Tablet.active
         hints: I18n.tr("settings.navigationHint")
     }

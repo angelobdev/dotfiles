@@ -21,24 +21,36 @@ ComboBox {
             chosen(name);
     }
     implicitHeight: Theme.hit(32)
-    // Wide enough for the longest label, so the box does not change size with the choice.
-    implicitWidth: Math.max(Theme.hit(96), longest.advanceWidth + leftPadding + rightPadding + 8)
+    // As wide as the choice shown; the menu under it as the longest one.
+    implicitWidth: Math.ceil(shown.advanceWidth) + leftPadding + rightPadding
     Layout.minimumWidth: implicitWidth
-    leftPadding: 12
-    rightPadding: 12 + Theme.hit(18)
+    leftPadding: 14
+    rightPadding: 10 + Theme.hit(15) + 8
     font.family: Theme.font
-    font.pixelSize: Theme.textSize(12)
+    font.pixelSize: Theme.textSize(13)
+    font.weight: 550
     opacity: enabled ? 1 : 0.45
+    TextMetrics {
+        id: shown
+        font: root.font
+        text: root.displayText
+    }
     TextMetrics {
         id: longest
         font: root.font
         text: root.options.reduce((wide, option) => String(option.label).length > wide.length ? String(option.label) : wide, "")
     }
     background: Rectangle {
-        radius: Theme.corner(10)
-        color: root.down || root.hovered || root.visualFocus ? Theme.raised : Theme.tile
-        border.width: root.visualFocus || root.popup.visible ? 1 : 0
-        border.color: Theme.accent
+        radius: Theme.curve(height / 2)
+        color: Theme.panelControl
+        border.width: root.visualFocus ? 2 : root.popup.visible ? 1 : 0
+        border.color: root.visualFocus ? Theme.text : Theme.accent
+        Rectangle {
+            anchors.fill: parent
+            radius: parent.radius
+            color: Theme.selection
+            opacity: root.down || root.hovered ? 0.5 : 0
+        }
     }
     contentItem: Text {
         text: root.displayText
@@ -51,10 +63,10 @@ ComboBox {
     indicator: Icon {
         x: root.width - width - 10
         y: (root.height - height) / 2
-        width: 14
-        height: 14
+        width: Theme.hit(15)
+        height: width
         name: "chevron-down"
-        color: Theme.muted
+        color: Theme.text
     }
     delegate: ItemDelegate {
         id: entry
@@ -81,7 +93,8 @@ ComboBox {
     }
     popup: Popup {
         y: root.height + 4
-        width: Math.max(root.width, 140)
+        x: root.width - width
+        width: Math.max(root.width, 140, longest.advanceWidth + 48)
         implicitHeight: Math.min(contentItem.implicitHeight + topPadding + bottomPadding, 320)
         padding: 4
         contentItem: ListView {

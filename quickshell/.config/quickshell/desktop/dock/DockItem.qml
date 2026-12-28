@@ -40,7 +40,7 @@ Row {
     signal dragStarted(var item)
     signal dragMoved(point position)
     signal dragFinished(bool canceled)
-    height: size + 20
+    height: size + 30
     spacing: 0
     transform: Translate {
         x: root.shift
@@ -164,7 +164,7 @@ Row {
             id: icon
             anchors.horizontalCenter: parent.horizontalCenter
             // Grows upward from a fixed baseline above the running dot.
-            y: 6 + root.size - height
+            y: 15 + root.size - height
             width: root.size * root.zoom
             height: root.size * root.zoom
             source: Quickshell.iconPath(root.modelData.entry?.icon || root.modelData.appId, "application-x-executable")

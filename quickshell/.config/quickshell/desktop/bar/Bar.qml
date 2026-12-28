@@ -343,7 +343,7 @@ PanelWindow {
                 width: parent.width - 2 * Theme.barInset
                 height: Theme.barHeight
                 radius: Theme.corner(14)
-                color: Theme.surface
+                color: Theme.barSurface
                 border.width: 1
                 border.color: Theme.stroke
                 opacity: bar.style === "floating" ? 1 : 0
@@ -371,7 +371,7 @@ PanelWindow {
                     width: extent + 8
                     height: Theme.barHeight - 2
                     radius: Theme.corner(14)
-                    color: Theme.surface
+                    color: Theme.barSurface
                     border.width: 1
                     border.color: Theme.stroke
                 }
@@ -564,7 +564,7 @@ PanelWindow {
             width: Math.min(340, parent.width - 40)
             height: 60
             radius: Theme.radius
-            color: target ? Qt.alpha(Theme.danger, 0.28) : Theme.surface
+            color: target ? Qt.alpha(Theme.danger, 0.28) : Theme.barSurface
             border.width: 1
             border.color: Qt.alpha(Theme.danger, target ? 1 : 0.6)
             RowLayout {
@@ -602,7 +602,7 @@ PanelWindow {
             width: hint.implicitWidth + 32
             height: hint.implicitHeight + 20
             radius: Theme.radius
-            color: Theme.surface
+            color: Theme.barSurface
             border.width: 1
             border.color: Theme.stroke
             MouseArea {

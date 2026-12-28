@@ -89,6 +89,10 @@ Completed items indicate features present in the code; outstanding hardware chec
   - [x] Signed releases, from v2.4.0 ([releasing](releasing.md#signing-releases)): the key is in 1Password.
   - [ ] Signed releases: a second key kept apart from the first; an update from v2.4.0 to the release after it, on a clone that follows `stable`.
   - [ ] Try by hand: Tab through Settings and the notification center, the password prompt with a wrong password and a refused finger, Glass over bright windows, a screen reader, larger text in notifications, automatic opening of the on-screen keyboard turned on and off, several quick pins in the radio.
-  - [ ] Glass Light over dark windows has the problem Glass had over bright ones (its `surface` would need about `c9`).
+  - [x] Glass Light over dark windows has the problem Glass had over bright ones (its `surface` would need about `c9`). Done with the frosted glass below.
   - [x] Radio: a saved file that is away for a moment (a disk not plugged in) stays in `radio.json` at the next pin (#338).
   - [x] The services run in tests (#335), and what they decide is in `.js` libraries.
+- [x] Frosted liquid glass (2026-12-28), from approved boards: Glass and Glass Light with one density from clear to dense, the Control Center in separate pieces on every theme, the launcher and the dock at the new sizes, Settings as a solid window with floating glass controls.
+- [x] Every panel in the design of Settings (2026-12-28): solid background, header on glass with the search in it, content on cards (`SolidCard`). The Control Center, the launcher, the window switcher, menus, OSD and toasts stay glass.
+- [ ] Leave the third-party Hyprland plugins: [plan](plugins-plan.md), waiting for a decision on the glass.
+  - [ ] Try by hand: right click, long press and the Menu key on the pieces of the Control Center, the density slider, tablet mode, a second monitor, the battery with the glass in Settings.

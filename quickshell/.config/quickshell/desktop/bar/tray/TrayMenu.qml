@@ -3,6 +3,7 @@ import QtQuick
 import QtQuick.Controls
 import Quickshell
 import "../.."
+import "../../components"
 
 Menu {
     id: root
@@ -26,6 +27,7 @@ Menu {
         color: Theme.background
         border.width: Theme.frameWidth
         border.color: Theme.frameActive
+        GlassEdge {}
     }
     QsMenuOpener {
         id: opener

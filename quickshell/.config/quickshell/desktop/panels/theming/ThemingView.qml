@@ -11,6 +11,36 @@ ColumnLayout {
     id: root
     // The section title, shown above the tab chips.
     property string title: ""
+    // What floats over the top of the page in Settings, with the title and the tabs: the theme page scrolls under it.
+    property real covered: 0
+    readonly property bool scrollsUnder: true
+    readonly property string headerTab: shownTab
+    readonly property var headerTabs: [
+        {
+            name: "theme",
+            label: I18n.tr("theming.tabs.theme")
+        },
+        {
+            name: "layout",
+            label: I18n.tr("theming.tabs.layout")
+        },
+        {
+            name: "wallpaper",
+            label: I18n.tr("theming.tabs.wallpaper")
+        },
+        {
+            name: "font",
+            label: I18n.tr("theming.tabs.font")
+        },
+        {
+            name: "icons",
+            label: I18n.tr("theming.tabs.icons")
+        },
+        {
+            name: "cursors",
+            label: I18n.tr("theming.tabs.cursors")
+        }
+    ].filter(option => shown.includes(option.name))
     // The section is on screen: Ctrl+Tab and the Theming refresh are for it only.
     property bool active: false
     // The Appearance app (appearance.qml), on any desktop: no Layout tab and no glass page (Hyprland settings), no shell
@@ -82,7 +112,7 @@ ColumnLayout {
     // Labels of the glass options theme.py offers (GLASS_TUNING); an unknown one shows its own name.
     function glassLabel(option) {
         const labels = {
-            blur_strength: I18n.tr("theming.glassOptions.blurStrength"),
+            density: I18n.tr("theming.glassOptions.density"),
             refraction_strength: I18n.tr("theming.glassOptions.refractionStrength"),
             chromatic_aberration: I18n.tr("theming.glassOptions.chromaticAberration"),
             edge_thickness_px: I18n.tr("theming.glassOptions.edgeThicknessPx"),
@@ -117,43 +147,20 @@ ColumnLayout {
         onActivated: root.cycleTab(-1)
     }
     Heading {
+        visible: root.standalone
         Layout.fillWidth: true
         text: root.title
     }
-    // The tabs, left-aligned under the title (as in System), wrapping on a narrow panel.
     ChoiceChips {
-        options: [
-            {
-                name: "theme",
-                label: I18n.tr("theming.tabs.theme")
-            },
-            {
-                name: "layout",
-                label: I18n.tr("theming.tabs.layout")
-            },
-            {
-                name: "wallpaper",
-                label: I18n.tr("theming.tabs.wallpaper")
-            },
-            {
-                name: "font",
-                label: I18n.tr("theming.tabs.font")
-            },
-            {
-                name: "icons",
-                label: I18n.tr("theming.tabs.icons")
-            },
-            {
-                name: "cursors",
-                label: I18n.tr("theming.tabs.cursors")
-            }
-        ].filter(option => root.shown.includes(option.name))
+        visible: root.standalone
+        options: root.headerTabs
         current: root.shownTab
         onChosen: name => root.showTab(name)
     }
     StackLayout {
         Layout.fillWidth: true
         Layout.fillHeight: true
+        Layout.topMargin: root.tab === "theme" ? 0 : root.covered
         currentIndex: root.tabs.indexOf(root.tab)
         // A swipe over the page switches tab, as Ctrl+Tab does.
         TabSwipe {
@@ -232,7 +239,7 @@ ColumnLayout {
         visible: Theming.restartTab !== "" && !root.standalone
         implicitHeight: restartRow.implicitHeight + 16
         radius: Theme.corner(12)
-        color: Theme.tile
+        color: Theme.panelCard
         RowLayout {
             id: restartRow
             anchors {
@@ -266,7 +273,7 @@ ColumnLayout {
     }
     // While a change is applied, that in place of the keys; tablet mode shows neither.
     Text {
-        visible: Theming.busy
+        visible: Theming.busy && root.tab !== "theme"
         Layout.fillWidth: true
         wrapMode: Text.WordWrap
         text: I18n.tr("theming.working")
@@ -274,8 +281,11 @@ ColumnLayout {
         font.family: Theme.font
         font.pixelSize: Theme.textSize(12)
     }
+    // At the end of the theme page, which scrolls (ThemePage.qml).
     KeyHints {
-        visible: !Theming.busy && !Tablet.active
+        Layout.bottomMargin: root.standalone ? 0 : 14
+        caps: false
+        visible: !Theming.busy && !Tablet.active && root.tab !== "theme"
         hints: I18n.tr(root.standalone ? "theming.appNavigationHint" : "theming.navigationHint")
     }
 }

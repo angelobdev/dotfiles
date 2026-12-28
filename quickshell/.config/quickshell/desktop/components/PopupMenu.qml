@@ -49,6 +49,7 @@ Rectangle {
     color: Theme.background
     border.width: Theme.frameWidth
     border.color: Theme.frameActive
+    GlassEdge {}
     // Entries rebuild whenever a window retitles; the selection stays unless it no longer exists, and is
     // cleared each time the menu opens.
     onEntriesChanged: if (list.currentIndex >= entries.length)

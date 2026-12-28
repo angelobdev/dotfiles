@@ -122,6 +122,7 @@ Item {
         color: root.toned ? Qt.tint(Theme.background, Qt.alpha(root.tone, 0.14)) : Theme.background
         border.width: root.toned ? Math.max(2, Theme.frameWidth) : Theme.frameWidth
         border.color: root.toned ? root.tone : Theme.frameActive
+        GlassEdge {}
         Behavior on color {
             enabled: root.settled
             ColorAnimation {

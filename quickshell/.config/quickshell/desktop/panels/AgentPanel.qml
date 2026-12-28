@@ -11,21 +11,18 @@ Overlay {
     id: root
     panelName: "agent"
     SidePanelCard {
-        height: Math.min(layout.implicitHeight + 2 * Theme.panelPadding, parent.height - Theme.panelClearance)
+        id: card
+        settingsSection: "assistant"
+        title: Agent.title
+        height: Math.min(layout.implicitHeight + card.chrome, parent.height - Theme.panelClearance)
         ColumnLayout {
             id: layout
             anchors {
                 left: parent.left
                 right: parent.right
                 top: parent.top
-                margins: Theme.panelPadding
             }
             spacing: 14
-            PanelHeader {
-                settingsSection: "assistant"
-                title: Agent.title
-                Layout.fillWidth: true
-            }
             AgentView {
                 Layout.fillWidth: true
                 shown: root.visible

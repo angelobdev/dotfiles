@@ -109,14 +109,14 @@ ColumnLayout {
             Layout.preferredWidth: 352
             Layout.preferredHeight: 220
             Layout.alignment: Qt.AlignTop
-            color: Theme.background
+            color: Theme.panelControl
             border.width: 1
-            border.color: Theme.stroke
+            border.color: Theme.panelEdge
             radius: 6
             Rectangle {
                 width: parent.width
                 height: preview.barHeight
-                color: Theme.tile
+                color: Theme.panelSide
                 radius: 6
             }
             Repeater {
@@ -151,7 +151,7 @@ ColumnLayout {
                     y: preview.barHeight + preview.edge + modelData.y
                     width: modelData.w
                     height: modelData.h
-                    color: Theme.tile
+                    color: Theme.panelBody
                     radius: Math.min(page.rounding * preview.ratio, Math.min(width, height) / 2)
                     border.width: preview.frame
                     border.color: modelData.active ? Theme.frameActive : Theme.frameInactive

@@ -4,6 +4,7 @@ import QtQuick.Layouts
 import "../.."
 import "../../components"
 import "../../services"
+import "../../components/Panel.js" as Panel
 
 // Available updates: what would be updated (packages, Flatpak apps, the new commits of this repository), when it
 // was checked, Check now, and Update, which applies the switched-on sections in the background (Updates.apply: one
@@ -391,7 +392,7 @@ ColumnLayout {
         visible: Updates.applyLog.length > 0 && (Updates.applying || root.applied.status !== 0)
         implicitHeight: logText.implicitHeight + 16
         radius: Theme.corner(10)
-        color: Theme.tile
+        color: Panel.solid(root) ? Theme.panelCard : Theme.tile
         Text {
             id: logText
             anchors {

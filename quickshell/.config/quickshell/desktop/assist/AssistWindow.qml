@@ -101,7 +101,7 @@ PanelWindow {
         height: pageChips.implicitHeight + 10 + rows * 84 + (rows - 1) * 8 + 24
         onWidthChanged: Qt.callLater(root.placeMenu)
         onHeightChanged: Qt.callLater(root.placeMenu)
-        color: Theme.background
+        color: Theme.barSurface
         opacity: Assist.menuOpen ? 1 : 0
         scale: Assist.menuOpen ? 1 : 0.92
         Behavior on opacity {
@@ -207,7 +207,7 @@ PanelWindow {
         Rectangle {
             anchors.fill: parent
             radius: width / 2
-            color: Theme.background
+            color: Theme.barSurface
             border.width: Theme.frameWidth
             border.color: Assist.menuOpen ? Theme.frameActive : Theme.frameInactive
             opacity: root.idle && !Assist.menuOpen ? 0.5 : 1

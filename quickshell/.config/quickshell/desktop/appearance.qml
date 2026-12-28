@@ -18,7 +18,7 @@ ShellRoot {
         implicitWidth: 960
         implicitHeight: 720
         minimumSize: Qt.size(560, 480)
-        color: Theme.surface
+        color: Theme.panelBody
         onVisibleChanged: if (!visible)
             Qt.quit()
         contentItem.Keys.onEscapePressed: Qt.quit()

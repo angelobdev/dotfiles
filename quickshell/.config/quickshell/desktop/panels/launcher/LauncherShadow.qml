@@ -10,7 +10,8 @@ Item {
     // Items of the parent of this one.
     required property var shapes
     readonly property real strength: Math.max(0, Math.min(0.25, 1 - 0.72 / (1 - Math.min(0.7, Theme.scrim.a)) - 0.005))
-    visible: !Theme.reduceEffects
+    // Liquid glass draws its own (components/GlassEdge.qml).
+    visible: !Theme.reduceEffects && !Theme.liquid
     component Shapes: Repeater {
         model: root.shapes
         delegate: Item {

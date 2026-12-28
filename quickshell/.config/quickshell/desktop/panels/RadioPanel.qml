@@ -100,28 +100,49 @@ Overlay {
         Radio.search(q, Radio.searchType);
     }
 
-    Card {
+    SolidCard {
+        id: card
+        searchable: !Radio.videoOpen
+        search: SearchInput {
+            id: search
+            anchors.fill: parent
+            placeholderText: I18n.tr("radio.searchPlaceholder")
+            onTextChanged: stationsList.currentIndex = 0
+            Keys.onDownPressed: stationsList.currentIndex = Math.min(stationsList.count - 1, stationsList.currentIndex + 1)
+            Keys.onUpPressed: stationsList.currentIndex = Math.max(0, stationsList.currentIndex - 1)
+            onAccepted: {
+                const q = search.text.trim();
+                const current = root.shown[stationsList.currentIndex] || (root.shown.length > 0 ? root.shown[0] : null);
+                if (root.shown.length === 0 && q !== "") {
+                    root.runYoutubeSearch();
+                } else if (root.category === "youtube" && q !== "" && q !== Radio.lastQuery) {
+                    root.runYoutubeSearch();
+                } else if (current) {
+                    root.activateItem(current);
+                } else if (q !== "") {
+                    root.runYoutubeSearch();
+                }
+            }
+        }
+        title: I18n.tr("radio.title")
+        actions: [
+            HeaderButton {
+                iconName: "monitor"
+                enabled: Radio.hasVideo || Radio.videoOpen
+                highlighted: Radio.videoOpen
+                tone: "state"
+                tooltip: Radio.videoOpen ? I18n.tr("radio.videoOff") : I18n.tr("radio.videoOn")
+                onClicked: root.toggleVideo()
+            }
+        ]
         anchors.centerIn: parent
         width: Math.min(Theme.dialogMedium, parent.width - 32)
         height: Math.min(620, parent.height - Theme.panelClearance)
         ColumnLayout {
             anchors.fill: parent
-            anchors.margins: Theme.dialogPadding
             spacing: 12
 
-            // Header: the title, video, close.
-            PanelHeader {
-                title: I18n.tr("radio.title")
-                Layout.fillWidth: true
-                PanelIconButton {
-                    iconName: "monitor"
-                    enabled: Radio.hasVideo || Radio.videoOpen
-                    highlighted: Radio.videoOpen
-                    tone: "state"
-                    tooltip: Radio.videoOpen ? I18n.tr("radio.videoOff") : I18n.tr("radio.videoOn")
-                    onClicked: root.toggleVideo()
-                }
-            }
+            // Header (on the card): the title, the search, video, close.
 
             // Content: the picture, with video on.
             Item {
@@ -177,27 +198,58 @@ Overlay {
                 Layout.fillHeight: true
                 spacing: 12
 
+
+                // One row of chips that scrolls sideways when they do not fit.
                 RowLayout {
                     Layout.fillWidth: true
                     spacing: 8
-                    InputField {
-                        id: search
+                    Flickable {
+                        id: chipsFlick
                         Layout.fillWidth: true
-                        placeholderText: I18n.tr("radio.searchPlaceholder")
-                        onTextChanged: stationsList.currentIndex = 0
-                        Keys.onDownPressed: stationsList.currentIndex = Math.min(stationsList.count - 1, stationsList.currentIndex + 1)
-                        Keys.onUpPressed: stationsList.currentIndex = Math.max(0, stationsList.currentIndex - 1)
-                        onAccepted: {
-                            const q = search.text.trim();
-                            const current = root.shown[stationsList.currentIndex] || (root.shown.length > 0 ? root.shown[0] : null);
-                            if (root.shown.length === 0 && q !== "") {
-                                root.runYoutubeSearch();
-                            } else if (root.category === "youtube" && q !== "" && q !== Radio.lastQuery) {
-                                root.runYoutubeSearch();
-                            } else if (current) {
-                                root.activateItem(current);
-                            } else if (q !== "") {
-                                root.runYoutubeSearch();
+                        Layout.preferredHeight: categoryChips.height
+                        contentWidth: categoryChips.width
+                        contentHeight: categoryChips.height
+                        flickableDirection: Flickable.HorizontalFlick
+                        boundsBehavior: Flickable.StopAtBounds
+                        clip: true
+                        WheelHandler {
+                            acceptedDevices: PointerDevice.Mouse
+                            onWheel: event => {
+                                const max = Math.max(0, chipsFlick.contentWidth - chipsFlick.width);
+                                chipsFlick.contentX = Math.max(0, Math.min(max, chipsFlick.contentX - event.angleDelta.y / 2));
+                            }
+                        }
+                        ChoiceChips {
+                            id: categoryChips
+                            width: naturalWidth
+                            current: root.category
+                            options: [
+                                {
+                                    name: "all",
+                                    label: I18n.tr("radio.categories.all")
+                                },
+                                {
+                                    name: "radio",
+                                    label: I18n.tr("radio.categories.webRadio")
+                                }
+                            ].concat(Radio.categories.map(name => ({
+                                        name: name,
+                                        label: root.categoryLabel(name)
+                                    })), [
+                                {
+                                    name: "saved",
+                                    label: I18n.tr("radio.categories.saved")
+                                },
+                                {
+                                    name: "youtube",
+                                    label: I18n.tr("radio.categories.youtube")
+                                }
+                            ])
+                            onChosen: name => {
+                                root.category = name;
+                                stationsList.currentIndex = 0;
+                                if (name === "youtube" && Radio.results.length === 0 && search.text.trim() !== "")
+                                    root.runYoutubeSearch();
                             }
                         }
                     }
@@ -207,58 +259,6 @@ Overlay {
                         text: I18n.tr("radio.searchYoutube")
                         enabled: !Radio.searching && search.text.trim().length > 0
                         onClicked: root.runYoutubeSearch()
-                    }
-                }
-
-                // One row of chips that scrolls sideways when they do not fit.
-                Flickable {
-                    id: chipsFlick
-                    Layout.fillWidth: true
-                    Layout.preferredHeight: categoryChips.height
-                    contentWidth: categoryChips.width
-                    contentHeight: categoryChips.height
-                    flickableDirection: Flickable.HorizontalFlick
-                    boundsBehavior: Flickable.StopAtBounds
-                    clip: true
-                    WheelHandler {
-                        acceptedDevices: PointerDevice.Mouse
-                        onWheel: event => {
-                            const max = Math.max(0, chipsFlick.contentWidth - chipsFlick.width);
-                            chipsFlick.contentX = Math.max(0, Math.min(max, chipsFlick.contentX - event.angleDelta.y / 2));
-                        }
-                    }
-                    ChoiceChips {
-                        id: categoryChips
-                        width: naturalWidth
-                        current: root.category
-                        options: [
-                            {
-                                name: "all",
-                                label: I18n.tr("radio.categories.all")
-                            },
-                            {
-                                name: "radio",
-                                label: I18n.tr("radio.categories.webRadio")
-                            }
-                        ].concat(Radio.categories.map(name => ({
-                                    name: name,
-                                    label: root.categoryLabel(name)
-                                })), [
-                            {
-                                name: "saved",
-                                label: I18n.tr("radio.categories.saved")
-                            },
-                            {
-                                name: "youtube",
-                                label: I18n.tr("radio.categories.youtube")
-                            }
-                        ])
-                        onChosen: name => {
-                            root.category = name;
-                            stationsList.currentIndex = 0;
-                            if (name === "youtube" && Radio.results.length === 0 && search.text.trim() !== "")
-                                root.runYoutubeSearch();
-                        }
                     }
                 }
 
@@ -288,87 +288,90 @@ Overlay {
                     }
                 }
 
-                ListView {
-                    id: stationsList
+                ListCard {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
-                    clip: true
-                    spacing: 4
-                    model: ScriptModel {
-                        values: root.shown
-                        objectProp: "url"
-                    }
-                    delegate: RowLayout {
-                        id: delegateRow
-                        required property var modelData
-                        required property int index
-                        width: stationsList.width
-                        spacing: 6
-                        readonly property string normRadioUrl: (Radio.url || "").replace(/\/+$/, "")
-                        readonly property string normItemUrl: (modelData.url || "").replace(/\/+$/, "")
-                        readonly property bool isCurrent: Radio.active && ((normRadioUrl !== "" && normRadioUrl === normItemUrl) || (modelData.id && Radio.stationId === modelData.id))
-                        readonly property bool savedEntry: Boolean(modelData.saved) || Radio.isSaved(modelData.url)
-                        ActionButton {
-                            id: rowButton
-                            Layout.fillWidth: true
-                            Layout.minimumWidth: 0
-                            implicitHeight: 48
-                            alignLeft: true
-                            highlighted: stationsList.currentIndex === index || delegateRow.isCurrent
-                            tone: delegateRow.isCurrent ? "state" : "cursor"
-                            iconName: delegateRow.isCurrent ? (Radio.playing ? "volume-high" : "pause") : modelData.kind === "radio" ? "hotspot" : modelData.kind === "playlist" ? "folder" : "play"
-                            text: modelData.title
-                            onClicked: root.activateItem(modelData)
-                            contentItem: RowLayout {
-                                spacing: 10
-                                Icon {
-                                    name: rowButton.iconName
-                                    color: rowButton.foreground
-                                    Layout.preferredWidth: rowButton.iconSize
-                                    Layout.preferredHeight: rowButton.iconSize
+                    ListView {
+                        id: stationsList
+                        anchors.fill: parent
+                        clip: true
+                        spacing: 4
+                        model: ScriptModel {
+                            values: root.shown
+                            objectProp: "url"
+                        }
+                        delegate: RowLayout {
+                            id: delegateRow
+                            required property var modelData
+                            required property int index
+                            width: stationsList.width
+                            spacing: 6
+                            readonly property string normRadioUrl: (Radio.url || "").replace(/\/+$/, "")
+                            readonly property string normItemUrl: (modelData.url || "").replace(/\/+$/, "")
+                            readonly property bool isCurrent: Radio.active && ((normRadioUrl !== "" && normRadioUrl === normItemUrl) || (modelData.id && Radio.stationId === modelData.id))
+                            readonly property bool savedEntry: Boolean(modelData.saved) || Radio.isSaved(modelData.url)
+                            ActionButton {
+                                id: rowButton
+                                Layout.fillWidth: true
+                                Layout.minimumWidth: 0
+                                implicitHeight: 48
+                                alignLeft: true
+                                highlighted: stationsList.currentIndex === index || delegateRow.isCurrent
+                                tone: delegateRow.isCurrent ? "state" : "cursor"
+                                iconName: delegateRow.isCurrent ? (Radio.playing ? "volume-high" : "pause") : modelData.kind === "radio" ? "hotspot" : modelData.kind === "playlist" ? "folder" : "play"
+                                text: modelData.title
+                                onClicked: root.activateItem(modelData)
+                                contentItem: RowLayout {
+                                    spacing: 10
+                                    Icon {
+                                        name: rowButton.iconName
+                                        color: rowButton.foreground
+                                        Layout.preferredWidth: rowButton.iconSize
+                                        Layout.preferredHeight: rowButton.iconSize
+                                    }
+                                    Text {
+                                        text: rowButton.text
+                                        font: rowButton.font
+                                        color: rowButton.foreground
+                                        elide: Text.ElideRight
+                                        textFormat: Text.PlainText
+                                        Layout.fillWidth: !detailText.visible
+                                        Layout.maximumWidth: detailText.visible ? parent.width * 0.7 : Infinity
+                                    }
+                                    Text {
+                                        id: detailText
+                                        visible: text !== ""
+                                        text: root.detail(modelData)
+                                        font: rowButton.font
+                                        color: Theme.muted
+                                        elide: Text.ElideRight
+                                        textFormat: Text.PlainText
+                                        Layout.fillWidth: true
+                                        Layout.minimumWidth: 0
+                                    }
                                 }
-                                Text {
-                                    text: rowButton.text
-                                    font: rowButton.font
-                                    color: rowButton.foreground
-                                    elide: Text.ElideRight
-                                    textFormat: Text.PlainText
-                                    Layout.fillWidth: !detailText.visible
-                                    Layout.maximumWidth: detailText.visible ? parent.width * 0.7 : Infinity
-                                }
-                                Text {
-                                    id: detailText
-                                    visible: text !== ""
-                                    text: root.detail(modelData)
-                                    font: rowButton.font
-                                    color: Theme.muted
-                                    elide: Text.ElideRight
-                                    textFormat: Text.PlainText
-                                    Layout.fillWidth: true
-                                    Layout.minimumWidth: 0
+                            }
+                            PanelIconButton {
+                                visible: root.category === "youtube" || root.category === "saved" || delegateRow.savedEntry
+                                iconName: delegateRow.savedEntry ? "trash" : "pin"
+                                tooltip: delegateRow.savedEntry ? I18n.tr("radio.removeSaved") : I18n.tr("radio.saveItem")
+                                onClicked: {
+                                    if (delegateRow.savedEntry)
+                                        Radio.removeItem(modelData.url);
+                                    else
+                                        Radio.saveItem(modelData);
                                 }
                             }
                         }
-                        PanelIconButton {
-                            visible: root.category === "youtube" || root.category === "saved" || delegateRow.savedEntry
-                            iconName: delegateRow.savedEntry ? "trash" : "pin"
-                            tooltip: delegateRow.savedEntry ? I18n.tr("radio.removeSaved") : I18n.tr("radio.saveItem")
-                            onClicked: {
-                                if (delegateRow.savedEntry)
-                                    Radio.removeItem(modelData.url);
-                                else
-                                    Radio.saveItem(modelData);
-                            }
+                        ScrollBar.vertical: ScrollBar {}
+                        Text {
+                            anchors.centerIn: parent
+                            visible: stationsList.count === 0
+                            text: Radio.searching ? I18n.tr("radio.searching") : root.category === "youtube" ? I18n.tr("radio.youtubeEmpty") : root.category === "saved" ? I18n.tr("radio.savedEmpty") : I18n.tr("radio.empty")
+                            color: Theme.muted
+                            font.family: Theme.font
+                            font.pixelSize: Theme.textSize(13)
                         }
-                    }
-                    ScrollBar.vertical: ScrollBar {}
-                    Text {
-                        anchors.centerIn: parent
-                        visible: stationsList.count === 0
-                        text: Radio.searching ? I18n.tr("radio.searching") : root.category === "youtube" ? I18n.tr("radio.youtubeEmpty") : root.category === "saved" ? I18n.tr("radio.savedEmpty") : I18n.tr("radio.empty")
-                        color: Theme.muted
-                        font.family: Theme.font
-                        font.pixelSize: Theme.textSize(13)
                     }
                 }
             }
@@ -377,8 +380,8 @@ Overlay {
             Rectangle {
                 Layout.fillWidth: true
                 implicitHeight: controlsRow.implicitHeight + 16
-                radius: Theme.corner(12)
-                color: Theme.tile
+                radius: Theme.curve(16)
+                color: Theme.panelCard
                 RowLayout {
                     id: controlsRow
                     anchors.fill: parent

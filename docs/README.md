@@ -30,4 +30,5 @@
 - [Workflow](development/workflow.md): making changes safely on a live desktop.
 - [Releasing](development/releasing.md): versions, the changelog, and how installs follow releases.
 - [Roadmap](development/roadmap.md): where this is going and what is done.
+- [Leaving the plugins](development/plugins-plan.md): a plan for the third-party Hyprland plugins.
 - [Verification log](development/verification-log.md): what was tested, and how.

@@ -101,7 +101,7 @@ ColumnLayout {
             visible: Agent.installJob.log.length > 0 && (Agent.installJob.running || Agent.installJob.failed)
             implicitHeight: installLog.implicitHeight + 16
             radius: Theme.corner(10)
-            color: Theme.tile
+            color: Theme.panelCard
             Text {
                 id: installLog
                 anchors {

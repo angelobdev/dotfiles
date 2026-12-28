@@ -649,7 +649,7 @@
     "unavailable": "Unavailable"
   },
   "controlCenter": {
-    "tileDetails": "Details of %1",
+    "detailsHint": "Right-click for more",
     "title": "Control Center"
   },
   "directions": {
@@ -1549,7 +1549,9 @@
         "twoFinger": "Two fingers",
         "edge": "Edge"
       }
-    }
+    },
+    "back": "Back",
+    "forward": "Forward"
   },
   "sharing": {
     "chooseSourceHint": "Choose the display or window to share with the application.",
@@ -1666,7 +1668,7 @@
     "glassReset": "Reset to defaults",
     "glassDefault": "Default %1",
     "glassOptions": {
-      "blurStrength": "Blur",
+      "density": "Density",
       "refractionStrength": "Refraction",
       "chromaticAberration": "Colour fringe",
       "edgeThicknessPx": "Lens rim width",
@@ -1684,7 +1686,13 @@
     "switchTheme": "Switch theme",
     "import": "Import",
     "importPlaceholder": "An Omarchy theme: a folder, its colors.toml, or an https git URL",
-    "removeImported": "Remove this imported theme"
+    "removeImported": "Remove this imported theme",
+    "glass": "Glass",
+    "glassCardHint": "How much of the desktop shows through panels, menus and the dock.",
+    "glassClear": "Clear",
+    "glassDense": "Dense",
+    "textDefault": "Default",
+    "textSize": "Text size"
   },
   "timezone": {
     "change": "Change",

@@ -115,7 +115,7 @@ hl.layer_rule({
     name = "desktop-glass",
     match = {
         -- The same surfaces Hyprglass glasses (plugins.lua), plus the bar.
-        namespace = "^desktop-(bar|dock|overlay|notifications|osd|share-picker|osk|tray-menu|authentication|bluetooth-auth)$"
+        namespace = "^desktop-(bar|dock|overlay|notifications|osd|osk|tray-menu|authentication)$"
     },
     blur = true,
     ignore_alpha = 0.2,
@@ -150,7 +150,7 @@ hl.layer_rule({
 hl.layer_rule({
     name = "desktop-shell-motion",
     match = {
-        namespace = "^desktop-(dock|overlay|osd|notifications|osk)$"
+        namespace = "^desktop-(dock|overlay|panel|osd|notifications|osk)$"
     },
     no_anim = true,
 })

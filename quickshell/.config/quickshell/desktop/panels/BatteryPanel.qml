@@ -115,109 +115,114 @@ Overlay {
     }
 
     SidePanelCard {
+        id: card
+        scrollsUnder: true
+        title: I18n.tr("battery.title")
         // As tall as its content, up to the screen.
-        height: Math.min(content.implicitHeight + 2 * Theme.panelPadding, parent.height - Theme.panelClearance)
+        height: Math.min(content.implicitHeight + card.chrome, parent.height - Theme.panelClearance)
         ColumnLayout {
             id: content
-            anchors {
-                fill: parent
-                margins: Theme.panelPadding
-            }
+            anchors.fill: parent
             spacing: 14
-            PanelHeader {
-                Layout.fillWidth: true
-                title: I18n.tr("battery.title")
-            }
             ScrollView {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 contentWidth: availableWidth
                 clip: true
+                // components/FocusReveal.qml
+                readonly property real covered: card.covered
                 ColumnLayout {
                     width: parent.width
                     spacing: 12
-                    RowLayout {
-                        Icon {
-                            name: root.charging ? "battery-charging" : "battery-" + Math.round((root.battery?.percentage ?? 0) * 4) * 25
-                            Layout.preferredWidth: 30
-                            Layout.preferredHeight: 30
-                        }
-                        Text {
-                            text: root.available ? Math.round(root.battery.percentage * 100) + "%" : I18n.tr("battery.unavailable")
-                            font.pixelSize: Theme.textSize(36)
-                            font.family: Theme.font
-                            color: Theme.text
-                        }
+                    Item {
+                        implicitHeight: card.covered - 12
                     }
-                    Text {
-                        visible: root.available
-                        text: root.stateLabel
-                        color: Theme.muted
-                    }
-                    ProgressBar {
-                        id: level
+                    GroupCard {
                         Layout.fillWidth: true
-                        visible: root.available
-                        from: 0
-                        to: 1
-                        value: root.battery?.percentage ?? 0
-                        background: Rectangle {
-                            implicitHeight: 7
-                            radius: 4
-                            color: Theme.track
-                        }
-                        contentItem: Item {
-                            implicitHeight: 7
-                            Rectangle {
-                                width: level.visualPosition * parent.width
-                                height: parent.height
-                                radius: 4
-                                color: Theme.accent
+                        spacing: 12
+                        RowLayout {
+                            Icon {
+                                name: root.charging ? "battery-charging" : "battery-" + Math.round((root.battery?.percentage ?? 0) * 4) * 25
+                                Layout.preferredWidth: 30
+                                Layout.preferredHeight: 30
+                            }
+                            Text {
+                                text: root.available ? Math.round(root.battery.percentage * 100) + "%" : I18n.tr("battery.unavailable")
+                                font.pixelSize: Theme.textSize(36)
+                                font.family: Theme.font
+                                color: Theme.text
                             }
                         }
-                    }
-                    GridLayout {
-                        visible: root.available
-                        Layout.fillWidth: true
-                        columns: 2
-                        columnSpacing: 12
-                        rowSpacing: 12
                         Text {
-                            text: root.charging ? I18n.tr("battery.chargingPower") : root.discharging ? I18n.tr("battery.powerDraw") : I18n.tr("battery.powerFlow")
+                            visible: root.available
+                            text: root.stateLabel
                             color: Theme.muted
-                            font.pixelSize: Theme.textSize(12)
                         }
-                        Text {
-                            text: Math.abs(root.battery?.changeRate ?? 0).toLocaleString(I18n.locale, "f", 1) + " W"
-                            color: Theme.text
-                            font.pixelSize: Theme.textSize(12)
+                        ProgressBar {
+                            id: level
                             Layout.fillWidth: true
-                            horizontalAlignment: Text.AlignRight
+                            visible: root.available
+                            from: 0
+                            to: 1
+                            value: root.battery?.percentage ?? 0
+                            background: Rectangle {
+                                implicitHeight: 7
+                                radius: 4
+                                color: Theme.track
+                            }
+                            contentItem: Item {
+                                implicitHeight: 7
+                                Rectangle {
+                                    width: level.visualPosition * parent.width
+                                    height: parent.height
+                                    radius: 4
+                                    color: Theme.accent
+                                }
+                            }
                         }
-                        Text {
-                            text: root.charging ? I18n.tr("battery.timeUntilFull") : I18n.tr("battery.timeRemaining")
-                            color: Theme.muted
-                            font.pixelSize: Theme.textSize(12)
-                        }
-                        Text {
-                            text: root.charging ? root.duration(root.battery?.timeToFull) : root.discharging ? root.duration(root.battery?.timeToEmpty) : root.stateLabel
-                            color: Theme.text
-                            font.pixelSize: Theme.textSize(12)
+                        GridLayout {
+                            visible: root.available
                             Layout.fillWidth: true
-                            wrapMode: Text.Wrap
-                            horizontalAlignment: Text.AlignRight
-                        }
-                        Text {
-                            text: I18n.tr("battery.availableEnergy")
-                            color: Theme.muted
-                            font.pixelSize: Theme.textSize(12)
-                        }
-                        Text {
-                            text: (root.battery?.energy ?? 0).toLocaleString(I18n.locale, "f", 1) + " / " + (root.battery?.energyCapacity ?? 0).toLocaleString(I18n.locale, "f", 1) + " Wh"
-                            color: Theme.text
-                            font.pixelSize: Theme.textSize(12)
-                            Layout.fillWidth: true
-                            horizontalAlignment: Text.AlignRight
+                            columns: 2
+                            columnSpacing: 12
+                            rowSpacing: 12
+                            Text {
+                                text: root.charging ? I18n.tr("battery.chargingPower") : root.discharging ? I18n.tr("battery.powerDraw") : I18n.tr("battery.powerFlow")
+                                color: Theme.muted
+                                font.pixelSize: Theme.textSize(12)
+                            }
+                            Text {
+                                text: Math.abs(root.battery?.changeRate ?? 0).toLocaleString(I18n.locale, "f", 1) + " W"
+                                color: Theme.text
+                                font.pixelSize: Theme.textSize(12)
+                                Layout.fillWidth: true
+                                horizontalAlignment: Text.AlignRight
+                            }
+                            Text {
+                                text: root.charging ? I18n.tr("battery.timeUntilFull") : I18n.tr("battery.timeRemaining")
+                                color: Theme.muted
+                                font.pixelSize: Theme.textSize(12)
+                            }
+                            Text {
+                                text: root.charging ? root.duration(root.battery?.timeToFull) : root.discharging ? root.duration(root.battery?.timeToEmpty) : root.stateLabel
+                                color: Theme.text
+                                font.pixelSize: Theme.textSize(12)
+                                Layout.fillWidth: true
+                                wrapMode: Text.Wrap
+                                horizontalAlignment: Text.AlignRight
+                            }
+                            Text {
+                                text: I18n.tr("battery.availableEnergy")
+                                color: Theme.muted
+                                font.pixelSize: Theme.textSize(12)
+                            }
+                            Text {
+                                text: (root.battery?.energy ?? 0).toLocaleString(I18n.locale, "f", 1) + " / " + (root.battery?.energyCapacity ?? 0).toLocaleString(I18n.locale, "f", 1) + " Wh"
+                                color: Theme.text
+                                font.pixelSize: Theme.textSize(12)
+                                Layout.fillWidth: true
+                                horizontalAlignment: Text.AlignRight
+                            }
                         }
                     }
                     Heading {
@@ -226,30 +231,35 @@ Overlay {
                         section: true
                         Layout.topMargin: 6
                     }
-                    Repeater {
-                        model: Battery.peripherals
-                        RowLayout {
-                            id: peripheral
-                            required property var modelData
-                            readonly property int percent: Math.round(modelData.percentage * 100)
-                            Layout.fillWidth: true
-                            spacing: 10
-                            Icon {
-                                name: "battery-" + Math.round(peripheral.modelData.percentage * 4) * 25
-                                color: peripheral.percent <= Config.peripheralLow ? Theme.danger : Theme.text
-                                Layout.preferredWidth: 20
-                                Layout.preferredHeight: 20
-                            }
-                            Text {
+                    GroupCard {
+                        visible: Battery.peripherals.length > 0
+                        Layout.fillWidth: true
+                        spacing: 10
+                        Repeater {
+                            model: Battery.peripherals
+                            RowLayout {
+                                id: peripheral
+                                required property var modelData
+                                readonly property int percent: Math.round(modelData.percentage * 100)
                                 Layout.fillWidth: true
-                                text: Battery.peripheralName(peripheral.modelData)
-                                textFormat: Text.PlainText
-                                color: Theme.text
-                                elide: Text.ElideRight
-                            }
-                            Text {
-                                text: peripheral.percent + "%"
-                                color: Theme.muted
+                                spacing: 10
+                                Icon {
+                                    name: "battery-" + Math.round(peripheral.modelData.percentage * 4) * 25
+                                    color: peripheral.percent <= Config.peripheralLow ? Theme.danger : Theme.text
+                                    Layout.preferredWidth: 20
+                                    Layout.preferredHeight: 20
+                                }
+                                Text {
+                                    Layout.fillWidth: true
+                                    text: Battery.peripheralName(peripheral.modelData)
+                                    textFormat: Text.PlainText
+                                    color: Theme.text
+                                    elide: Text.ElideRight
+                                }
+                                Text {
+                                    text: peripheral.percent + "%"
+                                    color: Theme.muted
+                                }
                             }
                         }
                     }
@@ -258,9 +268,12 @@ Overlay {
                         section: true
                         Layout.topMargin: 6
                     }
-                    PowerProfileView {
+                    GroupCard {
                         Layout.fillWidth: true
-                        laptop: root.available
+                        PowerProfileView {
+                            Layout.fillWidth: true
+                            laptop: root.available
+                        }
                     }
                     Heading {
                         visible: root.refreshOptions.length > 0
@@ -268,46 +281,52 @@ Overlay {
                         section: true
                         Layout.topMargin: 6
                     }
-                    Repeater {
-                        model: root.refreshOptions.length > 0 ? [
-                            {
-                                source: "battery",
-                                label: I18n.tr("battery.display.onBattery")
-                            },
-                            {
-                                source: "ac",
-                                label: I18n.tr("battery.display.onMains")
-                            }
-                        ] : []
-                        ColumnLayout {
-                            id: refreshRow
-                            required property var modelData
-                            Layout.fillWidth: true
-                            spacing: 6
-                            Text {
-                                text: refreshRow.modelData.label
-                                color: Theme.muted
-                                font.pixelSize: Theme.textSize(12)
-                            }
-                            RowLayout {
+                    GroupCard {
+                        visible: root.refreshOptions.length > 0
+                        Layout.fillWidth: true
+                        spacing: 10
+                        Repeater {
+                            model: root.refreshOptions.length > 0 ? [
+                                {
+                                    source: "battery",
+                                    label: I18n.tr("battery.display.onBattery")
+                                },
+                                {
+                                    source: "ac",
+                                    label: I18n.tr("battery.display.onMains")
+                                }
+                            ] : []
+                            ColumnLayout {
+                                id: refreshRow
+                                required property var modelData
                                 Layout.fillWidth: true
-                                spacing: 8
-                                Repeater {
-                                    model: root.refreshOptions
-                                    ActionButton {
-                                        required property var modelData
-                                        Layout.fillWidth: true
-                                        text: modelData.label
-                                        tooltip: modelData.tooltip
-                                        highlighted: root.refreshSelected(refreshRow.modelData.source, modelData)
-                                        tone: "state"
-                                        onClicked: root.chooseRefresh(refreshRow.modelData.source, modelData.value)
+                                spacing: 6
+                                Text {
+                                    text: refreshRow.modelData.label
+                                    color: Theme.muted
+                                    font.pixelSize: Theme.textSize(12)
+                                }
+                                RowLayout {
+                                    Layout.fillWidth: true
+                                    spacing: 8
+                                    Repeater {
+                                        model: root.refreshOptions
+                                        ActionButton {
+                                            required property var modelData
+                                            Layout.fillWidth: true
+                                            text: modelData.label
+                                            tooltip: modelData.tooltip
+                                            highlighted: root.refreshSelected(refreshRow.modelData.source, modelData)
+                                            tone: "state"
+                                            onClicked: root.chooseRefresh(refreshRow.modelData.source, modelData.value)
+                                        }
                                     }
                                 }
                             }
                         }
                     }
                     Text {
+                        Layout.bottomMargin: card.padding
                         Layout.fillWidth: true
                         wrapMode: Text.Wrap
                         font.pixelSize: Theme.textSize(11)

@@ -162,44 +162,31 @@ Overlay {
                 root.error = I18n.tr("hints.errors.noBindings");
         }
     }
-    Card {
+    SolidCard {
+        id: card
+        search: SearchInput {
+            id: search
+            anchors.fill: parent
+            placeholderText: I18n.tr("hints.searchPlaceholder")
+        }
+        scrollsUnder: true
+        title: Tablet.active ? I18n.tr("hints.titleTablet") : I18n.tr("hints.title")
         anchors.centerIn: parent
         width: Math.min(Theme.dialogWide, parent.width - 48)
         height: Math.min(650, parent.height - 96)
         ColumnLayout {
-            anchors {
-                fill: parent
-                margins: Theme.dialogPadding
-            }
+            anchors.fill: parent
             spacing: 14
-            PanelHeader {
-                Layout.fillWidth: true
-                title: Tablet.active ? I18n.tr("hints.titleTablet") : I18n.tr("hints.title")
-            }
-            InputField {
-                id: search
-                Layout.fillWidth: true
-                placeholderText: I18n.tr("hints.searchPlaceholder")
-            }
-            RowLayout {
-                Text {
-                    text: I18n.tr("hints.shortcutColumn")
-                    Layout.preferredWidth: 280
-                    color: Theme.muted
-                    font.pixelSize: Theme.textSize(12)
-                }
-                Text {
-                    text: I18n.tr("hints.actionColumn")
-                    color: Theme.muted
-                    font.pixelSize: Theme.textSize(12)
-                }
-            }
             ListView {
                 id: list
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 clip: true
-                spacing: 3
+                // Room for the header of the panel, which the list scrolls under.
+                header: Item {
+                    width: 1
+                    height: card.covered - 10
+                }
                 model: (Tablet.active ? root.gestures.concat(root.bindings) : Tablet.touchscreen ? root.bindings.concat(root.gestures) : root.bindings).filter(b => (!b.unit || Installed.has(b.unit[0], b.unit[1])) && (b.keys + " " + b.name + " " + b.submap + " " + b.category).toLowerCase().includes(search.text.toLowerCase()))
                 section.property: "category"
                 section.criteria: ViewSection.FullString
@@ -210,6 +197,7 @@ Overlay {
                     Text {
                         anchors {
                             left: parent.left
+                            leftMargin: 4
                             bottom: parent.bottom
                             bottomMargin: 8
                         }
@@ -221,19 +209,32 @@ Overlay {
                     }
                 }
                 delegate: Rectangle {
+                    id: row
                     required property var modelData
+                    readonly property bool first: ListView.previousSection !== ListView.section
+                    readonly property bool last: ListView.nextSection !== ListView.section
                     width: list.width
                     height: Math.max(40, description.implicitHeight + 16)
-                    radius: Theme.corner(9)
-                    color: rowHover.hovered ? Theme.raised : "transparent"
+                    topLeftRadius: first ? Theme.curve(16) : 0
+                    topRightRadius: topLeftRadius
+                    bottomLeftRadius: last ? Theme.curve(16) : 0
+                    bottomRightRadius: bottomLeftRadius
+                    color: rowHover.hovered ? Theme.panelControl : Theme.panelCard
+                    Rectangle {
+                        visible: !row.first
+                        x: 14
+                        width: parent.width - 28
+                        height: 1
+                        color: Theme.panelLine
+                    }
                     HoverHandler {
                         id: rowHover
                     }
                     RowLayout {
                         anchors {
                             fill: parent
-                            leftMargin: 10
-                            rightMargin: 10
+                            leftMargin: 14
+                            rightMargin: 14
                         }
                         spacing: 14
                         Text {
@@ -268,6 +269,7 @@ Overlay {
                 color: Theme.muted
             }
             Text {
+                Layout.bottomMargin: 14
                 text: I18n.plural("hints.shortcutCount.one", "hints.shortcutCount.other", root.bindings.length)
                 color: Theme.muted
                 font.pixelSize: Theme.textSize(12)

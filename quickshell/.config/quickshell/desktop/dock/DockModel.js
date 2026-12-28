@@ -3,7 +3,7 @@
 // The gap of the separator between pins and running apps, and the padding of each cell around its icon:
 // the drawn layout (DockWindow, DockItem) and this maths read the same values.
 var SEPARATOR = 13;
-var CELL_PADDING = 8;
+var CELL_PADDING = 12;
 
 // Pure layout helpers for the dock, kept apart so scripts/tests can exercise them without a compositor.
 

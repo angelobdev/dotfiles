@@ -4,7 +4,7 @@ import Quickshell
 import Quickshell.Io
 
 // The options of the shell. ~/.config/desktop/shell.json changes any of them by name, as in
-// {"dockIconSize": 48, "primaryMonitor": "DP-1"}: it lives outside this repository, so a pull never meets a
+// {"dockIconSize": 40, "primaryMonitor": "DP-1"}: it lives outside this repository, so a pull never meets a
 // local change. The file is watched; a value of another type than the default keeps the default.
 // Settings writes it too (set, reset): only values that differ from the default, other keys left as they are.
 Singleton {
@@ -150,7 +150,7 @@ Singleton {
     // An ID with no entry is skipped: Zen is zen-browser on Fedora, zen from the AUR on Arch.
     readonly property bool dockEnabled: pick("dockEnabled", true)
     readonly property var dockPinned: pick("dockPinned", ["kitty", "zen-browser", "zen", "org.gnome.Nautilus", "com.microsoft.VSCode", "steam"])
-    readonly property int dockIconSize: pick("dockIconSize", 44)
+    readonly property int dockIconSize: pick("dockIconSize", 48)
     // Peak scale of the icon under the pointer; 1 turns magnification off.
     readonly property real dockMagnification: pick("dockMagnification", 1.4)
     readonly property int dockTriggerHeight: pick("dockTriggerHeight", 3)

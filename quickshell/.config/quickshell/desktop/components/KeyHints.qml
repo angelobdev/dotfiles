@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import ".."
+import "Panel.js" as Panel
 
 // The keys of a panel, in its footer: each key drawn as a keycap, followed by what it does, wrapping onto further
 // lines when narrow. hints is a catalog string "KEYS|action; KEYS|action": entries split on ";", the keys from the
@@ -11,6 +12,8 @@ Flow {
     property var hints: ""
     // Free text after the keys (Clipboard: where the history is kept).
     property string note: ""
+    // The keys in caps; on a solid panel they are plain text.
+    property bool caps: !Panel.solid(root)
     readonly property var entries: parse(hints)
     function parse(source) {
         if (Array.isArray(source))
@@ -31,6 +34,7 @@ Flow {
             };
         });
     }
+    property color color: caps ? Theme.muted : Theme.panelMuted
     Layout.fillWidth: true
     Layout.minimumWidth: 0
     spacing: 4
@@ -42,8 +46,8 @@ Flow {
         Row {
             id: entry
             required property var modelData
-            spacing: 5
-            rightPadding: 10
+            spacing: root.caps ? 5 : 4
+            rightPadding: root.caps ? 10 : 11
             Repeater {
                 model: entry.modelData.keys
                 Row {
@@ -56,25 +60,25 @@ Flow {
                         visible: key.index > 0
                         anchors.verticalCenter: parent.verticalCenter
                         text: "/"
-                        color: Theme.muted
+                        color: root.color
                         font.family: Theme.font
                         font.pixelSize: Theme.textSize(11)
                     }
                     Rectangle {
-                        width: Math.max(height, cap.implicitWidth + 10)
+                        width: root.caps ? Math.max(height, cap.implicitWidth + 10) : cap.implicitWidth
                         height: cap.implicitHeight + 2
                         radius: Theme.corner(4)
                         color: "transparent"
-                        border.width: 1
+                        border.width: root.caps ? 1 : 0
                         border.color: Theme.stroke
                         Text {
                             id: cap
                             anchors.centerIn: parent
                             text: key.modelData
                             textFormat: Text.PlainText
-                            color: Theme.muted
+                            color: root.color
                             font.family: Theme.font
-                            font.pixelSize: Theme.textSize(11)
+                            font.pixelSize: Theme.textSize(root.caps ? 11 : 12)
                         }
                     }
                 }
@@ -83,7 +87,7 @@ Flow {
                 anchors.verticalCenter: parent.verticalCenter
                 text: entry.modelData.action
                 textFormat: Text.PlainText
-                color: Theme.muted
+                color: root.color
                 font.family: Theme.font
                 font.pixelSize: Theme.textSize(12)
             }
@@ -94,7 +98,7 @@ Flow {
         width: Math.min(implicitWidth, root.width)
         text: root.note
         wrapMode: Text.Wrap
-        color: Theme.muted
+        color: root.color
         font.family: Theme.font
         font.pixelSize: Theme.textSize(12)
     }

@@ -31,21 +31,16 @@ Overlay {
         Reminders.now = Date.now();
         when.forceActiveFocus();
     }
-    Card {
+    SolidCard {
+        id: card
+        title: I18n.tr("reminders.title")
         anchors.centerIn: parent
         width: Math.min(Theme.dialogNarrow, parent.width - 48)
-        height: Math.min(layout.implicitHeight + 2 * Theme.dialogPadding, parent.height - Theme.panelClearance)
+        height: Math.min(layout.implicitHeight + card.chrome, parent.height - Theme.panelClearance)
         ColumnLayout {
             id: layout
-            anchors {
-                fill: parent
-                margins: Theme.dialogPadding
-            }
+            anchors.fill: parent
             spacing: 14
-            PanelHeader {
-                Layout.fillWidth: true
-                title: I18n.tr("reminders.title")
-            }
             RowLayout {
                 Layout.fillWidth: true
                 spacing: 8
@@ -85,40 +80,45 @@ Overlay {
                 section: true
                 text: I18n.tr("reminders.pending")
             }
-            Repeater {
-                model: Reminders.list
-                RowLayout {
-                    id: row
-                    required property var modelData
-                    Layout.fillWidth: true
-                    spacing: 10
-                    Text {
-                        text: I18n.locale.toString(new Date(row.modelData.at), I18n.timeFormat)
-                        color: Theme.text
-                        font.family: Theme.font
-                        font.pixelSize: Theme.textSize(13)
-                        font.weight: Font.DemiBold
-                    }
-                    Text {
+            GroupCard {
+                visible: Reminders.list.length > 0
+                Layout.fillWidth: true
+                verticalPadding: 8
+                Repeater {
+                    model: Reminders.list
+                    RowLayout {
+                        id: row
+                        required property var modelData
                         Layout.fillWidth: true
-                        text: row.modelData.text || I18n.tr("reminders.untitled")
-                        elide: Text.ElideRight
-                        textFormat: Text.PlainText
-                        color: Theme.text
-                        font.family: Theme.font
-                        font.pixelSize: Theme.textSize(13)
-                    }
-                    Text {
-                        text: root.left(row.modelData)
-                        color: Theme.muted
-                        font.family: Theme.font
-                        font.pixelSize: Theme.textSize(11)
-                    }
-                    CompactIconButton {
-                        iconName: "close"
-                        iconSize: 14
-                        tooltip: I18n.tr("reminders.remove")
-                        onClicked: Reminders.remove(row.modelData.id)
+                        spacing: 10
+                        Text {
+                            text: I18n.locale.toString(new Date(row.modelData.at), I18n.timeFormat)
+                            color: Theme.text
+                            font.family: Theme.font
+                            font.pixelSize: Theme.textSize(13)
+                            font.weight: Font.DemiBold
+                        }
+                        Text {
+                            Layout.fillWidth: true
+                            text: row.modelData.text || I18n.tr("reminders.untitled")
+                            elide: Text.ElideRight
+                            textFormat: Text.PlainText
+                            color: Theme.text
+                            font.family: Theme.font
+                            font.pixelSize: Theme.textSize(13)
+                        }
+                        Text {
+                            text: root.left(row.modelData)
+                            color: Theme.muted
+                            font.family: Theme.font
+                            font.pixelSize: Theme.textSize(11)
+                        }
+                        CompactIconButton {
+                            iconName: "close"
+                            iconSize: 14
+                            tooltip: I18n.tr("reminders.remove")
+                            onClicked: Reminders.remove(row.modelData.id)
+                        }
                     }
                 }
             }

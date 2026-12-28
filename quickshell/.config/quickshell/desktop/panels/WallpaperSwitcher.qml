@@ -27,24 +27,21 @@ Overlay {
     }
     onWallpapersChanged: if (open)
         Qt.callLater(carousel.start)
-    Card {
+    SolidCard {
+        id: card
+        title: I18n.tr("wallpaper.switcher")
+        settingsSection: "appearance"
         anchors.centerIn: parent
         width: Math.min(Theme.dialogWide, parent.width - 48)
-        height: layout.implicitHeight + 2 * Theme.dialogPadding
+        height: layout.implicitHeight + card.chrome
         ColumnLayout {
             id: layout
             anchors {
                 left: parent.left
                 right: parent.right
                 top: parent.top
-                margins: Theme.dialogPadding
             }
             spacing: 14
-            PanelHeader {
-                Layout.fillWidth: true
-                title: I18n.tr("wallpaper.switcher")
-                settingsSection: "appearance"
-            }
             Text {
                 Layout.fillWidth: true
                 visible: root.wallpapers.length === 0

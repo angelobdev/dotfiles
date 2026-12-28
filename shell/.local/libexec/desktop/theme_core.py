@@ -17,11 +17,24 @@ DEFAULT = 'graphite'
 
 # The Hyprglass options of the "liquid" look that the Theming panel changes, per theme: option, default
 # (the liquid preset in plugins.lua), minimum, maximum and step. A step of 1 is a whole number of px.
-GLASS_TUNING = (('blur_strength', 0.45, 0.0, 2.0, 0.05), ('refraction_strength', 1.8, 0.0, 3.0, 0.05),
-                ('chromatic_aberration', 0.5, 0.0, 1.0, 0.05), ('edge_thickness_px', 40, 0, 80, 1),
-                ('edge_height', 60, 0, 120, 1), ('fresnel_reflection', 0.6, 0.0, 1.0, 0.05),
-                ('specular_strength', 0.6, 0.0, 1.0, 0.05), ('bevel_strength', 0.5, 0.0, 1.0, 0.05),
+GLASS_TUNING = (('density', 0.5, 0.0, 1.0, 0.05), ('refraction_strength', 0.8, 0.0, 3.0, 0.05),
+                ('chromatic_aberration', 0.3, 0.0, 1.0, 0.05), ('edge_thickness_px', 13, 0, 80, 1),
+                ('edge_height', 0, 0, 120, 1), ('fresnel_reflection', 0.0, 0.0, 1.0, 0.05),
+                ('specular_strength', 1.0, 0.0, 2.0, 0.05), ('bevel_strength', 0.5, 0.0, 1.0, 0.05),
                 ('noise_strength', 0.0, 0.0, 0.5, 0.01))
+
+# What density stands for: the look at 0 (clear), 0.5 (frosted) and 1 (dense). tint is how much of its colour a
+# surface lays over the glass, glow and shine the light along the edge.
+GLASS_LOOKS = {
+    'dark': {'blur_strength': (0.2, 0.75, 2.1), 'tint': (0.16, 0.32, 0.62), 'brightness': (0.95, 0.94, 0.92),
+             'adaptive_dim': (0.38, 0.5, 0.5), 'adaptive_boost': (0.08, 0.14, 0.14), 'saturation': (1.2, 1.2, 1.2),
+             'glow': (0.27, 0.27, 0.27), 'shine': (0.67, 0.67, 0.67)},
+    'light': {'blur_strength': (0.2, 0.75, 2.1), 'tint': (0.3, 0.5, 0.74), 'brightness': (1.0, 1.0, 1.0),
+              'adaptive_dim': (0.0, 0.0, 0.0), 'adaptive_boost': (0.75, 0.75, 0.75), 'saturation': (1.3, 1.3, 1.3),
+              'glow': (0.54, 0.54, 0.54), 'shine': (1.35, 1.35, 1.35)}}
+# A shell surface is glass from an alpha of 0.26 (plugins.lua), above its shadow: a clearer one keeps this much of its
+# colour, and the glass under it is brighter by as much.
+GLASS_BODY = 0.3
 
 
 GLASS_OPTIONS = {option: (default, low, high, step) for option, default, low, high, step in GLASS_TUNING}
@@ -181,10 +194,22 @@ def complete(theme):
                        ('accent', palette['accent']), ('danger', palette['danger']), ('scrim', '#00000014'),
                        ('scrimModal', '#00000099'), ('scrimStrong', '#000000bb'), ('tooltip', alpha(palette['raised'], 'f0')),
                        ('handlePressed', palette['brightText']), ('handleFocus', mix(palette['muted'], palette['dim'], 0.5)),
+                       # Windows of the shell with a solid background (Settings): its sidebar, its content and the cards on it.
+                       ('panelSide', mix(palette['bg'], palette['fg'], 0.06)), ('panelBody', palette['bg']),
+                       ('panelCard', mix(palette['bg'], '#ffffff', 0.9) if theme.get('mode') == 'light' else mix(palette['bg'], palette['fg'], 0.055)),
+                       ('panelControl', mix(palette['bg'], palette['fg'], 0.08 if theme.get('mode') == 'light' else 0.14)),
+                       ('panelLine', alpha(palette['fg'], '17')), ('panelEdge', alpha(palette['fg'], '24' if theme.get('mode') == 'light' else '29')),
                        ('barShadeTop', alpha(shade, shade_top)), ('barShadeBottom', alpha(shade, shade_bottom)), ('shareShade', '#00000028')):
         shell.setdefault(key, value)
     # Popup notifications float over any content; a theme with very clear surfaces gives them more body.
     shell.setdefault('notice', shell['raised'])
+    muted = palette['muted']
+    for key in ('panelSide', 'panelBody', 'panelCard', 'panelControl'):
+        muted = readable(muted, shell[key], 4.5)
+    shell.setdefault('panelMuted', muted)
+    # Over liquid glass: the colour of the surfaces (their alpha is the density) and the quieter text.
+    shell.setdefault('glass', palette['bg'])
+    shell.setdefault('glassMuted', shell['muted'])
     # The theme's own danger and accent stay for icons, borders and fills.
     for key, value in labels(shell, palette['bg']).items():
         shell.setdefault(key, value)
@@ -265,6 +290,21 @@ def glass_tuning(name, chosen):
     return {option: glass_value(option, saved.get(option, GLASS_OPTIONS[option][0])) for option in GLASS_OPTIONS}
 
 
+# The look at a density, for a light or dark theme: what Hyprglass takes, and the alpha of the shell surfaces over it.
+def glass_look(mode, density):
+    at = min(1.0, max(0.0, density)) * 2
+    first = min(1, int(at))
+    look = {key: values[first] + (values[first + 1] - values[first]) * (at - first)
+            for key, values in GLASS_LOOKS['light' if mode == 'light' else 'dark'].items()}
+    tint, glow, shine = look.pop('tint'), look.pop('glow'), look.pop('shine')
+    body = max(tint, GLASS_BODY)
+    for key in ('brightness', 'adaptive_boost'):
+        look[key] *= (1 - tint) / (1 - body)
+    # The light is under the colour of the surface: stronger under a denser one.
+    look['fresnel_strength'], look['specular_strength'] = glow / (1 - body), shine / (1 - body)
+    return {key: round(value, 3) for key, value in look.items()}, round(body, 3)
+
+
 def glass_tunable(theme):
     return theme.get('hyprland', {}).get('glassStyle') == 'liquid'
 
@@ -340,7 +380,15 @@ def render_all(theme, templates=theme_paths.TEMPLATES):
     # Text the templates show (the lock screen), in the session language.
     strings = {'lockPassword': tr('lockScreen.password'), 'lockFingerprintReady': tr('lockScreen.fingerprintReady'),
                'lockFingerprintPresent': tr('lockScreen.fingerprintPresent')}
-    derived = {'lockRounding': round(26 * scale), 'glassTuning': lua_table(theme.get('hyprland', {}).get('glassTuning', {}))}
+    derived = {'lockRounding': round(26 * scale)}
+    mode, tuning = theme.get('mode', 'dark'), dict(theme.get('hyprland', {}).get('glassTuning', {}))
+    look, body = glass_look(mode, tuning.pop('density', GLASS_OPTIONS['density'][0]))
+    if tuning:
+        # The two lights together: the slider is a factor of the look.
+        shine = tuning.pop('specular_strength')
+        tuning.update(look, specular_strength=round(look['specular_strength'] * shine, 3), fresnel_strength=round(look['fresnel_strength'] * shine, 3))
+    derived.update(glassTuning=lua_table(tuning), light=mode == 'light', glass=glass_tunable(theme),
+                   glassSurface=alpha(theme['shell']['glass'], '%02x' % round(body * 255)))
     theme = dict(theme, paths={'state': str(theme_paths.STATE)}, derived=derived, strings=strings)
     outputs = {}
     for path in sorted(templates.glob('*.tpl')):

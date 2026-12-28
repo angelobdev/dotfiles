@@ -23,7 +23,7 @@ const options = [
     { key: "workspaceNumbers", section: "desktop", group: "bar", type: "bool", fallback: false, hint: true },
     { key: "minimumWorkspaces", section: "desktop", group: "bar", type: "number", fallback: 2, min: 1, max: 10, step: 1 },
     { key: "dockEnabled", section: "desktop", group: "dock", type: "bool", fallback: true },
-    { key: "dockIconSize", section: "desktop", group: "dock", type: "number", fallback: 44, min: 32, max: 64, step: 2, unit: "px" },
+    { key: "dockIconSize", section: "desktop", group: "dock", type: "number", fallback: 48, min: 32, max: 64, step: 2, unit: "px" },
     { key: "dockMagnification", section: "desktop", group: "dock", type: "number", fallback: 1.4, min: 1, max: 2, step: 0.1, unit: "×", hint: true },
     { key: "dockRevealDelay", section: "desktop", group: "dock", type: "number", fallback: 120, min: 0, max: 1000, step: 20, unit: "ms" },
     { key: "dockTriggerHeight", section: "desktop", group: "dock", type: "number", fallback: 3, min: 1, max: 12, step: 1, unit: "px", hint: true },

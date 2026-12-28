@@ -156,22 +156,21 @@ Overlay {
             }
         }
     }
-    Card {
+    SolidCard {
+        id: card
+        title: I18n.tr("session.title")
+        closable: false
         anchors.centerIn: parent
         width: Math.min(Theme.dialogNarrow, parent.width - 48)
-        height: layout.implicitHeight + 48
+        height: layout.implicitHeight + card.chrome
         ColumnLayout {
             id: layout
             anchors {
                 left: parent.left
                 right: parent.right
                 top: parent.top
-                margins: Theme.dialogPadding
             }
             spacing: 10
-            Heading {
-                text: I18n.tr("session.title")
-            }
             Repeater {
                 id: buttons
                 model: root.actions

@@ -57,12 +57,15 @@ Rectangle {
             return icon;
         return icon && !icon.includes(":") ? Quickshell.iconPath(icon, true) : "";
     }
-    color: popup ? Theme.notice : Theme.raised
+    color: popup ? Theme.notice : Theme.panelCard
     // A popup is a surface of its own, with the window radius; entries of the center sit inside its card.
     radius: popup ? Theme.radius : Theme.corner(10)
     // Popups are surfaces of their own and take the window border; entries in the center sit in its card.
     border.width: popup ? Theme.borderSize : 0
     border.color: Theme.frameInactive
+    GlassEdge {
+        visible: Theme.liquid && root.popup
+    }
     implicitHeight: column.implicitHeight + 24
     // Swiped sideways past a third of its width, a popup goes away like a right click (it stays in the
     // center) and an entry of the center is deleted; a shorter swipe springs back.

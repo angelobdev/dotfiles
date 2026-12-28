@@ -30,8 +30,10 @@ QtObject {
             const at = item.mapToItem(view.contentItem, 0, 0);
             const left = view.originX - view.leftMargin;
             const top = view.originY - view.topMargin;
+            // What floats over the top of the view, as the header of Settings.
+            const cover = view.covered ?? view.parent?.covered ?? 0;
             const x = target(at.x, item.width, view.contentX, view.width, left, Math.max(left, view.originX + view.contentWidth + view.rightMargin - view.width));
-            const y = target(at.y, item.height, view.contentY, view.height, top, Math.max(top, view.originY + view.contentHeight + view.bottomMargin - view.height));
+            const y = target(at.y, item.height, view.contentY + cover, view.height - cover, top + cover, Math.max(top, view.originY + view.contentHeight + view.bottomMargin - view.height) + cover) - cover;
             if (x === view.contentX && y === view.contentY)
                 continue;
             view.cancelFlick();

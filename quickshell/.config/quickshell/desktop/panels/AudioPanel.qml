@@ -9,18 +9,13 @@ import "audio"
 Overlay {
     panelName: "audio"
     SidePanelCard {
+        id: card
+        title: I18n.tr("audio.panelTitle")
+        showBack: true
+        settingsSection: "sound"
         ColumnLayout {
-            anchors {
-                fill: parent
-                margins: Theme.panelPadding
-            }
+            anchors.fill: parent
             spacing: 12
-            PanelHeader {
-                Layout.fillWidth: true
-                title: I18n.tr("audio.panelTitle")
-                showBack: true
-                settingsSection: "sound"
-            }
             AudioView {
                 Layout.fillWidth: true
                 Layout.fillHeight: true

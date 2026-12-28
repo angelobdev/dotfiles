@@ -10,24 +10,21 @@ Overlay {
     id: root
     panelName: "displays"
     dialog: true
-    Card {
+    SolidCard {
+        id: card
+        settingsSection: "displays"
+        title: I18n.tr("displays.title")
         anchors.centerIn: parent
         width: Math.min(Theme.dialogNarrow, parent.width - 48)
-        height: column.implicitHeight + 2 * Theme.dialogPadding
+        height: column.implicitHeight + card.chrome
         ColumnLayout {
             id: column
             anchors {
                 left: parent.left
                 right: parent.right
                 top: parent.top
-                margins: Theme.dialogPadding
             }
             spacing: 14
-            PanelHeader {
-                settingsSection: "displays"
-                title: I18n.tr("displays.title")
-                Layout.fillWidth: true
-            }
             DisplayView {
                 Layout.fillWidth: true
                 shown: root.visible

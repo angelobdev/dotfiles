@@ -34,7 +34,7 @@ Flow {
             tone: "state"
             background: Rectangle {
                 radius: Theme.corner(15)
-                color: chip.highlighted ? Theme.active : chip.down || chip.hovered || chip.activeFocus ? Theme.raised : Theme.tile
+                color: chip.highlighted ? Theme.active : chip.down || chip.hovered || chip.activeFocus ? Theme.raised : chip.solid ? Theme.panelControl : Theme.tile
             }
             onClicked: root.chosen(modelData.name)
         }

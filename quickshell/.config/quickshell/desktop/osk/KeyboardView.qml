@@ -162,6 +162,9 @@ Rectangle {
     color: Theme.background
     border.width: floating ? Theme.frameWidth : 0
     border.color: Theme.frameInactive
+    GlassEdge {
+        visible: Theme.liquid && root.floating
+    }
     // Holding Backspace repeats it, as a physical key does.
     Timer {
         id: repeat

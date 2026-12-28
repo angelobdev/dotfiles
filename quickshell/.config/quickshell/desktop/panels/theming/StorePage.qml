@@ -65,7 +65,7 @@ ColumnLayout {
                 anchors.fill: parent
                 anchors.margins: 5
                 radius: Theme.corner(12)
-                color: Theme.tile
+                color: Theme.panelCard
                 clip: true
                 ColumnLayout {
                     anchors.fill: parent

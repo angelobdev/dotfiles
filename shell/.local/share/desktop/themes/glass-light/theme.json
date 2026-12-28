@@ -23,7 +23,17 @@
     "stroke": "#ffffffa6",
     "tooltip": "#f5f5f7eb",
     "scrim": "#00000010",
-    "notice": "#f5f5f7cc"
+    "notice": "#f5f5f7cc",
+    "glass": "#f4f6fb",
+    "glassMuted": "#323236",
+    "panelSide": "#e6e7ec",
+    "panelBody": "#f6f6f8",
+    "panelCard": "#ffffff",
+    "panelControl": "#e4e4e9",
+    "panelLine": "#00000017",
+    "panelEdge": "#00000024",
+    "panelMuted": "#5c5c62",
+    "accent": "#0062cc"
   },
   "palette": {
     "bg": "#f5f5f7",

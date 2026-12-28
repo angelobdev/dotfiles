@@ -348,15 +348,15 @@ Overlay {
     Item {
         id: board
         anchors.fill: parent
-        readonly property int size: Theme.hit(56)
-        readonly property int gap: 10
+        readonly property int size: Theme.hit(60)
+        readonly property int gap: 12
         // The field stays at this height whatever opens below it.
-        readonly property int fieldTop: Math.max(Theme.barReserved + 16, Math.round(height * 0.2))
+        readonly property int fieldTop: Math.max(Theme.barReserved + 16, Math.round(height * 0.274))
         readonly property real room: Math.max(size, height - fieldTop - size - 32)
         readonly property real pillsWidth: root.pills.length * (size + gap)
         // The width of the field in each view, and whether the buttons are there: both animate between views, not
         // while the launcher spreads.
-        property real fieldWidth: Math.min(root.home ? 480 : root.inApps ? 520 : 660, width - 48 - (root.home ? pillsWidth : 0))
+        property real fieldWidth: Math.min(root.home || root.inApps ? 560 : 660, width - 48 - (root.home ? pillsWidth : 0))
         property real pillsShown: root.home ? 1 : 0
         readonly property bool settled: root.spread > 0.5
         readonly property real pillsSpan: pillsWidth * pillsShown * root.spread
@@ -416,7 +416,7 @@ Overlay {
             y: board.fieldTop
             width: board.groupWidth - board.pillsSpan
             height: board.size + unfolded
-            radius: Math.min(Theme.corner(28), board.size / 2)
+            radius: Theme.curve(board.size / 2)
             Behavior on unfolded {
                 enabled: board.settled
                 NumberAnimation {
@@ -426,17 +426,17 @@ Overlay {
                 }
             }
             RowLayout {
-                x: Theme.hit(18)
+                x: Theme.hit(22)
                 width: parent.width - x - 14
                 height: board.size
                 opacity: root.spread
-                spacing: 12
+                spacing: 14
                 // The view open: its icon, and the way back up.
                 Icon {
                     Layout.preferredWidth: Theme.hit(22)
                     Layout.preferredHeight: Theme.hit(22)
                     name: root.route === "" ? "search" : Commands.find(root.route.split(".")[0])?.icon ?? "search"
-                    color: root.route === "" ? Theme.muted : Theme.accent
+                    color: root.route === "" ? Theme.text : Theme.accent
                     TapHandler {
                         enabled: root.route !== ""
                         onTapped: root.up()
@@ -471,7 +471,8 @@ Overlay {
                     leftPadding: 0
                     rightPadding: 4
                     background: null
-                    font.pixelSize: Theme.textSize(20)
+                    font.pixelSize: Theme.textSize(18)
+                    font.weight: Font.Medium
                     // Home: the name of the button the keyboard or the pointer is on.
                     placeholderText: root.home && root.namedPill ? Commands.label(root.namedPill) : root.inFiles ? I18n.tr("launcher.filesPlaceholder") : root.inClipboard ? I18n.tr("clipboard.searchPlaceholder") : root.route.includes(".") ? I18n.tr("launcher.commandsPlaceholder") : root.route !== "" ? Commands.label(root.routeEntry) : I18n.tr("launcher.searchPlaceholder")
                     Accessible.name: placeholderText

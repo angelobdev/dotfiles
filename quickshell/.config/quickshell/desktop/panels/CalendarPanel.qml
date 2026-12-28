@@ -94,10 +94,12 @@ Overlay {
         Qt.callLater(loadEvents);
         keyboard.forceActiveFocus();
     }
-    Card {
+    SolidCard {
+        id: card
+        title: I18n.tr("calendar.title")
         anchors.centerIn: parent
         width: Math.min(Theme.dialogNarrow, parent.width - 48)
-        height: Math.min(layout.implicitHeight + 2 * Theme.dialogPadding, parent.height - Theme.panelClearance)
+        height: Math.min(layout.implicitHeight + card.chrome, parent.height - Theme.panelClearance)
         FocusScope {
             id: keyboard
             anchors.fill: parent
@@ -122,14 +124,9 @@ Overlay {
                     left: parent.left
                     right: parent.right
                     top: parent.top
-                    margins: Theme.dialogPadding
                     bottom: parent.bottom
                 }
                 spacing: 14
-                PanelHeader {
-                    Layout.fillWidth: true
-                    title: I18n.tr("calendar.title")
-                }
                 // The system time zone: what it is, the zone of where the computer seems to be when they differ,
                 // and a search to change it.
                 ColumnLayout {
@@ -433,8 +430,8 @@ Overlay {
                                 required property var modelData
                                 Layout.fillWidth: true
                                 implicitHeight: eventText.implicitHeight + 20
-                                radius: Theme.corner(8)
-                                color: Theme.raised
+                                radius: Theme.curve(12)
+                                color: Theme.panelCard
                                 Rectangle {
                                     anchors {
                                         left: parent.left

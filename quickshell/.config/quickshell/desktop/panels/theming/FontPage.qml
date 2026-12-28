@@ -161,7 +161,7 @@ ColumnLayout {
         Layout.fillWidth: true
         implicitHeight: previewColumn.implicitHeight + 20
         radius: Theme.corner(12)
-        color: Theme.background
+        color: Theme.panelCard
         ColumnLayout {
             id: previewColumn
             anchors {

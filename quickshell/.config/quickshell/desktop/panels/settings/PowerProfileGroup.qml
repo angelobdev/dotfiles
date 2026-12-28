@@ -20,7 +20,7 @@ ColumnLayout {
         Layout.fillWidth: true
         implicitHeight: profile.implicitHeight + 20
         radius: Theme.corner(12)
-        color: Theme.tile
+        color: Theme.panelCard
         PowerProfileView {
             id: profile
             anchors {

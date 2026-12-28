@@ -948,31 +948,56 @@ class GlassTuningTests(unittest.TestCase):
         # theme.py shows these as the defaults; plugins.lua must start from the same values.
         lua = (REPO / 'hypr/.config/hypr/config/plugins.lua').read_text(encoding='utf-8')
         preset = lua[lua.index('local liquid = {'):lua.index('glass.preset("liquid"')]
-        for option, default, *_ in theme_core.GLASS_TUNING:
+        merged = theme_core.with_preferences(theme_core.complete(GLASS), {}, 'glass')
+        rendered = theme_core.render_all(merged, TEMPLATES)['hyprland.lua']
+        table = rendered[rendered.index('glassTuning = {'):].split('}')[0]
+        tuning = dict(re.findall(r'(\w+) = ([0-9.]+)', table))
+        self.assertIn('blur_strength', tuning)
+        # What density stands for goes out as the options of the plugin, which has none of that name.
+        self.assertNotIn('density', tuning)
+        for option, value in tuning.items():
             match = re.search(r'\b' + option + r' = ([0-9.]+),', preset)
             self.assertIsNotNone(match, option)
-            self.assertEqual(float(match[1]), default, option)
+            self.assertAlmostEqual(float(match[1]), float(value), 3, option)
+
+    def test_the_shell_draws_the_same_glass(self):
+        # components/GlassLook.js, for the glass inside a window of the shell.
+        source = (REPO / 'quickshell/.config/quickshell/desktop/components/GlassLook.js').read_text(encoding='utf-8')
+        looks = json.loads(re.search(r'var LOOKS = (\{.*?\n\});', source, re.S)[1])
+        for mode, look in looks.items():
+            self.assertEqual(len(look.pop('blur')), 3)
+            for key, values in look.items():
+                self.assertEqual(tuple(values), theme_core.GLASS_LOOKS[mode][key], (mode, key))
+
+    def test_a_denser_glass_is_more_covered_and_more_blurred(self):
+        for mode in ('dark', 'light'):
+            looks = [theme_core.glass_look(mode, density / 20) for density in range(21)]
+            blurs, bodies = [look['blur_strength'] for look, _ in looks], [body for _, body in looks]
+            self.assertEqual(blurs, sorted(blurs))
+            self.assertEqual(bodies, sorted(bodies))
+            # Above the alpha a surface is glass from, which its shadow stays under (plugins.lua).
+            self.assertGreater(bodies[0], 0.26)
 
     def test_tuning_is_rendered_clamped_and_per_theme(self):
         chosen = {'glass': {'glass': {'refraction_strength': 9, 'edge_height': 30.4, 'unknown': 1},
-                            'glass-light': {'blur_strength': 0.1}}}
+                            'glass-light': {'density': 0.1}}}
         merged = theme_core.with_preferences(theme_core.complete(GLASS), chosen, 'glass')
         tuning = merged['hyprland']['glassTuning']
         self.assertEqual(tuning['refraction_strength'], 3.0)
         self.assertEqual(tuning['edge_height'], 30)
-        self.assertEqual(tuning['blur_strength'], 0.45)
+        self.assertEqual(tuning['density'], 0.5)
         self.assertNotIn('unknown', tuning)
         rendered = theme_core.render_all(merged, TEMPLATES)['hyprland.lua']
         self.assertIn('edge_height = 30,', rendered)
         self.assertIn('refraction_strength = 3.0,', rendered)
 
     def test_themes_without_liquid_glass_get_no_tuning(self):
-        merged = theme_core.with_preferences(theme_core.complete(GRAPHITE), {'glass': {'graphite': {'blur_strength': 1}}}, 'graphite')
+        merged = theme_core.with_preferences(theme_core.complete(GRAPHITE), {'glass': {'graphite': {'density': 1}}}, 'graphite')
         self.assertNotIn('glassTuning', merged['hyprland'])
         self.assertIn('glassTuning = {},', theme_core.render_all(merged, TEMPLATES)['hyprland.lua'])
 
     def test_saved_tuning_drops_defaults_and_unknown_options(self):
-        chosen = {'glass': {'glass': {'blur_strength': 0.45, 'bevel_strength': 0.2, 'xray': 1}, 'glass-light': {'noise_strength': 0}}}
+        chosen = {'glass': {'glass': {'density': 0.5, 'bevel_strength': 0.2, 'blur_strength': 1}, 'glass-light': {'noise_strength': 0}}}
         with tempfile.TemporaryDirectory() as directory:
             original = theme_paths.STATE
             theme_paths.STATE = Path(directory)
@@ -991,6 +1016,25 @@ class GlassTuningTests(unittest.TestCase):
         self.assertIn('gapsIn = 8,', rendered)
         self.assertIn('gapsOut = 16,', rendered)
 
+
+
+class ShaderTests(unittest.TestCase):
+    def test_every_shader_is_compiled(self):
+        # scripts/shaders.sh writes the .qsb files; where its compiler is installed, they are also up to date.
+        import subprocess
+        folder = REPO / 'quickshell/.config/quickshell/desktop/assets/shaders'
+        sources = sorted(folder.glob('*.frag'))
+        self.assertTrue(sources)
+        tools = [path for path in map(Path, ('/usr/lib64/qt6/bin/qsb', '/usr/lib/qt6/bin/qsb')) if path.exists()]
+        for source in sources:
+            compiled = source.with_name(source.name + '.qsb')
+            self.assertTrue(compiled.is_file(), compiled.name)
+            if tools:
+                with tempfile.TemporaryDirectory() as directory:
+                    fresh = Path(directory) / compiled.name
+                    subprocess.run([tools[0], '--glsl', '300 es,330', '-o', fresh, source], check=True, capture_output=True)
+                    dump = [subprocess.run([tools[0], '-d', path], check=True, capture_output=True).stdout for path in (fresh, compiled)]
+                    self.assertEqual(*dump, compiled.name + ': run scripts/shaders.sh')
 
 
 class WrapperTests(unittest.TestCase):

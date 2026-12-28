@@ -111,6 +111,7 @@ ColumnLayout {
                                     font.pixelSize: Theme.textSize(11)
                                     // Under the device name: 12 padding + 20 icon + 10 spacing of the row above.
                                     Layout.leftMargin: 42
+                                    Layout.bottomMargin: 6
                                 }
                             }
                         }

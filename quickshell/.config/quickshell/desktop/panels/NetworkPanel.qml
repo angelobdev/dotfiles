@@ -17,21 +17,16 @@ Overlay {
     onOpened: if (!Tablet.active)
         Qt.callLater(() => view.focusItem.forceActiveFocus())
     SidePanelCard {
+        id: card
+        settingsSection: "network"
+        title: view.title
+        showBack: true
+        backToControls: !view.inDetails
+        backTooltip: view.inDetails ? I18n.tr("network.title") : I18n.tr("controlCenter.title")
+        onBack: view.closeDetails()
         ColumnLayout {
-            anchors {
-                fill: parent
-                margins: Theme.panelPadding
-            }
+            anchors.fill: parent
             spacing: 12
-            PanelHeader {
-                settingsSection: "network"
-                Layout.fillWidth: true
-                title: view.title
-                showBack: true
-                backToControls: !view.inDetails
-                backTooltip: view.inDetails ? I18n.tr("network.title") : I18n.tr("controlCenter.title")
-                onBack: view.closeDetails()
-            }
             NetworkView {
                 id: view
                 Layout.fillWidth: true

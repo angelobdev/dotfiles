@@ -11,7 +11,7 @@ Card {
     property bool current: false
     readonly property alias hovered: hover.hovered
     signal chosen
-    radius: Math.min(Theme.corner(28), width / 2)
+    radius: Theme.curve(width / 2)
     // The tint of a chosen or hovered pill, over the surface so its glass stays.
     Rectangle {
         anchors.fill: parent
@@ -27,7 +27,7 @@ Card {
     }
     Icon {
         anchors.centerIn: parent
-        width: Theme.hit(22)
+        width: Theme.hit(24)
         height: width
         name: pill.iconName
         color: pill.current ? Theme.accent : Theme.text

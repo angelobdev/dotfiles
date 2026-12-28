@@ -57,17 +57,25 @@ ShellRoot {
         onVisibleChanged: if (visible && !Tablet.active)
             search.forceActiveFocus()
         contentItem.Keys.onEscapePressed: Qt.quit()
-        Card {
+        SolidCard {
+            id: card
+            search: SearchInput {
+                id: search
+                anchors.fill: parent
+                placeholderText: I18n.tr("common.searchPlaceholder")
+                Keys.onDownPressed: choices.currentIndex = Math.min(choices.count - 1, choices.currentIndex + 1)
+                Keys.onUpPressed: choices.currentIndex = Math.max(0, choices.currentIndex - 1)
+                onTextChanged: choices.currentIndex = 0
+                onAccepted: root.accept()
+            }
+            title: I18n.tr("sharing.title")
+            closable: false
             anchors.centerIn: parent
             width: Math.min(Theme.dialogMedium, parent.width - 32)
             height: Math.min(580, parent.height - Theme.panelClearance)
             ColumnLayout {
                 anchors.fill: parent
-                anchors.margins: 22
                 spacing: 14
-                Heading {
-                    text: I18n.tr("sharing.title")
-                }
                 Text {
                     Layout.fillWidth: true
                     wrapMode: Text.Wrap
@@ -89,52 +97,46 @@ ShellRoot {
                         onClicked: root.showTab(true)
                     }
                 }
-                InputField {
-                    id: search
-                    Layout.fillWidth: true
-                    placeholderText: I18n.tr("common.searchPlaceholder")
-                    Keys.onDownPressed: choices.currentIndex = Math.min(choices.count - 1, choices.currentIndex + 1)
-                    Keys.onUpPressed: choices.currentIndex = Math.max(0, choices.currentIndex - 1)
-                    onTextChanged: choices.currentIndex = 0
-                    onAccepted: root.accept()
-                }
-                ListView {
-                    id: choices
+                ListCard {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
-                    clip: true
-                    spacing: 6
-                    currentIndex: 0
-                    model: (root.windowTab ? root.windows.map(w => ({
-                                    id: w.id,
-                                    label: w.title || w.app,
-                                    app: w.app,
-                                    kind: "window"
-                                })) : Quickshell.screens.map(s => ({
-                                    id: s.name,
-                                    label: s.name + " · " + s.width + " × " + s.height,
-                                    app: "",
-                                    kind: "screen"
-                                }))).filter(e => (e.label + " " + e.app).toLowerCase().includes(search.text.toLowerCase()))
-                    delegate: ActionButton {
-                        required property var modelData
-                        required property int index
-                        width: choices.width
-                        implicitHeight: 48
-                        text: modelData.label
-                        alignLeft: true
-                        iconSource: modelData.app ? Quickshell.iconPath(modelData.app, "application-x-executable") : ""
-                        iconName: modelData.kind === "screen" ? "monitor" : ""
-                        highlighted: choices.currentIndex === index
-                        tone: "cursor"
-                        onClicked: choices.currentIndex = index
-                    }
-                    ScrollBar.vertical: ScrollBar {}
-                    Text {
-                        anchors.centerIn: parent
-                        visible: choices.count === 0
-                        text: I18n.tr("sharing.noSources")
-                        color: Theme.muted
+                    ListView {
+                        id: choices
+                        anchors.fill: parent
+                        clip: true
+                        spacing: 6
+                        currentIndex: 0
+                        model: (root.windowTab ? root.windows.map(w => ({
+                                        id: w.id,
+                                        label: w.title || w.app,
+                                        app: w.app,
+                                        kind: "window"
+                                    })) : Quickshell.screens.map(s => ({
+                                        id: s.name,
+                                        label: s.name + " · " + s.width + " × " + s.height,
+                                        app: "",
+                                        kind: "screen"
+                                    }))).filter(e => (e.label + " " + e.app).toLowerCase().includes(search.text.toLowerCase()))
+                        delegate: ActionButton {
+                            required property var modelData
+                            required property int index
+                            width: choices.width
+                            implicitHeight: 48
+                            text: modelData.label
+                            alignLeft: true
+                            iconSource: modelData.app ? Quickshell.iconPath(modelData.app, "application-x-executable") : ""
+                            iconName: modelData.kind === "screen" ? "monitor" : ""
+                            highlighted: choices.currentIndex === index
+                            tone: "cursor"
+                            onClicked: choices.currentIndex = index
+                        }
+                        ScrollBar.vertical: ScrollBar {}
+                        Text {
+                            anchors.centerIn: parent
+                            visible: choices.count === 0
+                            text: I18n.tr("sharing.noSources")
+                            color: Theme.muted
+                        }
                     }
                 }
                 RowLayout {

@@ -46,22 +46,21 @@ PanelWindow {
         }
     }
     contentItem.Keys.onEscapePressed: BluetoothAgent.reply(false)
-    Card {
+    SolidCard {
+        id: card
+        title: I18n.tr("bluetooth.pairingTitle")
+        closable: false
         anchors.centerIn: parent
         width: Math.min(Theme.dialogNarrow, parent.width - 48)
-        height: content.implicitHeight + 40
+        height: content.implicitHeight + card.chrome
         ColumnLayout {
             id: content
             anchors {
                 top: parent.top
                 left: parent.left
                 right: parent.right
-                margins: 20
             }
             spacing: 12
-            Heading {
-                text: I18n.tr("bluetooth.pairingTitle")
-            }
             Text {
                 Layout.fillWidth: true
                 wrapMode: Text.Wrap

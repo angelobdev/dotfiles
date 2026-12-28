@@ -187,8 +187,8 @@ Item {
             // The shared field draws its outline in Theme.raised, which is lost on the group tile.
             background: Rectangle {
                 radius: Theme.corner(8)
-                color: Theme.background
-                border.color: activeFocus ? Theme.accent : Theme.stroke
+                color: Theme.panelControl
+                border.color: activeFocus ? Theme.accent : Theme.panelEdge
             }
             onEditingFinished: {
                 if (acceptableInput && text.trim() !== String(row.value))

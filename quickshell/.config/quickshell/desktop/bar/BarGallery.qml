@@ -9,43 +9,29 @@ import "widgets/Registry.js" as Registry
 
 // The widgets not on the bar yet, while it is edited: Add puts one at the end of the chosen section, or a
 // card is dragged to the place it should take.
-Card {
+SolidCard {
     id: root
+    title: I18n.tr("bar.gallery.title")
+    closesPanel: false
+    // The bar is blurred by Hyprland (rules.lua), which would blur the shadow too.
+    shadowed: false
+    onClosed: closeRequested()
     required property var panel
     // The section Add puts a widget in.
     property string section: "right"
     signal closeRequested
-    implicitHeight: content.implicitHeight + 2 * Theme.dialogPadding
+    implicitHeight: column.implicitHeight + chrome
     ColumnLayout {
-        id: content
-        anchors {
-            fill: parent
-            margins: Theme.dialogPadding
-        }
+        id: column
+        anchors.fill: parent
         spacing: 14
-        RowLayout {
+        Text {
             Layout.fillWidth: true
-            spacing: 12
-            ColumnLayout {
-                Layout.fillWidth: true
-                spacing: 3
-                Heading {
-                    text: I18n.tr("bar.gallery.title")
-                }
-                Text {
-                    Layout.fillWidth: true
-                    text: I18n.tr("bar.gallery.subtitle")
-                    wrapMode: Text.WordWrap
-                    color: Theme.muted
-                    font.family: Theme.font
-                    font.pixelSize: Theme.textSize(12)
-                }
-            }
-            PanelIconButton {
-                iconName: "close"
-                tooltip: I18n.tr("common.close")
-                onClicked: root.closeRequested()
-            }
+            text: I18n.tr("bar.gallery.subtitle")
+            wrapMode: Text.WordWrap
+            color: Theme.muted
+            font.family: Theme.font
+            font.pixelSize: Theme.textSize(12)
         }
         Flow {
             Layout.fillWidth: true
@@ -96,7 +82,7 @@ Card {
                     Layout.fillWidth: true
                     Layout.preferredHeight: cardContent.implicitHeight + 20
                     radius: Theme.corner(12)
-                    color: dragArea.containsMouse ? Theme.raised : Theme.tile
+                    color: dragArea.containsMouse ? Theme.panelControl : Theme.panelCard
                     MouseArea {
                         id: dragArea
                         property point pressPoint

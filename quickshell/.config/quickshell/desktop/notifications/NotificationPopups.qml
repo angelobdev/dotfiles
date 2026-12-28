@@ -20,8 +20,10 @@ PanelWindow {
     margins {
         // 16 px under the bar, whose height grows in tablet mode.
         top: Theme.barReserved + 16 - root.travel
-        right: 12
+        right: 0
     }
+    // Beside the cards, for their shadow; 12 px on the right, to the edge of the screen.
+    readonly property int room: 34
     readonly property int count: Notices.popups.length
     // Showing the window creates it, and Quickshell announces its screen again while visible is being set:
     // read directly, that re-entered the visible binding (a binding loop). A string notifies only on a change.
@@ -43,7 +45,7 @@ PanelWindow {
         deckGap: 10
     })
     readonly property real pointerY: pointer.hovered ? pointer.point.position.y : NaN
-    implicitWidth: 380
+    implicitWidth: room + 380 + 12
     // Full available height so a deck opens without clipping; the input mask still covers only the stack.
     implicitHeight: (screen?.height ?? 900) - 100
     // Do Not Disturb leaves Notices.popups with reminders only.
@@ -97,8 +99,9 @@ PanelWindow {
     }
     Item {
         id: stack
+        x: root.room
         y: root.travel
-        width: parent.width
+        width: 380
         height: root.geometry.height
         // On the parent of the cards: on a sibling, the cards would take the hover away from it.
         HoverHandler {

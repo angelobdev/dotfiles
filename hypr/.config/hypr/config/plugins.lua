@@ -135,30 +135,35 @@ if plugins.hyprglass then
         specular_strength = 0.15,
         tint_color = theme.glassTint,
     })
-    -- A thick pane: a narrow lens rim that bends and mirrors what is around it over a flat, lightly
-    -- frosted center, a thin lit bevel and a touch of dispersion on the rim only.
+    -- Frosted glass: the edge bends what is behind it, with a touch of dispersion, around a flat center. How frosted
+    -- (blur, brightness, light on the edge) is the density of the theme: theme.glassTuning brings those, for its mode
+    -- (theme_core.py glass_look); the ones here are the default density of a dark theme.
     local liquid = {
         inherits = "subtle",
-        blur_strength = 0.45,
+        blur_strength = 0.75,
         blur_iterations = 3,
         noise_strength = 0.0,
-        refraction_strength = 1.8,
-        chromatic_aberration = 0.5,
+        refraction_strength = 0.8,
+        refraction_flow = 1.0,
+        refraction_spread = 0.0,
+        chromatic_aberration = 0.3,
         lens_distortion = 0.0,
-        edge_thickness_px = 40,
-        edge_height = 60,
-        fresnel_strength = 0.45,
-        fresnel_reflection = 0.6,
-        specular_strength = 0.6,
+        edge_thickness_px = 13,
+        edge_height = 0,
+        fresnel_strength = 0.397,
+        fresnel_reflection = 0.0,
+        specular_strength = 0.985,
+        specular_angle = 326.0,
         bevel_strength = 0.5,
         bevel_size = 1.5,
         bevel_shadow = 0.25,
-        saturation = 1.05,
-        vibrancy = 0.3,
+        brightness = 0.94,
+        contrast = 1.0,
+        saturation = 1.2,
+        vibrancy = 0.0,
+        adaptive_dim = 0.5,
+        adaptive_boost = 0.14,
         tint_color = theme.glassTint,
-        -- Light blur shows the lens; a darker or brighter backdrop keeps the text on top readable.
-        dark = { brightness = 0.72, adaptive_dim = 0.55 },
-        light = { brightness = 1.15, adaptive_boost = 0.5 },
     }
     -- The values changed in the Theming panel for this theme (theme.py keeps the same defaults).
     for option, value in pairs(theme.glassTuning) do
@@ -167,23 +172,23 @@ if plugins.hyprglass then
         end
     end
     glass.preset("liquid", liquid)
-    -- Shell surfaces draw their own 1 px stroke at the window radius. The bevel of contour glass rounds its
-    -- corners by about 0.6 x the lens rim width instead (the contour is smoothed), which drew a second,
-    -- differently rounded border inside them; there the bevel is off. Windows keep it: their glass follows
-    -- decoration.rounding exactly.
-    glass.preset("liquid-surface", { inherits = "liquid", bevel_strength = 0.0 })
-    -- Every shell surface with a background, the same list as the desktop-glass blur rule (rules.lua). The bar
+    -- Shell surfaces draw their own lit edge at their radius (components/GlassEdge.qml) and lay their own colour over
+    -- the glass. The bevel of contour glass rounds its corners differently (the contour is smoothed), which drew a
+    -- second border inside them; there the bevel is off. Windows keep it: their glass follows decoration.rounding
+    -- exactly.
+    glass.preset("liquid-surface", { inherits = "liquid", bevel_strength = 0.0, tint_color = 0x00000000 })
+    -- Every shell surface of glass (the panels are solid, components/SolidCard.qml), the same list as the desktop-glass blur rule (rules.lua). The bar
     -- has none: it is left out rather than glassing its glyphs. 0.2 excludes the almost transparent
     -- fullscreen overlay dismissal area.
     for _, namespace in ipairs({ "desktop-dock", "desktop-overlay", "desktop-launcher", "desktop-notifications", "desktop-osd",
-        "desktop-share-picker", "desktop-tray-menu", "desktop-osk", "desktop-authentication",
-        "desktop-bluetooth-auth" }) do
+        "desktop-tray-menu", "desktop-osk", "desktop-authentication" }) do
         -- Liquid glass follows each shape a surface draws (every card and toast gets its own rim);
         -- the desktop look keeps the alpha mask.
         glass.layer(namespace, {
             preset = style == "liquid" and "liquid-surface" or "desktop",
-            -- The launcher has a shadow to leave out (rules.lua).
-            mask_threshold = namespace == "desktop-launcher" and 0.28 or 0.2,
+            -- The shadow around the pieces of liquid glass stays under this (assets/shaders/edge.frag), as that of the
+            -- launcher does with other themes (rules.lua).
+            mask_threshold = namespace == "desktop-launcher" and style ~= "liquid" and 0.28 or style == "liquid" and 0.26 or 0.2,
             mask_mode = style == "liquid" and "contour" or "auto",
         })
     end

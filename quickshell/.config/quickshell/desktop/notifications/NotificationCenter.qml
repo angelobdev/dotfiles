@@ -43,45 +43,40 @@ Overlay {
         onTriggered: root.now = Date.now()
     }
     SidePanelCard {
+        id: card
+        scrollsUnder: true
+        title: I18n.tr("notifications.title")
+        actions: [
+            HeaderButton {
+                iconName: Notices.quiet ? "bell-off" : "bell"
+                tooltip: I18n.tr("notifications.doNotDisturb")
+                highlighted: Notices.quiet
+                tone: "state"
+                onClicked: Notices.setQuiet(!Notices.quiet)
+            },
+            HeaderButton {
+                id: clearButton
+                iconName: "trash"
+                tooltip: I18n.tr("notifications.clearAll")
+                enabled: !root.empty
+                onClicked: {
+                    if (root.confirmClear) {
+                        root.cancelClear();
+                        return;
+                    }
+                    root.confirmClear = true;
+                    Qt.callLater(() => cancel.forceActiveFocus());
+                }
+            }
+        ]
         height: Math.min(600, parent.height - Theme.panelClearance)
         ColumnLayout {
-            anchors {
-                fill: parent
-                margins: Theme.panelPadding
-            }
+            anchors.fill: parent
             spacing: 14
-            PanelHeader {
-                Layout.fillWidth: true
-                title: I18n.tr("notifications.title")
-                PanelIconButton {
-                    iconName: Notices.quiet ? "bell-off" : "bell"
-                    tooltip: I18n.tr("notifications.doNotDisturb")
-                    highlighted: Notices.quiet
-                    tone: "state"
-                    onClicked: Notices.setQuiet(!Notices.quiet)
-                }
-                PanelIconButton {
-                    id: clearButton
-                    iconName: "trash"
-                    tooltip: I18n.tr("notifications.clearAll")
-                    enabled: !root.empty
-                    onClicked: {
-                        if (root.confirmClear) {
-                            root.cancelClear();
-                            return;
-                        }
-                        root.confirmClear = true;
-                        Qt.callLater(() => cancel.forceActiveFocus());
-                    }
-                }
-                // Room between Clear all and close, so neither is hit for the other.
-                Item {
-                    implicitWidth: 12
-                }
-            }
             RowLayout {
                 visible: root.confirmClear
                 Layout.fillWidth: true
+                Layout.topMargin: card.covered
                 Text {
                     text: I18n.tr("notifications.confirmClear")
                     color: Theme.text
@@ -109,6 +104,15 @@ Overlay {
                 Layout.fillHeight: true
                 clip: true
                 spacing: 10
+                // Room for the header of the panel, which the list scrolls under; the question takes it when it shows.
+                header: Item {
+                    width: 1
+                    height: root.confirmClear ? 0 : card.covered
+                }
+                footer: Item {
+                    width: 1
+                    height: card.padding
+                }
                 // Every entry is built, not only those near the view (50 at most, Notices.historyLimit): Tab goes through
                 // the entries that exist, and in the order they were made.
                 cacheBuffer: 100000

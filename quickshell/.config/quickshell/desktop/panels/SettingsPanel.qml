@@ -1,6 +1,8 @@
 import QtQuick
 import QtQuick.Controls
+import QtQuick.Effects
 import QtQuick.Layouts
+import QtQuick.Window
 import ".."
 import "../components"
 import "../services"
@@ -23,6 +25,7 @@ Overlay {
     id: root
     panelName: "settings"
     dialog: true
+    // A solid window, with the glass inside: Hyprland draws nothing behind it (plugins.lua, rules.lua).
     // Every section, in sidebar order and grouped under a label (settings.sidebar.<group>), after GNOME Settings. Network, Bluetooth, Displays and Sound show the views
     // of their quick panels, Appearance the Theming view; the others are built from SettingsSchema.js
     // (settings/OptionsSection.qml).
@@ -81,6 +84,36 @@ Overlay {
     // the keys it handles there.
     readonly property var viewSections: ["network", "bluetooth", "displays", "sound", "assistant", "system"]
     property bool showingSidebar: false
+    // The page of the section on screen, null until it is built.
+    readonly property var page: pages.count > 0 ? pages.itemAt(sectionNames.indexOf(section))?.item ?? null : null
+    // What the header covers of a page at rest: the pages scroll under it (their `covered`).
+    readonly property int covered: 14 + header.height + 16
+    // The sections shown before and after this one since the panel opened, for Back and Forward.
+    property var past: []
+    property var future: []
+    // Back goes out of the details of a page first, then to the section before; on a narrow screen to the sidebar.
+    readonly property bool canBack: compact || (page?.inDetails ?? false) || past.length > 0
+    function back() {
+        if (page?.goBack?.() ?? false)
+            return;
+        if (compact) {
+            showingSidebar = true;
+            (searching ? searchField : sidebar).forceActiveFocus();
+        } else if (past.length > 0) {
+            const after = [section].concat(future);
+            const before = past.slice(0, -1);
+            showSection(past[past.length - 1], "");
+            past = before;
+            future = after;
+        }
+    }
+    function forward() {
+        if (future.length === 0)
+            return;
+        const after = future.slice(1);
+        showSection(future[0], "");
+        future = after;
+    }
     // The page of the Appearance section, for IPC (shell.qml theming()); set when it loads.
     property var appearance: null
     // A tab asked for before its section page existed.
@@ -150,7 +183,12 @@ Overlay {
             name = alias[0];
             tab = alias[1];
         }
-        section = sectionNames.includes(name) ? name : sectionNames[0];
+        const next = sectionNames.includes(name) ? name : sectionNames[0];
+        if (next !== section) {
+            past = past.concat([section]);
+            future = [];
+        }
+        section = next;
         showingSidebar = false;
         // Set above, so the page is loaded by now, unless the panel is being created: then the page takes the
         // tab when it loads (requestedTab).
@@ -166,6 +204,8 @@ Overlay {
     onOpened: {
         searchField.clear();
         showSection(ShellState.recall("settings/section", section), "");
+        past = [];
+        future = [];
         revealRequested();
     }
     // An option the commands of the launcher asked for (ShellState "settings/reveal", services/Commands.qml): scrolled
@@ -214,50 +254,82 @@ Overlay {
         sequence: "Ctrl+F"
         onActivated: root.focusSearch()
     }
-    Card {
+    // The window: a solid sidebar and page, in two neutral colours of the theme, with the controls floating over them on
+    // glass.
+    Item {
         id: card
-        anchors.centerIn: parent
+        // The cards on it take its colours (components/Panel.js).
+        readonly property bool solidPanel: true
+        readonly property real sideWidth: root.compact ? width : 268
+        readonly property real radius: Theme.curve(26)
+        anchors {
+            horizontalCenter: parent.horizontalCenter
+            verticalCenter: parent.verticalCenter
+            verticalCenterOffset: -10
+        }
         width: Math.min(Theme.dialogSettings, parent.width - 48)
-        height: Math.min(760, parent.height - 96)
-        RowLayout {
-            anchors {
-                fill: parent
-                margins: Theme.dialogPadding
+        height: Math.min(852, parent.height - 96)
+        RectangularShadow {
+            anchors.fill: parent
+            visible: !Theme.reduceEffects
+            radius: card.radius
+            offset.y: 30
+            blur: 80
+            color: Theme.light ? "#66000000" : "#8c000000"
+        }
+        // A press on the window is not one beside it.
+        MouseArea {
+            anchors.fill: parent
+            acceptedButtons: Qt.AllButtons
+        }
+        // Everything under the glass.
+        Item {
+            id: under
+            anchors.fill: parent
+            Rectangle {
+                anchors.fill: parent
+                radius: card.radius
+                color: Theme.panelBody
             }
-            spacing: Theme.dialogPadding
-            // Sidebar: the panel title, the search, and one row per section, or the results while searching.
-            ColumnLayout {
+            // Sidebar: one row per section, or the results while searching.
+            Rectangle {
+                id: sidePane
+                readonly property real covered: 74
                 visible: !root.compact || root.showingSidebar
-                Layout.fillHeight: true
-                Layout.fillWidth: root.compact
-                Layout.preferredWidth: root.compact ? -1 : 220
-                spacing: 14
-                Heading {
-                    Layout.fillWidth: true
-                    text: I18n.tr("settings.title")
+                width: card.sideWidth
+                height: parent.height
+                topLeftRadius: card.radius
+                bottomLeftRadius: card.radius
+                topRightRadius: root.compact ? card.radius : 0
+                bottomRightRadius: topRightRadius
+                color: Theme.panelSide
+                Rectangle {
+                    visible: !root.compact
+                    anchors.right: parent.right
+                    width: 1
+                    height: parent.height
+                    color: Theme.panelLine
                 }
-                InputField {
-                    id: searchField
-                    Layout.fillWidth: true
-                    placeholderText: I18n.tr("settings.search.placeholder")
-                    Accessible.name: I18n.tr("settings.search.placeholder")
-                    // Up and down pick a result; with nothing typed, down goes to the sections.
-                    Keys.onUpPressed: root.searchStep(-1)
-                    Keys.onDownPressed: {
-                        if (root.searching)
-                            root.searchStep(1);
-                        else
-                            sidebar.forceActiveFocus();
+                Item {
+                    anchors {
+                        fill: parent
+                        leftMargin: 14
+                        rightMargin: 14
                     }
-                    Keys.onEscapePressed: root.escapePressed()
-                    onAccepted: root.openResult(root.searchResults[root.searchCurrent])
-                }
                 ListView {
                     id: sidebar
+                    anchors.fill: parent
                     visible: !root.searching
-                    Layout.fillWidth: true
-                    Layout.fillHeight: true
                     clip: true
+                    readonly property real covered: sidePane.covered - 16
+                    header: Item {
+                        width: 1
+                        height: sidebar.covered
+                    }
+                    footer: Item {
+                        width: 1
+                        height: 12
+                    }
                     spacing: 2
                     model: root.sidebarRows
                     currentIndex: Math.max(0, root.sidebarRows.findIndex(row => !row.heading && row.name === root.section))
@@ -284,44 +356,49 @@ Overlay {
                         required property var modelData
                         required property int index
                         width: sidebar.width
-                        height: modelData.heading ? Theme.hit(30) : Theme.hit(38)
+                        height: Theme.hit(38)
                         Text {
                             visible: sidebarRow.modelData.heading === true
                             anchors {
                                 left: parent.left
-                                leftMargin: 10
+                                leftMargin: 12
                                 bottom: parent.bottom
                                 bottomMargin: 6
                             }
                             // Only group rows have a label; section rows draw their ActionButton instead.
                             text: sidebarRow.modelData.label ?? ""
-                            color: Theme.muted
+                            color: Theme.panelMuted
                             font.family: Theme.font
-                            font.pixelSize: Theme.textSize(11)
-                            font.weight: Font.DemiBold
+                            font.pixelSize: Theme.textSize(12)
+                            font.weight: 650
                         }
                         ActionButton {
                             visible: sidebarRow.modelData.heading !== true
                             anchors.fill: parent
                             alignLeft: true
+                            iconGap: 12
+                            corner: Theme.curve(11)
+                            font.pixelSize: Theme.textSize(14)
+                            font.weight: highlighted ? 650 : 500
                             iconName: sidebarRow.modelData.icon ?? ""
                             text: I18n.tr(sidebarRow.modelData.labelKey)
                             highlighted: sidebarRow.modelData.name === root.section
-                            tone: "state"
                             // The list has the focus for its current section, not the button, unless Tab or a click gave it.
                             focusRing: activeFocus ? focusReason !== Qt.MouseFocusReason : sidebar.activeFocus && highlighted
                             onClicked: root.showSection(sidebarRow.modelData.name, "")
                         }
                     }
                 }
-                // The results: "Section › Group › Option" (or "Section › Tab"), the group and the separators muted,
-                // wrapping on the narrow sidebar.
                 ListView {
                     id: results
                     visible: root.searching && root.searchResults.length > 0
-                    Layout.fillWidth: true
-                    Layout.fillHeight: true
+                    anchors.fill: parent
                     clip: true
+                    readonly property real covered: sidePane.covered
+                    header: Item {
+                        width: 1
+                        height: results.covered
+                    }
                     spacing: 2
                     model: root.searchResults
                     currentIndex: root.searchCurrent
@@ -381,302 +458,361 @@ Overlay {
                         }
                     }
                 }
-                Text {
-                    visible: root.searching && root.searchResults.length === 0
-                    Layout.fillWidth: true
-                    Layout.fillHeight: true
-                    leftPadding: 10
-                    rightPadding: 10
-                    verticalAlignment: Text.AlignTop
-                    text: I18n.tr("settings.search.noResults", [root.query.trim()])
-                    wrapMode: Text.Wrap
-                    color: Theme.muted
-                    font.family: Theme.font
-                    font.pixelSize: Theme.textSize(12)
-                    textFormat: Text.PlainText
-                }
-            }
-            Rectangle {
-                visible: !root.compact
-                Layout.fillHeight: true
-                Layout.preferredWidth: 1
-                color: Theme.stroke
-            }
-            // The chosen section.
-            ColumnLayout {
-                visible: !root.compact || !root.showingSidebar
-                Layout.fillWidth: true
-                Layout.fillHeight: true
-                spacing: 10
-                ActionButton {
-                    visible: root.compact
-                    iconName: "arrow-left"
-                    text: I18n.tr("settings.title")
-                    onClicked: {
-                        root.showingSidebar = true;
-                        (root.searching ? searchField : sidebar).forceActiveFocus();
+                    Text {
+                        visible: root.searching && root.searchResults.length === 0
+                        y: sidePane.covered
+                        width: parent.width
+                        leftPadding: 12
+                        rightPadding: 12
+                        text: I18n.tr("settings.search.noResults", [root.query.trim()])
+                        wrapMode: Text.Wrap
+                        color: Theme.panelMuted
+                        font.family: Theme.font
+                        font.pixelSize: Theme.textSize(12)
+                        textFormat: Text.PlainText
                     }
                 }
+                TopFade {
+                    height: 84
+                    topLeftRadius: card.radius
+                    topRightRadius: sidePane.topRightRadius
+                    tone: Theme.panelSide
+                }
+            }
+            // The chosen section.
+            Item {
+                id: pagePane
+                visible: !root.compact || !root.showingSidebar
+                x: root.compact ? 0 : card.sideWidth
+                width: parent.width - x
+                height: parent.height
                 StackLayout {
-                    Layout.fillWidth: true
-                    Layout.fillHeight: true
+                    anchors {
+                        fill: parent
+                        leftMargin: 20
+                        rightMargin: 20
+                        // A page without a header of its own to scroll under starts below this one.
+                        topMargin: root.page?.scrollsUnder ? 0 : root.covered
+                        bottomMargin: hints.visible ? hints.height + 24 : root.page?.scrollsUnder ? 0 : 16
+                    }
                     currentIndex: root.sectionNames.indexOf(root.section)
                     // One page per section, in sidebar order, built the first time it shows.
                     Repeater {
-                        id: pages
-                        model: root.sections
-                        Loader {
-                            id: page
-                            required property var modelData
-                            // This section is on screen: its view scans, polls and lists only then.
-                            readonly property bool shownHere: root.open && root.section === modelData.name && (!root.compact || !root.showingSidebar)
-                            // Built the first time it shows, then kept (root.visited, set outside this binding).
-                            active: root.visited.includes(modelData.name) || root.section === modelData.name
-                            onLoaded: {
-                                if (modelData.name === "appearance")
-                                    root.appearance = item;
-                                if (root.section === modelData.name && item.open) {
-                                    item.open(root.requestedTab);
-                                    root.requestedTab = "";
-                                }
+                    id: pages
+                    model: root.sections
+                    Loader {
+                        id: page
+                        required property var modelData
+                        // This section is on screen: its view scans, polls and lists only then.
+                        readonly property bool shownHere: root.open && root.section === modelData.name && (!root.compact || !root.showingSidebar)
+                        // Built the first time it shows, then kept (root.visited, set outside this binding).
+                        active: root.visited.includes(modelData.name) || root.section === modelData.name
+                        onLoaded: {
+                            if (modelData.name === "appearance")
+                                root.appearance = item;
+                            if (root.section === modelData.name && item.open) {
+                                item.open(root.requestedTab);
+                                root.requestedTab = "";
                             }
-                            sourceComponent: ({
-                                    appearance: appearanceView,
-                                    network: networkView,
-                                    bluetooth: bluetoothView,
-                                    displays: displaysView,
-                                    sound: soundView,
-                                    assistant: assistantView,
-                                    system: systemView,
-                                    keyboard: keyboardView,
-                                    apps: appsView,
-                                    power: powerView,
-                                    privacy: privacyView
-                                })[modelData.name] ?? optionsView
-                            // Appearance: the theme, wallpaper, font, icons and cursors (panels/theming).
-                            Component {
-                                id: appearanceView
-                                ThemingView {
-                                    title: I18n.tr(page.modelData.labelKey)
-                                    active: root.open && root.section === "appearance" && (!root.compact || !root.showingSidebar)
-                                }
+                        }
+                        sourceComponent: ({
+                                appearance: appearanceView,
+                                network: networkView,
+                                bluetooth: bluetoothView,
+                                displays: displaysView,
+                                sound: soundView,
+                                assistant: assistantView,
+                                system: systemView,
+                                keyboard: keyboardView,
+                                apps: appsView,
+                                power: powerView,
+                                privacy: privacyView
+                            })[modelData.name] ?? optionsView
+                        // Appearance: the theme, wallpaper, font, icons and cursors (panels/theming).
+                        Component {
+                            id: appearanceView
+                            ThemingView {
+                                covered: root.covered
+                                active: root.open && root.section === "appearance" && (!root.compact || !root.showingSidebar)
                             }
-                            // Network: the title follows the network whose details are open, with Back to the list.
-                            Component {
-                                id: networkView
-                                ColumnLayout {
-                                    readonly property Item focusItem: network.focusItem
-                                    readonly property bool inDetails: network.inDetails
-                                    function goBack() {
-                                        return network.goBack();
-                                    }
-                                    spacing: 14
-                                    RowLayout {
-                                        Layout.fillWidth: true
-                                        PanelIconButton {
-                                            visible: network.inDetails
-                                            iconName: "arrow-left"
-                                            tooltip: I18n.tr("network.title")
-                                            onClicked: network.closeDetails()
-                                        }
-                                        Heading {
-                                            Layout.fillWidth: true
-                                            text: network.inDetails ? network.title : I18n.tr(page.modelData.labelKey)
-                                            elide: Text.ElideRight
-                                        }
-                                    }
-                                    NetworkView {
-                                        id: network
-                                        Layout.fillWidth: true
-                                        Layout.fillHeight: true
-                                        shown: page.shownHere
-                                    }
+                        }
+                        // Network: the title follows the network whose details are open, with Back to the list.
+                        Component {
+                            id: networkView
+                            ColumnLayout {
+                                readonly property Item focusItem: network.focusItem
+                                readonly property bool inDetails: network.inDetails
+                                    readonly property string headerTitle: network.inDetails ? network.title : I18n.tr(page.modelData.labelKey)
+                                function goBack() {
+                                    return network.goBack();
                                 }
-                            }
-                            Component {
-                                id: bluetoothView
-                                ColumnLayout {
-                                    readonly property Item focusItem: bluetooth.focusItem
-                                    spacing: 14
-                                    Heading {
-                                        Layout.fillWidth: true
-                                        text: I18n.tr(page.modelData.labelKey)
-                                    }
-                                    BluetoothView {
-                                        id: bluetooth
-                                        Layout.fillWidth: true
-                                        Layout.fillHeight: true
-                                        shown: page.shownHere
-                                    }
-                                }
-                            }
-                            Component {
-                                id: displaysView
-                                ColumnLayout {
-                                    readonly property Item focusItem: displays.focusItem
-                                    spacing: 14
-                                    Heading {
-                                        Layout.fillWidth: true
-                                        text: I18n.tr(page.modelData.labelKey)
-                                    }
-                                    DisplayView {
-                                        id: displays
-                                        Layout.fillWidth: true
-                                        shown: page.shownHere
-                                    }
-                                    MonitorSettings {
-                                        shown: page.shownHere
-                                    }
-                                    Item {
-                                        Layout.fillHeight: true
-                                    }
-                                }
-                            }
-                            Component {
-                                id: soundView
-                                ColumnLayout {
-                                    readonly property Item focusItem: sound.focusItem
-                                    spacing: 14
-                                    Heading {
-                                        Layout.fillWidth: true
-                                        text: I18n.tr(page.modelData.labelKey)
-                                    }
-                                    AudioView {
-                                        id: sound
-                                        Layout.fillWidth: true
-                                        Layout.fillHeight: true
-                                    }
-                                }
-                            }
-                            Component {
-                                id: assistantView
-                                ColumnLayout {
-                                    readonly property Item focusItem: assistant.focusItem
-                                    spacing: 14
-                                    Heading {
-                                        Layout.fillWidth: true
-                                        text: I18n.tr(page.modelData.labelKey)
-                                    }
-                                    // Taller than the panel with every agent listed: it scrolls, clear of the key footer.
-                                    ScrollView {
-                                        id: assistantScroll
-                                        Layout.fillWidth: true
-                                        Layout.fillHeight: true
-                                        clip: true
-                                        contentWidth: availableWidth
-                                        ColumnLayout {
-                                            width: assistantScroll.availableWidth
-                                            spacing: 14
-                                            AgentView {
-                                                id: assistant
-                                                Layout.fillWidth: true
-                                                shown: page.shownHere
-                                            }
-                                            AgentsGroup {}
-                                            AssistantLanguage {}
-                                        }
-                                    }
-                                }
-                            }
-                            // System: About, Updates and Advanced, as tabs.
-                            Component {
-                                id: systemView
-                                SystemView {
-                                    title: I18n.tr(page.modelData.labelKey)
+                                spacing: 14
+                                NetworkView {
+                                    id: network
+                                    Layout.fillWidth: true
+                                    Layout.fillHeight: true
                                     shown: page.shownHere
                                 }
                             }
-                            // Keyboard: the on-screen keyboard options, then the layout and personal shortcuts.
-                            Component {
-                                id: keyboardView
-                                OptionsSection {
-                                    section: page.modelData.name
-                                    title: I18n.tr(page.modelData.labelKey)
-                                    KeyboardHyprland {}
-                                }
-                            }
-                            // Apps: what the shortcuts of the terminal, browser, password manager and file manager open.
-                            Component {
-                                id: appsView
-                                OptionsSection {
-                                    section: page.modelData.name
-                                    title: I18n.tr(page.modelData.labelKey)
-                                    AppsView {}
-                                }
-                            }
-                            // Power: the battery warnings, then the power profile of the battery panel.
-                            Component {
-                                id: powerView
-                                OptionsSection {
-                                    section: page.modelData.name
-                                    title: I18n.tr(page.modelData.labelKey)
-                                    PowerProfileGroup {}
-                                }
-                            }
-                            // Privacy: the schema options, with how many apps the launch history holds and its Clear
-                            // in the Launcher card.
-                            Component {
-                                id: privacyView
-                                OptionsSection {
-                                    section: page.modelData.name
-                                    title: I18n.tr(page.modelData.labelKey)
-                                    groupRows: ({
-                                            launcher: launchHistoryRow
-                                        })
-                                    FingerprintGroup {}
-                                }
-                            }
-                            Component {
-                                id: launchHistoryRow
-                                RowLayout {
-                                    spacing: 14
-                                    Text {
-                                        Layout.fillWidth: true
-                                        text: Apps.remembered > 0 ? I18n.plural("settings.launchHistory.count.one", "settings.launchHistory.count.other", Apps.remembered) : I18n.tr("settings.launchHistory.none")
-                                        wrapMode: Text.WordWrap
-                                        color: Theme.muted
-                                        font.family: Theme.font
-                                        font.pixelSize: Theme.textSize(12)
-                                    }
-                                    ActionButton {
-                                        outlined: true
-                                        enabled: Apps.remembered > 0
-                                        text: I18n.tr("settings.launchHistory.clear")
-                                        onClicked: Apps.clearHistory()
-                                    }
-                                }
-                            }
-                            Component {
-                                id: optionsView
-                                OptionsSection {
-                                    section: page.modelData.name
-                                    title: I18n.tr(page.modelData.labelKey)
+                        }
+                        Component {
+                            id: bluetoothView
+                            ColumnLayout {
+                                readonly property Item focusItem: bluetooth.focusItem
+                                spacing: 14
+                                BluetoothView {
+                                    id: bluetooth
+                                    Layout.fillWidth: true
+                                    Layout.fillHeight: true
+                                    shown: page.shownHere
                                 }
                             }
                         }
+                        Component {
+                            id: displaysView
+                            ColumnLayout {
+                                readonly property Item focusItem: displays.focusItem
+                                spacing: 14
+                                DisplayView {
+                                    id: displays
+                                    Layout.fillWidth: true
+                                    shown: page.shownHere
+                                }
+                                MonitorSettings {
+                                    shown: page.shownHere
+                                }
+                                Item {
+                                    Layout.fillHeight: true
+                                }
+                            }
+                        }
+                        Component {
+                            id: soundView
+                            ColumnLayout {
+                                readonly property Item focusItem: sound.focusItem
+                                spacing: 14
+                                AudioView {
+                                    id: sound
+                                    Layout.fillWidth: true
+                                    Layout.fillHeight: true
+                                }
+                            }
+                        }
+                        Component {
+                            id: assistantView
+                            ColumnLayout {
+                                readonly property Item focusItem: assistant.focusItem
+                                readonly property bool scrollsUnder: true
+                                spacing: 14
+                                // Taller than the panel with every agent listed: it scrolls, clear of the key footer.
+                                ScrollView {
+                                    id: assistantScroll
+                                    // components/FocusReveal.qml
+                                    readonly property real covered: root.covered
+                                    Layout.fillWidth: true
+                                    Layout.fillHeight: true
+                                    clip: true
+                                    contentWidth: availableWidth
+                                    ColumnLayout {
+                                        width: assistantScroll.availableWidth
+                                        spacing: 14
+                                        Item {
+                                            implicitHeight: root.covered - 14
+                                        }
+                                        AgentView {
+                                            id: assistant
+                                            Layout.fillWidth: true
+                                            shown: page.shownHere
+                                        }
+                                        AgentsGroup {}
+                                        AssistantLanguage {}
+                                    }
+                                }
+                            }
+                        }
+                        // System: About, Updates and Advanced, as tabs.
+                        Component {
+                            id: systemView
+                            SystemView {
+                                covered: root.covered
+                                shown: page.shownHere
+                            }
+                        }
+                        // Keyboard: the on-screen keyboard options, then the layout and personal shortcuts.
+                        Component {
+                            id: keyboardView
+                            OptionsSection {
+                                section: page.modelData.name
+                                covered: root.covered
+                                KeyboardHyprland {}
+                            }
+                        }
+                        // Apps: what the shortcuts of the terminal, browser, password manager and file manager open.
+                        Component {
+                            id: appsView
+                            OptionsSection {
+                                section: page.modelData.name
+                                covered: root.covered
+                                AppsView {}
+                            }
+                        }
+                        // Power: the battery warnings, then the power profile of the battery panel.
+                        Component {
+                            id: powerView
+                            OptionsSection {
+                                section: page.modelData.name
+                                covered: root.covered
+                                PowerProfileGroup {}
+                            }
+                        }
+                        // Privacy: the schema options, with how many apps the launch history holds and its Clear
+                        // in the Launcher card.
+                        Component {
+                            id: privacyView
+                            OptionsSection {
+                                section: page.modelData.name
+                                covered: root.covered
+                                groupRows: ({
+                                        launcher: launchHistoryRow
+                                    })
+                                FingerprintGroup {}
+                            }
+                        }
+                        Component {
+                            id: launchHistoryRow
+                            RowLayout {
+                                spacing: 14
+                                Text {
+                                    Layout.fillWidth: true
+                                    text: Apps.remembered > 0 ? I18n.plural("settings.launchHistory.count.one", "settings.launchHistory.count.other", Apps.remembered) : I18n.tr("settings.launchHistory.none")
+                                    wrapMode: Text.WordWrap
+                                    color: Theme.muted
+                                    font.family: Theme.font
+                                    font.pixelSize: Theme.textSize(12)
+                                }
+                                ActionButton {
+                                    outlined: true
+                                    enabled: Apps.remembered > 0
+                                    text: I18n.tr("settings.launchHistory.clear")
+                                    onClicked: Apps.clearHistory()
+                                }
+                            }
+                        }
+                        Component {
+                            id: optionsView
+                            OptionsSection {
+                                section: page.modelData.name
+                                covered: root.covered
+                            }
+                        }
+                    }
                     }
                 }
                 // The keys the panel handles on the sections that show a view with none of its own (the option pages
                 // and Appearance list these with theirs). Esc goes back from the details of a network first.
                 KeyHints {
+                    id: hints
+                    caps: false
+                    anchors {
+                        left: parent.left
+                        right: parent.right
+                        bottom: parent.bottom
+                        leftMargin: 20
+                        rightMargin: 20
+                        bottomMargin: 14
+                    }
                     visible: !Tablet.active && root.viewSections.includes(root.section)
-                    // pages.count: the binding runs again once the pages exist, and then follows the network page.
-                    hints: root.section === "network" && pages.count > 0 && (pages.itemAt(root.sectionNames.indexOf("network"))?.item?.inDetails ?? false) ? I18n.tr("settings.pageDetailsHint") : I18n.tr("settings.pageHint")
+                    hints: root.page?.inDetails ? I18n.tr("settings.pageDetailsHint") : I18n.tr("settings.pageHint")
+                }
+                TopFade {
+                    height: 40
+                    topLeftRadius: root.compact ? card.radius : 0
+                    topRightRadius: card.radius
+                    tone: Theme.panelBody
                 }
             }
         }
-        // Close, at the top right on every section and on the sidebar alone (compact): the titles and Back are at the
-        // left, and the tabs of Appearance and System on the row below their title. Offset by its own padding, so the
-        // glyph lines up with the content edge and the section title.
-        PanelIconButton {
-            anchors {
-                top: parent.top
-                right: parent.right
-                margins: Theme.dialogPadding - 7
+        // What the glass bends: the top of the window, where the floating controls are.
+        ShaderEffectSource {
+            id: underTop
+            visible: false
+            live: root.visible && Theme.lens
+            sourceItem: Theme.lens ? under : null
+            sourceRect: Qt.rect(0, 0, under.width, root.covered + 40)
+            textureSize: Qt.size(Math.ceil(sourceRect.width * Screen.devicePixelRatio), Math.ceil(sourceRect.height * Screen.devicePixelRatio))
+            mipmap: true
+        }
+        Rectangle {
+            anchors.fill: parent
+            radius: card.radius
+            color: "transparent"
+            border.width: 1
+            border.color: Theme.panelEdge
+        }
+        GlassLens {
+            id: searchGlass
+            under: underTop
+            visible: sidePane.visible
+            x: 14
+            y: 14
+            width: (root.compact ? closeSide.x - 12 : card.sideWidth - 14) - x
+            height: Theme.hit(44)
+            blur: 6
+            shadow: 0.16
+            SearchInput {
+                id: searchField
+                anchors.fill: parent
+                placeholderText: I18n.tr("settings.search.placeholder")
+                // Up and down pick a result; with nothing typed, down goes to the sections.
+                Keys.onUpPressed: root.searchStep(-1)
+                Keys.onDownPressed: {
+                    if (root.searching)
+                        root.searchStep(1);
+                    else
+                        sidebar.forceActiveFocus();
+                }
+                Keys.onEscapePressed: root.escapePressed()
+                onAccepted: root.openResult(root.searchResults[root.searchCurrent])
             }
-            iconName: "close"
-            tooltip: I18n.tr("common.close")
-            onClicked: ShellState.close()
+        }
+        SettingsHeader {
+            id: header
+            under: underTop
+            visible: pagePane.visible
+            x: pagePane.x + 20
+            y: 14
+            width: pagePane.width - 40
+            title: root.page?.headerTitle ?? I18n.tr(root.sections[root.sectionNames.indexOf(root.section)]?.labelKey ?? "settings.title")
+            tabs: root.page?.headerTabs ?? []
+            tab: root.page?.headerTab ?? ""
+            canBack: root.canBack
+            canForward: root.future.length > 0
+            onBack: root.back()
+            onForward: root.forward()
+            onTabChosen: name => root.page?.showTab(name)
+            onClosed: ShellState.close()
+        }
+        // Close on the sidebar alone (narrow screens), where the header of the page is hidden.
+        GlassLens {
+            id: closeSide
+            under: underTop
+            visible: root.compact && root.showingSidebar
+            x: card.width - 14 - width
+            y: 14
+            width: Theme.hit(44)
+            height: width
+            blur: 6
+            shadow: 0.16
+            ActionButton {
+                anchors.fill: parent
+                leftPadding: 0
+                rightPadding: 0
+                corner: Theme.curve(height / 2)
+                iconName: "close"
+                iconSize: 18
+                tooltip: I18n.tr("common.close")
+                onClicked: ShellState.close()
+            }
         }
     }
 }

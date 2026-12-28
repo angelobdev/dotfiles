@@ -15,76 +15,70 @@ Overlay {
     onAudioModeChanged: ShellState.remember("recording/audioMode", audioMode)
     onOpened: monitor = ShellState.activeScreen?.name || Quickshell.screens[0]?.name || ""
     SidePanelCard {
+        id: card
+        title: I18n.tr("recording.title")
         height: Math.min(460, parent.height - Theme.panelClearance)
         ColumnLayout {
             anchors.fill: parent
-            anchors.margins: Theme.panelPadding
             spacing: 14
-            PanelHeader {
-                title: I18n.tr("recording.title")
-                Layout.fillWidth: true
-            }
             Text {
                 text: Recording.running ? (Recording.stopping ? I18n.tr("recording.saving") : I18n.tr("recording.elapsed", [Recording.elapsed])) : I18n.tr("recording.chooseSource")
                 color: Theme.text
                 font.pixelSize: Theme.textSize(15)
             }
-            RowLayout {
+            GroupCard {
                 visible: !Recording.running
-                ActionButton {
-                    text: I18n.tr("recording.display")
-                    highlighted: !root.area
-                    tone: "state"
-                    onClicked: root.area = false
-                }
-                ActionButton {
-                    text: I18n.tr("recording.area")
-                    highlighted: root.area
-                    tone: "state"
-                    onClicked: root.area = true
-                }
-            }
-            Flow {
-                visible: !Recording.running && !root.area
                 Layout.fillWidth: true
-                spacing: 6
-                Repeater {
-                    model: Quickshell.screens
-                    ActionButton {
-                        required property var modelData
-                        text: HyprSettings.displayName(modelData.name)
-                        tooltip: modelData.name
-                        highlighted: root.monitor === modelData.name
-                        tone: "state"
-                        onClicked: root.monitor = modelData.name
-                    }
+                spacing: 10
+                ChoiceChips {
+                    options: [
+                        {
+                            name: "display",
+                            label: I18n.tr("recording.display")
+                        },
+                        {
+                            name: "area",
+                            label: I18n.tr("recording.area")
+                        }
+                    ]
+                    current: root.area ? "area" : "display"
+                    onChosen: name => root.area = name === "area"
+                }
+                ChoiceChips {
+                    visible: !root.area
+                    options: Quickshell.screens.map(screen => ({
+                                name: screen.name,
+                                label: HyprSettings.displayName(screen.name)
+                            }))
+                    current: root.monitor
+                    onChosen: name => root.monitor = name
                 }
             }
-            Text {
+            Heading {
                 visible: !Recording.running
+                section: true
                 text: I18n.tr("audio.title")
-                color: Theme.muted
-                font.pixelSize: Theme.textSize(12)
             }
-            RowLayout {
+            GroupCard {
                 visible: !Recording.running
-                ActionButton {
-                    text: I18n.tr("recording.noAudio")
-                    highlighted: root.audioMode === "none"
-                    tone: "state"
-                    onClicked: root.audioMode = "none"
-                }
-                ActionButton {
-                    text: I18n.tr("audio.speaker")
-                    highlighted: root.audioMode === "output"
-                    tone: "state"
-                    onClicked: root.audioMode = "output"
-                }
-                ActionButton {
-                    text: I18n.tr("audio.microphone")
-                    highlighted: root.audioMode === "input"
-                    tone: "state"
-                    onClicked: root.audioMode = "input"
+                Layout.fillWidth: true
+                ChoiceChips {
+                    options: [
+                        {
+                            name: "none",
+                            label: I18n.tr("recording.noAudio")
+                        },
+                        {
+                            name: "output",
+                            label: I18n.tr("audio.speaker")
+                        },
+                        {
+                            name: "input",
+                            label: I18n.tr("audio.microphone")
+                        }
+                    ]
+                    current: root.audioMode
+                    onChosen: name => root.audioMode = name
                 }
             }
             Text {

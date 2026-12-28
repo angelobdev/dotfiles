@@ -15,7 +15,32 @@ import "../../SettingsSchema.js" as Schema
 // options back to their defaults).
 ColumnLayout {
     id: root
-    property string title: ""
+    // What floats over the top of the page (SettingsPanel), with the title and the tabs.
+    property real covered: 0
+    readonly property bool scrollsUnder: true
+    readonly property string headerTab: tab
+    readonly property var headerTabs: [
+        {
+            name: "about",
+            label: I18n.tr("settings.system.about")
+        },
+        {
+            name: "updates",
+            label: I18n.tr("settings.system.updates")
+        },
+        {
+            name: "profiles",
+            label: I18n.tr("settings.system.profiles")
+        },
+        {
+            name: "plugins",
+            label: I18n.tr("settings.system.plugins")
+        },
+        {
+            name: "advanced",
+            label: I18n.tr("settings.system.advanced")
+        }
+    ]
     // On screen: About and the config errors are read again each time it shows.
     property bool shown: false
     readonly property Item focusItem: root
@@ -76,6 +101,9 @@ ColumnLayout {
     property bool confirmReset: false
     readonly property string directory: Config.directory
     spacing: 14
+    function showTab(name) {
+        open(name);
+    }
     function open(name) {
         if (tabs.includes(name))
             tab = name;
@@ -177,40 +205,10 @@ ColumnLayout {
             Layout.fillWidth: true
         }
     }
-    Heading {
-        Layout.fillWidth: true
-        text: root.title
-    }
-    // The tabs, left-aligned under the title (as in Appearance), wrapping on a narrow panel.
-    ChoiceChips {
-        options: [
-            {
-                name: "about",
-                label: I18n.tr("settings.system.about")
-            },
-            {
-                name: "updates",
-                label: I18n.tr("settings.system.updates")
-            },
-            {
-                name: "profiles",
-                label: I18n.tr("settings.system.profiles")
-            },
-            {
-                name: "plugins",
-                label: I18n.tr("settings.system.plugins")
-            },
-            {
-                name: "advanced",
-                label: I18n.tr("settings.system.advanced")
-            }
-        ]
-        current: root.tab
-        onChosen: name => root.open(name)
-    }
     StackLayout {
         Layout.fillWidth: true
         Layout.fillHeight: true
+        Layout.topMargin: root.covered
         currentIndex: root.tabs.indexOf(root.tab)
         // About
         ColumnLayout {

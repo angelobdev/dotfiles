@@ -2,10 +2,12 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import ".."
+import "Panel.js" as Panel
 
 Button {
     id: root
     property bool destructive: false
+    readonly property bool solid: Panel.solid(root)
     // Bar controls should not retain a focus highlight after mouse clicks.
     property bool keyboardFocusOnly: false
     // Text buttons keep their inset; small icon controls can opt out.
@@ -13,6 +15,9 @@ Button {
     property string iconName: ""
     property url iconSource: ""
     property int iconSize: 20
+    // Between the icon and the text.
+    property int iconGap: 10
+    property real corner: Theme.corner(11)
     property bool alignLeft: false
     property bool iconAfterText: false
     property int textElide: Text.ElideRight
@@ -38,7 +43,7 @@ Button {
     // after a click; a list that keeps the focus itself sets this for its current row.
     property bool focusRing: keyboardFocusOnly ? visualFocus : activeFocus && focusReason !== Qt.MouseFocusReason
     implicitHeight: Theme.hit(36)
-    implicitWidth: Math.max(Theme.hit(36), label.implicitWidth + (hasIcon ? iconSize + (text ? 10 : 0) : 0) + leftPadding + rightPadding)
+    implicitWidth: Math.max(Theme.hit(36), label.implicitWidth + (hasIcon ? iconSize + (text ? iconGap : 0) : 0) + leftPadding + rightPadding)
     leftPadding: compact ? 0 : 12
     rightPadding: compact ? 0 : 12
     font.family: Theme.font
@@ -115,7 +120,7 @@ Button {
         }
         Item {
             visible: root.text !== "" && root.hasIcon
-            Layout.preferredWidth: 10
+            Layout.preferredWidth: root.iconGap
         }
         Text {
             id: label
@@ -134,10 +139,10 @@ Button {
         }
     }
     background: Rectangle {
-        radius: Theme.corner(11)
+        radius: root.corner
         border.width: root.framed || root.outlined && !root.highlighted ? 1 : 0
-        border.color: root.framed ? Theme.danger : Theme.stroke
-        color: root.highlighted ? (root.highlightBackground ? root.highlightColor : "transparent") : root.down || root.hovered || (root.keyboardFocusOnly ? root.visualFocus : root.activeFocus) ? Theme.raised : "transparent"
+        border.color: root.framed ? Theme.danger : root.outlined && root.solid ? Theme.panelEdge : Theme.stroke
+        color: root.highlighted ? (root.highlightBackground ? root.highlightColor : "transparent") : root.down || root.hovered || (root.keyboardFocusOnly ? root.visualFocus : root.activeFocus) ? (root.solid ? Theme.selection : Theme.raised) : "transparent"
         Behavior on color {
             ColorAnimation {
                 duration: Theme.motionFast

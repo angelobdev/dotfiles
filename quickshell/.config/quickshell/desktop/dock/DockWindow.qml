@@ -3,6 +3,7 @@ import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Wayland
 import ".."
+import "../components"
 import "../services"
 import "DockModel.js" as DockModel
 
@@ -45,7 +46,7 @@ PanelWindow {
     // Editing the bar has its hint and buttons where the dock is.
     readonly property bool barEdited: BarLayout.editingScreen === screen.name
     readonly property bool shown: Config.dockEnabled && Dock.items.length > 0 && !compositorHidden && !fullscreen && !barEdited && (hovered || dragKey !== "" || Dock.menuScreen === screen.name || request === true || request !== false && (Dock.peeks[screen.name] !== undefined || emptyWorkspace))
-    readonly property int margin: 8
+    readonly property int margin: 14
     // Hover magnification is for the mouse. In tablet mode a touch also warps the pointer under the finger
     // (hyprgrass), so the icons would grow and slide under a tap; there they stay still.
     readonly property bool magnifies: !Tablet.active
@@ -200,9 +201,9 @@ PanelWindow {
             id: body
             anchors.horizontalCenter: parent.horizontalCenter
             y: root.shown ? root.height - height - root.margin : root.height + 2
-            width: row.implicitWidth + 16
-            height: root.iconSize + 20
-            radius: Theme.radius
+            width: row.implicitWidth + 28
+            height: root.iconSize + 30
+            radius: Theme.curve(28)
             color: Theme.surface
             border.width: Theme.frameWidth
             border.color: Theme.frameInactive
@@ -221,6 +222,7 @@ PanelWindow {
                     easing.bezierCurve: root.shown ? Theme.easeOut : Theme.easeIn
                 }
             }
+            GlassEdge {}
             Row {
                 id: row
                 anchors.centerIn: parent
@@ -258,7 +260,7 @@ PanelWindow {
             readonly property var delegate: root.keyboardMode && Dock.items.length > 0 ? repeater.itemAt(root.selection) : null
             visible: delegate !== null
             x: delegate ? body.x + row.x + delegate.x + delegate.anchorItem.x : 0
-            y: body.y + row.y + 2
+            y: body.y + row.y + 7
             width: delegate ? delegate.anchorItem.width : 0
             height: root.iconSize + 16
             radius: Theme.corner(12)

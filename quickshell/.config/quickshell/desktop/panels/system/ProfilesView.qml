@@ -426,7 +426,7 @@ ColumnLayout {
         visible: job.log.length > 0 && (job.running || job.failed)
         implicitHeight: jobLog.implicitHeight + 16
         radius: Theme.corner(10)
-        color: Theme.tile
+        color: Theme.panelCard
         Text {
             id: jobLog
             anchors {

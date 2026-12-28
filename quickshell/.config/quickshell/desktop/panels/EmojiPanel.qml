@@ -44,37 +44,34 @@ Overlay {
         if (!Tablet.active)
             search.forceActiveFocus();
     }
-    Card {
+    SolidCard {
+        id: card
+        search: SearchInput {
+            id: search
+            anchors.fill: parent
+            placeholderText: I18n.tr("emoji.search")
+            onTextChanged: grid.currentIndex = 0
+            Keys.onDownPressed: grid.currentIndex = Math.min(grid.count - 1, grid.currentIndex + grid.columns)
+            Keys.onUpPressed: grid.currentIndex = Math.max(0, grid.currentIndex - grid.columns)
+            Keys.onPressed: event => {
+                if (event.key === Qt.Key_Right && (search.text === "" || search.cursorPosition === search.text.length)) {
+                    grid.currentIndex = Math.min(grid.count - 1, grid.currentIndex + 1);
+                    event.accepted = true;
+                } else if (event.key === Qt.Key_Left && (search.text === "" || search.cursorPosition === search.text.length)) {
+                    grid.currentIndex = Math.max(0, grid.currentIndex - 1);
+                    event.accepted = true;
+                }
+            }
+            onAccepted: if (grid.count > 0)
+                Emoji.pick(root.shown[grid.currentIndex])
+        }
+        title: I18n.tr("emoji.title")
         anchors.centerIn: parent
         width: Math.min(Theme.dialogMedium, parent.width - 32)
         height: Math.min(520, parent.height - Theme.panelClearance)
         ColumnLayout {
             anchors.fill: parent
-            anchors.margins: Theme.dialogPadding
             spacing: 12
-            PanelHeader {
-                title: I18n.tr("emoji.title")
-                Layout.fillWidth: true
-            }
-            InputField {
-                id: search
-                Layout.fillWidth: true
-                placeholderText: I18n.tr("emoji.search")
-                onTextChanged: grid.currentIndex = 0
-                Keys.onDownPressed: grid.currentIndex = Math.min(grid.count - 1, grid.currentIndex + grid.columns)
-                Keys.onUpPressed: grid.currentIndex = Math.max(0, grid.currentIndex - grid.columns)
-                Keys.onPressed: event => {
-                    if (event.key === Qt.Key_Right && (search.text === "" || search.cursorPosition === search.text.length)) {
-                        grid.currentIndex = Math.min(grid.count - 1, grid.currentIndex + 1);
-                        event.accepted = true;
-                    } else if (event.key === Qt.Key_Left && (search.text === "" || search.cursorPosition === search.text.length)) {
-                        grid.currentIndex = Math.max(0, grid.currentIndex - 1);
-                        event.accepted = true;
-                    }
-                }
-                onAccepted: if (grid.count > 0)
-                    Emoji.pick(root.shown[grid.currentIndex])
-            }
             // Groups: recently used, then the Unicode groups, each shown by its first emoji.
             Flow {
                 Layout.fillWidth: true
@@ -116,49 +113,52 @@ Overlay {
                 text: root.group === -1 ? I18n.tr("emoji.recent") : root.groupLabel(Emoji.groups[root.group])
                 elide: Text.ElideRight
             }
-            GridView {
-                id: grid
+            ListCard {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
-                clip: true
-                readonly property int columns: Math.max(1, Math.floor(width / cellWidth))
-                cellWidth: Theme.hit(46)
-                cellHeight: Theme.hit(46)
-                model: root.shown
-                highlight: Rectangle {
-                    radius: Theme.corner(10)
-                    color: Theme.raised
-                    border.color: Theme.accent
-                    border.width: 1
-                }
-                highlightMoveDuration: 0
-                delegate: Item {
-                    required property string modelData
-                    required property int index
-                    width: grid.cellWidth
-                    height: grid.cellHeight
+                GridView {
+                    id: grid
+                    anchors.fill: parent
+                    clip: true
+                    readonly property int columns: Math.max(1, Math.floor(width / cellWidth))
+                    cellWidth: Theme.hit(46)
+                    cellHeight: Theme.hit(46)
+                    model: root.shown
+                    highlight: Rectangle {
+                        radius: Theme.corner(10)
+                        color: Theme.panelControl
+                        border.color: Theme.accent
+                        border.width: 1
+                    }
+                    highlightMoveDuration: 0
+                    delegate: Item {
+                        required property string modelData
+                        required property int index
+                        width: grid.cellWidth
+                        height: grid.cellHeight
+                        Text {
+                            anchors.centerIn: parent
+                            text: parent.modelData
+                            font.pixelSize: Theme.textSize(Theme.hit(26))
+                            font.family: "Noto Color Emoji"
+                        }
+                        MouseArea {
+                            anchors.fill: parent
+                            onClicked: Emoji.pick(parent.modelData)
+                        }
+                        Accessible.role: Accessible.Button
+                        Accessible.name: root.names[modelData] ?? modelData
+                    }
+                    ScrollBar.vertical: ScrollBar {}
                     Text {
                         anchors.centerIn: parent
-                        text: parent.modelData
-                        font.pixelSize: Theme.textSize(Theme.hit(26))
-                        font.family: "Noto Color Emoji"
+                        width: parent.width - 32
+                        horizontalAlignment: Text.AlignHCenter
+                        wrapMode: Text.Wrap
+                        visible: grid.count === 0
+                        text: Emoji.error !== "" ? Emoji.error : root.query !== "" ? I18n.tr("emoji.noMatch") : root.group === -1 ? I18n.tr("emoji.noRecent") : I18n.tr("emoji.loading")
+                        color: Theme.muted
                     }
-                    MouseArea {
-                        anchors.fill: parent
-                        onClicked: Emoji.pick(parent.modelData)
-                    }
-                    Accessible.role: Accessible.Button
-                    Accessible.name: root.names[modelData] ?? modelData
-                }
-                ScrollBar.vertical: ScrollBar {}
-                Text {
-                    anchors.centerIn: parent
-                    width: parent.width - 32
-                    horizontalAlignment: Text.AlignHCenter
-                    wrapMode: Text.Wrap
-                    visible: grid.count === 0
-                    text: Emoji.error !== "" ? Emoji.error : root.query !== "" ? I18n.tr("emoji.noMatch") : root.group === -1 ? I18n.tr("emoji.noRecent") : I18n.tr("emoji.loading")
-                    color: Theme.muted
                 }
             }
             Text {

@@ -13,10 +13,13 @@ PanelWindow {
     readonly property string screenName: screen?.name ?? ""
     screen: Osd.targetScreen || Quickshell.screens[0]
     anchors.bottom: true
-    // 8 px of room below the card for its rise; the card itself stays where the margin puts it.
-    margins.bottom: Math.max(0, Config.osdBottomMargin - 8)
-    implicitWidth: Math.min(Math.max(240, Config.osdWidth), (screen?.width ?? 800) - 24)
-    implicitHeight: card.height + 8
+    // Room around the card for its shadow, and at least 8 px below it for its rise; the card itself stays where the
+    // margin puts it.
+    readonly property int room: 34
+    readonly property int roomBelow: Math.max(8, Math.min(room, Config.osdBottomMargin))
+    margins.bottom: Math.max(0, Config.osdBottomMargin - roomBelow)
+    implicitWidth: Math.min(Math.max(240, Config.osdWidth), (screen?.width ?? 800) - 24) + 2 * room
+    implicitHeight: room + card.height + roomBelow
     color: "transparent"
     visible: (Osd.visible || card.opacity > 0) && !Tablet.remaps(screenName)
     exclusionMode: ExclusionMode.Ignore
@@ -32,6 +35,7 @@ PanelWindow {
             top: parent.top
             left: parent.left
             right: parent.right
+            margins: root.room
         }
         height: 56
         // A capsule, square only where the theme has no rounding at all.
@@ -39,6 +43,7 @@ PanelWindow {
         color: Theme.surface
         border.width: Theme.frameWidth
         border.color: Theme.frameInactive
+        GlassEdge {}
         opacity: Osd.visible ? 1 : 0
         transform: Translate {
             y: 8 * (1 - card.opacity)

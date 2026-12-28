@@ -13,17 +13,38 @@ Singleton {
     function solid(value) {
         return reduceEffects && value.a < 0.94 ? Qt.rgba(value.r, value.g, value.b, 0.94) : value;
     }
-    readonly property color background: solid(colors.background)
-    readonly property color surface: solid(colors.surface)
+    // A theme of liquid glass, with Hyprglass drawing it: the surfaces are clear, and their edge is lit instead of
+    // outlined (components/GlassEdge.qml).
+    readonly property bool liquid: colors.glass && Glass.active && !reduceEffects
+    // The same glass drawn by the shell itself, inside its own windows (components/GlassLens.qml): no plugin needed.
+    readonly property bool lens: colors.glass && !reduceEffects
+    readonly property color glassColor: Qt.rgba(colors.glassSurface.r, colors.glassSurface.g, colors.glassSurface.b, 1)
+    readonly property bool light: colors.light
+    readonly property color background: liquid ? colors.glassSurface : solid(colors.background)
+    readonly property color surface: liquid ? colors.glassSurface : solid(colors.surface)
     readonly property color raised: colors.raised
     readonly property color tile: colors.tile
+    // The same for the bar and the assist button, which Hyprglass leaves out (plugins.lua).
+    readonly property color barSurface: solid(colors.surface)
     // Background of popup notifications; the same as raised unless the theme sets it.
-    readonly property color notice: solid(colors.notice)
+    readonly property color notice: liquid ? colors.glassSurface : solid(colors.notice)
     readonly property color accentText: colors.accentText
     readonly property color track: colors.track
     readonly property color stroke: colors.stroke
     readonly property color text: colors.text
-    readonly property color muted: colors.muted
+    readonly property color muted: liquid ? colors.glassMuted : colors.muted
+    // The disc behind the glyph of a control that is off, and the groove of its slider, on a surface of any theme.
+    readonly property color disc: Qt.alpha(text, light ? 0.12 : 0.18)
+    readonly property color groove: Qt.alpha(text, light ? 0.22 : 0.26)
+    // A window of the shell with a solid background (Settings): its sidebar, its content, the cards and the controls on
+    // it, the lines between rows, its outline and its quieter text.
+    readonly property color panelSide: colors.panelSide
+    readonly property color panelBody: colors.panelBody
+    readonly property color panelCard: colors.panelCard
+    readonly property color panelControl: colors.panelControl
+    readonly property color panelLine: colors.panelLine
+    readonly property color panelEdge: colors.panelEdge
+    readonly property color panelMuted: colors.panelMuted
     readonly property color accent: colors.accent
     readonly property color danger: colors.danger
     // The same two as the colour of text: a theme whose own is too close to its surfaces, or to the accent tint below,
@@ -34,7 +55,8 @@ Singleton {
     // list: a tint of the accent and a neutral one, so neither reads as the accent-filled primary action.
     readonly property color active: Qt.alpha(accent, 0.22)
     readonly property color selection: Qt.alpha(text, 0.12)
-    readonly property color scrim: colors.scrim
+    // Liquid glass is not dimmed: it sets itself apart, and the scrim would count as part of it.
+    readonly property color scrim: liquid ? "transparent" : colors.scrim
     readonly property color scrimModal: colors.scrimModal
     readonly property color scrimStrong: colors.scrimStrong
     readonly property color tooltip: solid(colors.tooltip)
@@ -69,7 +91,7 @@ Singleton {
     // what has the focus (panels, menus) and the inactive one for the rest (dock, OSD, notifications).
     // Without a border they keep the thin neutral stroke.
     readonly property int borderSize: Math.max(0, colors.borderSize)
-    readonly property int frameWidth: borderSize > 0 ? borderSize : 1
+    readonly property int frameWidth: borderSize > 0 ? borderSize : liquid ? 0 : 1
     readonly property color frameActive: borderSize > 0 ? colors.activeBorder : stroke
     readonly property color frameInactive: borderSize > 0 ? colors.inactiveBorder : stroke
     readonly property int panelPadding: 16
@@ -81,7 +103,7 @@ Singleton {
     readonly property int dialogNarrow: 480
     readonly property int dialogMedium: 620
     readonly property int dialogWide: 860
-    readonly property int dialogSettings: 1240
+    readonly property int dialogSettings: 1140
     // The height a side panel or dialog leaves free: the bar above it and a margin below.
     readonly property int panelClearance: 76
     // Motion shared with Hyprland's "out" and "accel" curves in appearance.lua.
@@ -92,6 +114,10 @@ Singleton {
     readonly property var easeIn: [0.3, 0, 0.8, 0.15, 1, 1]
     function corner(size) {
         return Math.round(size * cornerScale);
+    }
+    // A radius drawn for windows rounded by 24 (the pieces of the Control Center, Settings), following their rounding.
+    function curve(size) {
+        return Math.round(size * radius / 24);
     }
     function hit(size) {
         return Math.round(size * touchScale);
@@ -132,6 +158,17 @@ Singleton {
             property color barShadeTop: "#55000000"
             property color barShadeBottom: "#44000000"
             property color shareShade: "#28000000"
+            property bool light: false
+            property bool glass: false
+            property color glassSurface: "#52191a1d"
+            property color glassMuted: "#b8bbc1"
+            property color panelSide: "#26272a"
+            property color panelBody: "#191a1d"
+            property color panelCard: "#252629"
+            property color panelControl: "#37383b"
+            property color panelLine: "#17f0f0f2"
+            property color panelEdge: "#29f0f0f2"
+            property color panelMuted: "#b8bbc1"
             property string font: "Adwaita Sans"
             property string iconSource: "desktop"
             property string barStyle: "shade"

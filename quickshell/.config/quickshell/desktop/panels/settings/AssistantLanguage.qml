@@ -22,7 +22,7 @@ ColumnLayout {
         Layout.fillWidth: true
         implicitHeight: languageRow.implicitHeight + 20
         radius: Theme.corner(12)
-        color: Theme.tile
+        color: Theme.panelCard
         RowLayout {
             id: languageRow
             anchors {

@@ -82,20 +82,15 @@ Overlay {
                 root.failure = errors.text.trim() || I18n.tr("wallpaper.errors.setFailed");
         }
     }
-    Card {
+    SolidCard {
+        id: card
+        title: I18n.tr("wallpaper.title")
         anchors.centerIn: parent
         width: Math.min(Theme.dialogWide, parent.width - 48)
         height: Math.min(650, parent.height - 96)
         ColumnLayout {
-            anchors {
-                fill: parent
-                margins: Theme.dialogPadding
-            }
+            anchors.fill: parent
             spacing: 12
-            PanelHeader {
-                Layout.fillWidth: true
-                title: I18n.tr("wallpaper.title")
-            }
             RowLayout {
                 ActionButton {
                     outlined: true
@@ -130,56 +125,59 @@ Overlay {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 spacing: 16
-                ListView {
-                    id: files
+                ListCard {
                     Layout.preferredWidth: 320
                     Layout.fillHeight: true
-                    clip: true
-                    spacing: 3
-                    model: folder
-                    enabled: !operation.running
-                    Keys.onReturnPressed: root.openEntry(currentIndex)
-                    Keys.onEnterPressed: root.openEntry(currentIndex)
-                    Keys.onPressed: event => {
-                        if (event.key === Qt.Key_Backspace) {
-                            root.navigate(folder.parentFolder);
-                            event.accepted = true;
+                    ListView {
+                        id: files
+                        anchors.fill: parent
+                        clip: true
+                        spacing: 3
+                        model: folder
+                        enabled: !operation.running
+                        Keys.onReturnPressed: root.openEntry(currentIndex)
+                        Keys.onEnterPressed: root.openEntry(currentIndex)
+                        Keys.onPressed: event => {
+                            if (event.key === Qt.Key_Backspace) {
+                                root.navigate(folder.parentFolder);
+                                event.accepted = true;
+                            }
                         }
-                    }
-                    delegate: ActionButton {
-                        required property string fileName
-                        required property string filePath
-                        required property url fileUrl
-                        required property bool fileIsDir
-                        required property int index
-                        width: files.width
-                        implicitHeight: Theme.hit(40)
-                        text: fileName
-                        iconName: fileIsDir ? "folder" : "image"
-                        alignLeft: true
-                        highlighted: files.currentIndex === index
-                        tone: "cursor"
-                        onClicked: {
-                            // Focus first: opening a folder rebuilds the list and destroys this delegate.
-                            files.currentIndex = index;
-                            files.forceActiveFocus();
-                            root.openEntry(index);
+                        delegate: ActionButton {
+                            required property string fileName
+                            required property string filePath
+                            required property url fileUrl
+                            required property bool fileIsDir
+                            required property int index
+                            width: files.width
+                            implicitHeight: Theme.hit(40)
+                            text: fileName
+                            iconName: fileIsDir ? "folder" : "image"
+                            alignLeft: true
+                            highlighted: files.currentIndex === index
+                            tone: "cursor"
+                            onClicked: {
+                                // Focus first: opening a folder rebuilds the list and destroys this delegate.
+                                files.currentIndex = index;
+                                files.forceActiveFocus();
+                                root.openEntry(index);
+                            }
                         }
-                    }
-                    ScrollBar.vertical: ScrollBar {}
-                    Text {
-                        anchors.centerIn: parent
-                        visible: folder.count === 0
-                        text: I18n.tr("wallpaper.empty")
-                        color: Theme.muted
-                        font.pixelSize: Theme.textSize(12)
+                        ScrollBar.vertical: ScrollBar {}
+                        Text {
+                            anchors.centerIn: parent
+                            visible: folder.count === 0
+                            text: I18n.tr("wallpaper.empty")
+                            color: Theme.muted
+                            font.pixelSize: Theme.textSize(12)
+                        }
                     }
                 }
                 Rectangle {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
-                    color: Theme.background
-                    radius: Theme.corner(14)
+                    color: Theme.panelCard
+                    radius: Theme.curve(16)
                     clip: true
                     Image {
                         id: preview

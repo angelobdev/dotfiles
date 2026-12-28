@@ -279,7 +279,7 @@ ColumnLayout {
                                 onClicked: root.openDetails(root.activeNetwork)
                                 background: Rectangle {
                                     radius: Theme.corner(11)
-                                    color: currentConnection.down || currentConnection.hovered || currentConnection.activeFocus ? Theme.raised : "transparent"
+                                    color: currentConnection.down || currentConnection.hovered || currentConnection.activeFocus ? (currentConnection.solid ? Theme.selection : Theme.raised) : "transparent"
                                 }
                                 contentItem: RowLayout {
                                     spacing: 12

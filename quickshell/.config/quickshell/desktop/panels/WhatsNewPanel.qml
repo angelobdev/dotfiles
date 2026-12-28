@@ -11,21 +11,20 @@ Overlay {
     id: root
     panelName: "whatsnew"
     dialog: true
-    Card {
+    SolidCard {
+        id: card
+        scrollsUnder: true
+        title: Release.version === "" ? I18n.tr("whatsNew.title") : I18n.tr("whatsNew.titleVersion", [Release.version])
         anchors.centerIn: parent
         width: Math.min(Theme.dialogMedium, parent.width - 48)
-        height: Math.min(layout.implicitHeight + 2 * Theme.dialogPadding, parent.height - 96)
+        height: Math.min(layout.implicitHeight + card.padding, parent.height - 96)
         ColumnLayout {
             id: layout
             anchors {
                 fill: parent
-                margins: Theme.dialogPadding
+                bottomMargin: card.padding
             }
             spacing: 14
-            PanelHeader {
-                Layout.fillWidth: true
-                title: Release.version === "" ? I18n.tr("whatsNew.title") : I18n.tr("whatsNew.titleVersion", [Release.version])
-            }
             ScrollView {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
@@ -36,6 +35,9 @@ Overlay {
                     id: notes
                     width: parent.width
                     spacing: 10
+                    Item {
+                        implicitHeight: card.covered - 10
+                    }
                     Repeater {
                         model: Release.sections
                         ColumnLayout {
@@ -50,16 +52,19 @@ Overlay {
                                 text: entry.modelData.date === "" ? entry.modelData.version : I18n.tr("whatsNew.heading", [entry.modelData.version, entry.modelData.date])
                             }
                             // The changelog of this repository, written as Markdown for this view and for GitHub.
-                            Text {
+                            GroupCard {
                                 Layout.fillWidth: true
-                                text: entry.modelData.notes
-                                textFormat: Text.MarkdownText
-                                wrapMode: Text.Wrap
-                                color: Theme.text
-                                linkColor: Theme.accentLabel
-                                font.family: Theme.font
-                                font.pixelSize: Theme.textSize(13)
-                                onLinkActivated: link => Qt.openUrlExternally(link)
+                                Text {
+                                    Layout.fillWidth: true
+                                    text: entry.modelData.notes
+                                    textFormat: Text.MarkdownText
+                                    wrapMode: Text.Wrap
+                                    color: Theme.text
+                                    linkColor: Theme.accentLabel
+                                    font.family: Theme.font
+                                    font.pixelSize: Theme.textSize(13)
+                                    onLinkActivated: link => Qt.openUrlExternally(link)
+                                }
                             }
                         }
                     }

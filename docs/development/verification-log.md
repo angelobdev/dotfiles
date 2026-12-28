@@ -1672,3 +1672,15 @@ Asked by the user: retake every README picture, checking what each one showed, a
 - Components and services (`ActionButton`, `ToggleTile`, `PopupMenu`, the password prompt, the power menu, the notification center, `Keyboard`, `Radio`, `Store`) offscreen, with stand-ins around them.
 - Services (#335): the same tests pass on the services of v2.4.1 and on the ones that take their decisions from the new libraries. 33 deliberate bugs in those: 30 noticed at first, the other three after more cases.
 - Not tried: the list under this review in the [roadmap](roadmap.md), the restarts of the helpers, the global menu with real apps, a real firewalld, a real agent installer.
+
+## Frosted liquid glass (2026-12-28)
+
+- In the live session, pictures beside the approved boards at the same positions: Control Center, launcher, dock and Settings → Appearance (top and scrolled), dark and light. The rows of the Theme page were 1.8 px high against the board and were moved.
+- Glass over a white terminal full of text and Glass Light over a black one: the Control Center and the launcher stay readable.
+- Every section and tab of Settings, each in one of the two themes (Assistant started under the header and was moved); Nord, without glass, for the Control Center and Settings; reduced effects; every detail of the Control Center open; Settings at 700 px, where it shows one column at a time.
+- Not tried: the pointer and touch gestures, tablet mode, a second monitor, menus and the on-screen keyboard in liquid glass.
+
+## Every panel in the design of Settings (2026-12-28)
+
+- In the live session, a picture of each panel in Glass: network, Bluetooth, sound, radio, hints, notifications, battery, calendar, clipboard, emoji, power menu, updates, agents, recording, displays, reminders, global menu, the wallpaper picker, the two switchers, What's new with its notes, the share picker and the bar gallery. Six of them in Glass Light and five in Nord as well.
+- Not seen: the Bluetooth pairing prompt (no device asked for one), the inner views (details of a network, the question to clear the notifications, the time zone search), the radio with video, tablet mode. Scrolling under the header, and the header buttons, were not tried by hand.

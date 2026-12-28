@@ -7,8 +7,10 @@ import "../services"
 PanelWindow {
     id: root
     required property string panelName
+    // A panel on a solid background (SolidCard.qml); false for one of glass, which Hyprland draws behind it.
+    property bool solid: true
     // The layer rules of Hyprland go by it (rules.lua, plugins.lua).
-    property string layerName: "desktop-overlay"
+    property string layerName: solid ? "desktop-panel" : "desktop-overlay"
     // Panels with a multi-step Escape (cancel, then close) handle it themselves.
     property bool closeOnEscape: true
     // Centred dialogs scale from the middle; side panels slide down from the bar at the top right.

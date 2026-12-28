@@ -69,7 +69,7 @@ ColumnLayout {
                     margins: 6
                 }
                 radius: Theme.corner(12)
-                color: Theme.tile
+                color: Theme.panelCard
                 clip: true
                 Image {
                     anchors {

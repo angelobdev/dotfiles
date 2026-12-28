@@ -63,24 +63,21 @@ Overlay {
             onStreamFinished: root.readPreviews(text)
         }
     }
-    Card {
+    SolidCard {
+        id: card
+        title: I18n.tr("theming.switcher")
+        settingsSection: "appearance"
         anchors.centerIn: parent
         width: Math.min(Theme.dialogWide, parent.width - 48)
-        height: layout.implicitHeight + 2 * Theme.dialogPadding
+        height: layout.implicitHeight + card.chrome
         ColumnLayout {
             id: layout
             anchors {
                 left: parent.left
                 right: parent.right
                 top: parent.top
-                margins: Theme.dialogPadding
             }
             spacing: 14
-            PanelHeader {
-                Layout.fillWidth: true
-                title: I18n.tr("theming.switcher")
-                settingsSection: "appearance"
-            }
             Carousel {
                 id: carousel
                 Layout.fillWidth: true

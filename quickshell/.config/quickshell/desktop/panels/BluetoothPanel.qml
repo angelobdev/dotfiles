@@ -9,18 +9,13 @@ Overlay {
     id: root
     panelName: "bluetooth"
     SidePanelCard {
+        id: card
+        settingsSection: "bluetooth"
+        title: I18n.tr("bluetooth.title")
+        showBack: true
         ColumnLayout {
-            anchors {
-                fill: parent
-                margins: Theme.panelPadding
-            }
+            anchors.fill: parent
             spacing: 12
-            PanelHeader {
-                settingsSection: "bluetooth"
-                Layout.fillWidth: true
-                title: I18n.tr("bluetooth.title")
-                showBack: true
-            }
             BluetoothView {
                 Layout.fillWidth: true
                 Layout.fillHeight: true

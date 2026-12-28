@@ -649,7 +649,7 @@
     "unavailable": "Non disponibile"
   },
   "controlCenter": {
-    "tileDetails": "Dettagli di %1",
+    "detailsHint": "Tasto destro per altro",
     "title": "Centro di controllo"
   },
   "directions": {
@@ -1549,7 +1549,9 @@
         "twoFinger": "Due dita",
         "edge": "Bordo"
       }
-    }
+    },
+    "back": "Indietro",
+    "forward": "Avanti"
   },
   "sharing": {
     "chooseSourceHint": "Scegli il monitor o la finestra da rendere visibile all’applicazione.",
@@ -1666,7 +1668,7 @@
     "glassReset": "Ripristina predefiniti",
     "glassDefault": "Predefinito %1",
     "glassOptions": {
-      "blurStrength": "Sfocatura",
+      "density": "Densità",
       "refractionStrength": "Rifrazione",
       "chromaticAberration": "Frange di colore",
       "edgeThicknessPx": "Larghezza bordo lente",
@@ -1684,7 +1686,13 @@
     "switchTheme": "Cambia tema",
     "import": "Importa",
     "importPlaceholder": "Un tema di Omarchy: una cartella, il suo colors.toml o un URL git https",
-    "removeImported": "Rimuovi questo tema importato"
+    "removeImported": "Rimuovi questo tema importato",
+    "glass": "Vetro",
+    "glassCardHint": "Quanto della scrivania si vede attraverso pannelli, menu e dock.",
+    "glassClear": "Chiaro",
+    "glassDense": "Denso",
+    "textDefault": "Predefinito",
+    "textSize": "Dimensione del testo"
   },
   "timezone": {
     "change": "Cambia",
