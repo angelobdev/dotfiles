@@ -94,5 +94,8 @@ Completed items indicate features present in the code; outstanding hardware chec
   - [x] The services run in tests (#335), and what they decide is in `.js` libraries.
 - [x] Frosted liquid glass (2026-12-28), from approved boards: Glass and Glass Light with one density from clear to dense, the Control Center in separate pieces on every theme, the launcher and the dock at the new sizes, Settings as a solid window with floating glass controls.
 - [x] Every panel in the design of Settings (2026-12-28): solid background, header on glass with the search in it, content on cards (`SolidCard`). The Control Center, the launcher, the window switcher, menus, OSD and toasts stay glass.
-- [ ] Leave the third-party Hyprland plugins: [plan](plugins-plan.md), waiting for a decision on the glass.
+- [ ] Leave the third-party Hyprland plugins, one at a time: [plan](plugins-plan.md). The glass waits for a decision.
+  - [x] Overview in the shell, in the place of Hyprspace, with `Super + Tab` (2026-12-28).
+  - [ ] Remove Hyprspace, once the overview has been used for a while.
+  - [ ] The overview follows the fingers 1:1, with the gestures of our own plugin; the shell side (`track`, `commit`, `cancel`) is ready.
   - [ ] Try by hand: right click, long press and the Menu key on the pieces of the Control Center, the density slider, tablet mode, a second monitor, the battery with the glass in Settings.

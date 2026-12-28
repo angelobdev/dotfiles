@@ -13,6 +13,7 @@ singleton NetworkInfo 1.0 NetworkInfo.qml
 singleton Apps 1.0 Apps.qml
 singleton DesktopFiles 1.0 DesktopFiles.qml
 singleton Dock 1.0 Dock.qml
+singleton Overview 1.0 Overview.qml
 singleton Glass 1.0 Glass.qml
 singleton Theming 1.0 Theming.qml
 singleton BarStyle 1.0 BarStyle.qml

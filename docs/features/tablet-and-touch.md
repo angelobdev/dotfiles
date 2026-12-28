@@ -13,7 +13,7 @@ The desktop is built for a 2-in-1: fold the laptop and the shell follows, with l
 | Three fingers down | Control Center |
 | Three-finger long press | Assist button: show / hide |
 | Four fingers left / right | Move the active window to the previous / next workspace (it follows) |
-| Four fingers up | Hyprspace overview |
+| Four fingers up | [Overview](../guide/interface.md#overview) |
 | Four fingers down | Notifications |
 | Two-finger long press, then drag | Move the window (as `Super` and the mouse) |
 | Long press on window border | Resize |

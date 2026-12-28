@@ -23,4 +23,8 @@ QtObject {
     }
     function refreshMonitors() {
     }
+    function refreshWorkspaces() {
+    }
+    function refreshToplevels() {
+    }
 }

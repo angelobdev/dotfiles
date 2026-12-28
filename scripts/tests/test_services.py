@@ -16,7 +16,7 @@ DESKTOP = Path(os.environ.get('DESKTOP_QML') or HERE.parents[1] / 'quickshell/.c
 RUNNER = next((path for path in map(Path, ('/usr/lib64/qt6/bin/qmltestrunner', '/usr/lib/qt6/bin/qmltestrunner')) if path.exists()), None)
 # Those with tests. The others they name are stand-ins in services/desktop/services.
 SERVICES = ('Agent', 'Battery', 'Brightness', 'Calendar', 'Dock', 'GlobalMenu', 'HyprSettings', 'Keyboard', 'LauncherSearch',
-            'Notices', 'Osd', 'Privacy', 'Radio', 'Tablet', 'Updates', 'Weather')
+            'Notices', 'Osd', 'Overview', 'Privacy', 'Radio', 'Tablet', 'Updates', 'Weather')
 IMPORT = re.compile(r'^\s*(?:import\s+|\.import\s+)"([^"]+\.js)"\s+as\s+(\w+)', re.MULTILINE)
 COMMENT = re.compile(r'^\s*//.*$', re.MULTILINE)
 

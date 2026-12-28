@@ -86,12 +86,9 @@ for _, fingers in ipairs({ 3, 4 }) do
         fingers = fingers,
         direction = "up",
         action = function()
-            -- nil until the plugins are loaded, or without them.
-            local overview = (hl.plugin or {}).overview
-            if overview then
-                hl.exec_cmd(shell .. " overview")
-                overview.open()
-            end
+            -- Recognised, then played: a gesture that follows the fingers would send "track VALUE" as they move and
+            -- "commit" or "cancel" when they leave (services/Overview.qml), which hl.gesture cannot do.
+            hl.dispatch(hl.dsp.event("desktop-overview open"))
         end
     })
     hl.gesture({

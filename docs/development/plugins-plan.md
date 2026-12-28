@@ -2,7 +2,7 @@
 
 [← Roadmap](roadmap.md)
 
-A plan, not a decision: nothing here is implemented. Numbers are from the pinned revisions on 2026-12-28 (Hyprland 0.57.2, Quickshell 0.3.2).
+Step 1 is written (2026-12-28) and Hyprspace stays installed until it has been used for a while; the rest is a plan, to be taken one plugin at a time. Numbers are from the pinned revisions on 2026-12-28 (Hyprland 0.57.2, Quickshell 0.3.2).
 
 ## Why
 
@@ -28,10 +28,10 @@ A plan, not a decision: nothing here is implemented. Numbers are from the pinned
 
 Move to Quickshell what a client can do, and put the rest in one small plugin of our own, `desktop-hypr`, kept in this repository. It has only the events and decorations Hyprland exposes, without function hooks where possible.
 
-1. **Overview in Quickshell.** `WindowSwitcher.qml` already draws windows of every workspace with `ScreencopyView`. The overview adds the workspaces, drag between them, a new one at the end. It takes the place of Hyprspace in the corner of the bar, the touchpad and touchscreen gestures and the assist button; `bar_visibility.py`, which exists because Hyprspace hides the bar, may go too. Done when: open and close at 120 Hz, two monitors, bar and dock never flicker.
+1. **Overview in Quickshell.** Done, except for the removal: `services/Overview.qml` and `overview/`, in the place of Hyprspace everywhere it was opened, plus `Super + Tab` ([guide](../guide/interface.md#overview)). 120 Hz and about 40 ms before it moves, on the built-in display. Still to see: two monitors, a finger on the screen. Then `plugins.hyprspace`, its pin, `desktop_overview` and `bar_visibility.py` (it exists because Hyprspace hides the bar) go.
 2. **Screenshots in Quickshell.** Freeze each monitor in a still `ScreencopyView`, select an area, a window or a monitor, then edit: arrow, box, text, highlight, pixelate. Save, copy, notify as now. Done when: native pixels at scale 1.667 and across monitors of different scale. Recording already uses wf-recorder.
 3. **`desktop-hypr`, title bars and minimize.** From hyprbars (BSD-3, notice kept): our two patches become plain code, and what we do not use goes.
-4. **`desktop-hypr`, touch.** From hyprgrass (BSD-3): swipes, pinches, long presses, held touches and one finger as pointer, the ones bound in `plugins.lua`. The riskiest step to test, since it needs hands on the screen.
+4. **`desktop-hypr`, touch.** From hyprgrass (BSD-3): swipes, pinches, long presses, held touches and one finger as pointer, the ones bound in `plugins.lua`. The riskiest step to test, since it needs hands on the screen. **The overview must follow the fingers 1:1**, on the touchscreen and on the touchpad: `hl.gesture` calls its function once, when the swipe is recognised, so the plugin reads the swipe itself and sends `desktop-overview track VALUE` (0 to 1) as it moves, then `commit` or `cancel` by how far and how fast it was let go. The shell already takes them; what is missing is the speed at release, to carry into the animation.
 5. **Glass.** To choose, after a prototype of each:
    - **A. Our own renderer in `desktop-hypr`**, only the liquid look: blur, edge refraction, density. Same picture as now, live, on windows too. It is the largest part to write and to keep up with Hyprland, and needs at least a hook or a pass element of the renderer.
    - **B. Shell only.** Hyprland's native blur behind everything, and for what opens for a moment (launcher, Control Center) a still of the screen taken just before, bent by `lens.frag`, which already does this inside Settings. No hook, but the dock, menus and windows lose refraction, and a video behind stays still.
@@ -41,6 +41,6 @@ Each step ships alone, keeps the old plugin installable until the new part has b
 
 ## To measure first
 
-- Step 1: GPU time and memory with ten live previews; previews refreshed only on change are the fallback.
+- Step 1: battery cost of the live previews with many windows (three cost about 6% of a core in the shell and little more in Hyprland).
 - Step 2: whether `ScreencopyView` keeps HDR content acceptable, and its first frame time.
 - Step 5 B: the delay a capture adds before the launcher opens.

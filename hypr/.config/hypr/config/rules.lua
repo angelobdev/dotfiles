@@ -150,7 +150,7 @@ hl.layer_rule({
 hl.layer_rule({
     name = "desktop-shell-motion",
     match = {
-        namespace = "^desktop-(dock|overlay|panel|osd|notifications|osk)$"
+        namespace = "^desktop-(dock|overlay|overview|panel|osd|notifications|osk)$"
     },
     no_anim = true,
 })

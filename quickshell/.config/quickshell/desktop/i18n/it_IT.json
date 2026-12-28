@@ -404,7 +404,8 @@
     "toggleBar": "Mostra o nascondi la barra",
     "workspaceLayout": "Layout del workspace",
     "showDesktop": "Mostra la scrivania",
-    "appWindows": "Finestre dell’app"
+    "appWindows": "Finestre dell’app",
+    "overview": "Panoramica"
   },
   "bluetooth": {
     "authorizeService": "Consentire al dispositivo di utilizzare il servizio richiesto?",
@@ -585,7 +586,8 @@
       "fullscreenDesktop": "Desktop a schermo intero",
       "close": "Chiudi la finestra",
       "showDesktop": "Mostra la scrivania",
-      "appWindows": "Finestre dell’app"
+      "appWindows": "Finestre dell’app",
+      "overview": "Panoramica"
     },
     "tools": {
       "title": "Strumenti",
@@ -2291,5 +2293,10 @@
       "move": "Impossibile spostare “%1”: %2",
       "trash": "Impossibile spostare “%1” nel cestino: %2"
     }
+  },
+  "overview": {
+    "closeWindow": "Chiudi %1",
+    "empty": "Nessuna finestra aperta in questo workspace",
+    "newDesktop": "Nuovo workspace"
   }
 }

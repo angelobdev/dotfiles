@@ -4,6 +4,17 @@ import Quickshell
 
 QtObject {
     property string panel: ""
+    property var memory: ({})
+    signal launcherTyped(string text)
+    function recall(key, fallback) {
+        return memory[key] ?? fallback;
+    }
+    function remember(key, value) {
+        memory[key] = value;
+    }
+    function close() {
+        panel = "";
+    }
     function open(name) {
         panel = name;
     }

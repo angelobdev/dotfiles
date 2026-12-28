@@ -1684,3 +1684,14 @@ Asked by the user: retake every README picture, checking what each one showed, a
 
 - In the live session, a picture of each panel in Glass: network, Bluetooth, sound, radio, hints, notifications, battery, calendar, clipboard, emoji, power menu, updates, agents, recording, displays, reminders, global menu, the wallpaper picker, the two switchers, What's new with its notes, the share picker and the bar gallery. Six of them in Glass Light and five in Nord as well.
 - Not seen: the Bluetooth pairing prompt (no device asked for one), the inner views (details of a network, the question to clear the notifications, the time zone search), the radio with video, tablet mode. Scrolling under the header, and the header buttons, were not tried by hand.
+
+## Overview in the shell (2026-12-28)
+
+On the built-in display (2880x1800, scale 1.667, 120 Hz), in the live session, with a virtual keyboard and mouse (uinput) and three to eight test windows, tiled, floating and fullscreen:
+
+- Opening: the first movement 34 to 45 ms after the request, then 8 ms per frame, with at most one frame of 17 ms. With the wallpaper read at every opening it was 165 to 200 ms, so it stays decoded.
+- Open and still, three live windows: 6.6% of a core in the shell (0.5% closed), 6.2% in Hyprland (about 4% closed).
+- `Super + Tab`, arrows and Enter, Esc, a number, typing (`calc` reaches the launcher whole), a click on a window (focused) and on a workspace, "+", a window dragged onto another workspace, `desktop-shell switcher app` to close, `track` held at 0.45 and then `commit`; the close button; the top-left corner, visited four times: open, closed, open, closed.
+- Fixed on the way: windows used less recently were behind the wallpaper (negative z); after a drag the windows left lost their picture, as Hyprland ends the recording of a window that changes size.
+
+Not tried: two monitors, touchpad and touchscreen gestures, the assist button, tablet mode, a light theme, a moving wallpaper, frame times with more than three windows, the battery cost.

@@ -213,8 +213,13 @@ case "${1:-start}" in
         exit 2
         ;;
     overview)
-        # The overview is opening: the shell watches the bars closely for a while.
-        exec qs ipc -p "$config" call desktop overview
+        # The desktops and their windows. track VALUE (0 to 1) holds it part of the way, commit or cancel lets go.
+        case "${2:-toggle}" in
+            open|close|toggle|commit|cancel) exec qs ipc -p "$config" call desktop overview "${2:-toggle}" "" ;;
+            track) [[ ${3:-} =~ ^(0|1)?(\.[0-9]+)?$ && -n ${3:-} ]] && exec qs ipc -p "$config" call desktop overview track "$3" ;;
+        esac
+        echo 'Usage: desktop-shell overview [open|close|toggle|track 0-1|commit|cancel]' >&2
+        exit 2
         ;;
     zoom)
         # Screen zoom around the pointer, with an OSD.
@@ -305,5 +310,5 @@ case "${1:-start}" in
         [[ -z ${2:-} || $2 =~ ^[A-Za-z0-9_-]+(\.[A-Za-z0-9_-]+)*$ ]] || { echo 'Usage: desktop-shell commands [ID]' >&2; exit 2; }
         exec qs ipc -p "$config" call desktop commands "${2:-}"
         ;;
-    *) echo 'Usage: desktop-shell {start|stop|supervise|restart [theming TAB]|status|toggle PANEL|commands [ID]|switcher ACTION|focus ACTION|zoom ACTION|overview|media ACTION|dock ACTION|keep-awake ACTION|dnd ACTION|tablet ACTION|rotation-lock ACTION|night-shift ACTION|assist ACTION|keyboard ACTION|bar ACTION|osd ICON TITLE|remind WHEN TEXT|window-menu|desktop-menu}' >&2; exit 2 ;;
+    *) echo 'Usage: desktop-shell {start|stop|supervise|restart [theming TAB]|status|toggle PANEL|commands [ID]|switcher ACTION|focus ACTION|zoom ACTION|overview [ACTION]|media ACTION|dock ACTION|keep-awake ACTION|dnd ACTION|tablet ACTION|rotation-lock ACTION|night-shift ACTION|assist ACTION|keyboard ACTION|bar ACTION|osd ICON TITLE|remind WHEN TEXT|window-menu|desktop-menu}' >&2; exit 2 ;;
 esac

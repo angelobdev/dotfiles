@@ -404,7 +404,8 @@
     "toggleBar": "Show or hide the bar",
     "workspaceLayout": "Workspace layout",
     "showDesktop": "Show desktop",
-    "appWindows": "App windows"
+    "appWindows": "App windows",
+    "overview": "Overview"
   },
   "bluetooth": {
     "authorizeService": "Allow the device to use the requested service?",
@@ -585,7 +586,8 @@
       "fullscreenDesktop": "Full-screen desktop",
       "close": "Close window",
       "showDesktop": "Show desktop",
-      "appWindows": "App windows"
+      "appWindows": "App windows",
+      "overview": "Overview"
     },
     "tools": {
       "title": "Tools",
@@ -2291,5 +2293,10 @@
       "move": "“%1” could not be moved: %2",
       "trash": "“%1” could not be moved to the trash: %2"
     }
+  },
+  "overview": {
+    "closeWindow": "Close %1",
+    "empty": "No open windows on this workspace",
+    "newDesktop": "New workspace"
   }
 }

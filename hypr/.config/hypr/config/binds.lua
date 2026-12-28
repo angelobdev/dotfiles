@@ -65,6 +65,11 @@ bind("ALT + SHIFT + Tab", function()
     hl.dispatch(hl.dsp.submap("switcher"))
 end, "Switch windows backwards")
 
+-- The desktops and the windows of the current one (services/Overview.qml), as a custom event: no process started.
+bind("SUPER + Tab", function()
+    hl.dispatch(hl.dsp.event("desktop-overview toggle"))
+end, "Overview")
+
 -- Applications
 -- The apps chosen in Settings → Apps (desktop-app, apps.py): kitty, Firefox, 1Password Quick Access and Files by default.
 bind("SUPER + Return", hl.dsp.exec_cmd(util.bin("desktop-app") .. " terminal"), "Terminal")

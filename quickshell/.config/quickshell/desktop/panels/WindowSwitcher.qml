@@ -59,10 +59,10 @@ PanelWindow {
         return true;
     }
     function request(action) {
-        // Three fingers down: out of the overview (it hides the bars), else the windows of the app.
+        // Three fingers down: out of the overview, else the windows of the app.
         if (action === "app") {
-            if (BarVisibility.hiddenMonitors.length > 0) {
-                Quickshell.execDetached(["hyprctl", "eval", "if hl.plugin.overview then hl.plugin.overview.close() end"]);
+            if (Overview.open) {
+                Overview.request("close");
                 return true;
             }
             return toggleApp();

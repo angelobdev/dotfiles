@@ -24,7 +24,8 @@ if plugins.overview then
 end
 
 if plugins.overview then
-    -- Called with `hyprctl eval` by the corner of a bar: the overview of that monitor.
+    -- Nothing calls it: the shell has its own overview (services/Overview.qml). To compare the two while the plugin is
+    -- still installed: hyprctl eval 'desktop_overview("eDP-1")'.
     function desktop_overview(monitor)
         hl.dispatch(hl.dsp.focus({ monitor = monitor }))
         plugins.overview.toggle()
@@ -98,12 +99,9 @@ if plugins.hyprgrass then
     swipe(4, "left", hl.dsp.window.move({ workspace = "r-1" }))
     swipe(4, "right", hl.dsp.window.move({ workspace = "r+1" }))
     swipe(4, "down", hl.dsp.exec_cmd(shell .. " toggle notifications"))
-    if plugins.overview then
-        swipe(4, "up", function()
-            hl.exec_cmd(shell .. " overview")
-            plugins.overview.toggle()
-        end)
-    end
+    swipe(4, "up", function()
+        hl.dispatch(hl.dsp.event("desktop-overview toggle"))
+    end)
 end
 
 if plugins.hyprglass then

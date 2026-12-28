@@ -16,6 +16,7 @@ import "panels"
 import "controlcenter"
 import "notifications"
 import "osk"
+import "overview"
 import "session"
 import "osd"
 import "services"
@@ -29,6 +30,7 @@ ShellRoot {
     property var bluetoothAgent: BluetoothAgent
     property var dynamicTheme: DynamicTheme
     property var tablet: Tablet
+    property var overview: Overview
     property var nightShift: NightShift
     // Runs (the registrar, the reader) while the global menu is on a bar, and asks for its apps when it is added.
     property var globalMenu: GlobalMenu
@@ -73,12 +75,9 @@ ShellRoot {
         function rotationLock(action: string): bool {
             return Tablet.requestLock(action);
         }
-        // The overview is opening (the four-finger swipe in plugins.lua): watch the bars closely for a while.
-        function overview(): void {
-            BarVisibility.wake();
-            // The overview takes the place of App Exposé.
-            if (windowSwitcher.ofApp)
-                windowSwitcher.close();
+        // The overview: open, close, toggle, or held by the fingers: track (0 to 1), then commit or cancel.
+        function overview(action: string, value: string): bool {
+            return Overview.request(action, value);
         }
         // The bar layout: edit (on the focused monitor, until Done), done, cancel, reset; and hide, show, toggle
         // (desktop-shell bar).
@@ -323,6 +322,10 @@ ShellRoot {
             WallpaperVideo {
                 screen: scope.modelData
             }
+            OverviewWindow {
+                screen: scope.modelData
+                screenName: scope.modelData.name
+            }
             ScreenCorners {
                 screen: scope.modelData
             }
@@ -443,6 +446,14 @@ ShellRoot {
     }
     WindowSwitcher {
         id: windowSwitcher
+    }
+    // The overview takes the place of the switcher and of App Exposé.
+    Connections {
+        target: Overview
+        function onShownChanged() {
+            if (Overview.shown && windowSwitcher.open)
+                windowSwitcher.close();
+        }
     }
     NotificationPopups {
         id: popupWindow

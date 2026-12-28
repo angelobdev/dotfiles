@@ -37,6 +37,7 @@ NetworkManager, BlueZ, PipeWire/WirePlumber, UPower, Polkit, and power-profiles-
 | `Super + Alt + Enter` / `Super + Alt + Shift + F` | Terminal / Files in the folder of the focused terminal (its shell's working directory); elsewhere, as the keys above |
 | Settings → Apps | The browser, password manager and file manager keys bring the app forward when a window of it is open (the most recently used), and open it otherwise. The app each of the four keys opens: one of the installed apps of its kind, the default, or a command typed by hand; read at every press, so a change applies at once. The browser and the file manager are also what other apps open links and folders with (`xdg-open`), and **Open files** chooses the apps for text, images, PDF, video, music and mail the same way: each list holds the installed apps that declare those files, and a choice is written to `~/.config/mimeapps.list`. Where nothing was chosen there, each login sets the desktop's own: Files for folders, Loupe, Papers, Showtime and the browser chosen here (`apps.py defaults`); a default chosen before, by Settings or by an app, is kept |
 | `Alt + Tab` / `Alt + Shift + Tab` | Window switcher: thumbnails of the windows from the most recently used, on the focused monitor; Tab, Shift + Tab or the arrows move, releasing the left `Alt` (or `Return`) focuses the selected one and moves the pointer onto it, `Esc`, any other key or a click outside cancels, a click on a thumbnail picks it. Windows on special workspaces (the assistant console) are left out, minimized ones excepted: choosing one restores it |
+| `Super + Tab` | [Overview](#overview): the workspaces along the top, the windows of this one side by side; again closes it |
 | `Super + C` / `Copilot` | AI assistant: the drop-down console with the primary coding agent (Settings → Assistant; Claude Code: hold `Space` to dictate); a click or tap outside closes it |
 | `Super + A` | [Shelf](#shelf): the windows you put there, over any workspace; again, a click or tap outside or a workspace change hides it |
 | `Super + Shift + A` | Move the active window onto the shelf, or back out |
@@ -108,7 +109,7 @@ Those of macOS, with three or four fingers alike (`input.lua`):
 | Gesture | Action |
 | --- | --- |
 | Three or four fingers left / right | Next / previous workspace, following the fingers |
-| Three or four fingers up | The overview of the workspaces (Mission Control) |
+| Three or four fingers up | The [overview](#overview): the workspaces and the windows of this one (Mission Control) |
 | Three or four fingers down | The windows of the active app (App Exposé), from every workspace, minimized ones too; while the overview is open, out of it |
 | Thumb and three fingers together | The apps, in the launcher |
 | Thumb and three fingers apart | [Show desktop](#desktop-icons); again brings the windows back |
@@ -220,11 +221,22 @@ The overlay follows the pointer across monitors (`overlay_scope = "focus"`), inc
 
 Follow [Hyprland plugins](plugins.md) to enable the backend. If the plugin is not loaded, the binding shows a notification. Quickshell panel recording continues to use wf-recorder.
 
-## Hot corner
+## Overview
 
-The top-left corner of each monitor opens or closes Hyprspace: rest the pointer in the 8 px zone of the bar for 220 ms. It fires once per visit, so leave the corner to use it again, and clicks still reach the button under it. It is off in tablet mode, and with a fullscreen window over the bar it may not respond. `Esc` closes the overview. No keyboard binding opens it.
+The workspaces of the monitor in miniature along the top, with a "+" for a new one, and below them the windows of the current workspace, live and side by side, over the wallpaper. Every monitor shows its own.
 
-During the overview, the affected monitor's bar is invisible, releases its 38 px (plus the screen margin when floating or as pills), and receives no clicks. Previews exclude bars and overlays; Hyprspace adds no 200 px reserved area. Closing restores the bar and normal layout.
+It opens with `Super + Tab`, three or four fingers up on the touchpad, four fingers up on the touchscreen, the assist button, the launcher (**Overview**), `desktop-shell overview`, or the top-left corner of a monitor: rest the pointer in the 8 px zone of the bar for 220 ms. The corner fires once per visit, so leave it to use it again, clicks still reach the button under it, and it is off in tablet mode.
+
+| In the overview | |
+| --- | --- |
+| Click on a window, or the arrows and `Enter` | Goes to it |
+| Click on a workspace, or its number | Goes there (`0` is the tenth) |
+| Drag a window onto a workspace or the "+" | Moves it there |
+| The button at the corner of a window | Closes it; shown under the pointer, always in tablet mode |
+| Any letter | Opens the launcher and searches |
+| `Esc`, a click beside the windows, the corner, three or four fingers down | Closes the overview |
+
+Minimized windows are in the dock and not here. A new workspace left empty goes away, as everywhere in Hyprland. Over a moving wallpaper the overview shows its still picture.
 
 Touch gestures are in [Tablet and touch](../features/tablet-and-touch.md).
 

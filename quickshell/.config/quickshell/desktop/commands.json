@@ -30,6 +30,7 @@
   "windows.maximize": { "label": "commands.windows.maximize", "bind": "Maximize window", "icon": "fullscreen", "run": ["hyprctl", "eval", "desktop_run_bind(\"Maximize window\")"] },
   "windows.minimize": { "label": "commands.windows.minimize", "bind": "Minimize window", "icon": "window", "run": ["hyprctl", "eval", "desktop_run_bind(\"Minimize window\")"] },
   "windows.showDesktop": { "label": "commands.windows.showDesktop", "bind": "Show desktop", "icon": "monitor", "run": ["hyprctl", "eval", "desktop_run_bind(\"Show desktop\")"] },
+  "windows.overview": { "label": "commands.windows.overview", "bind": "Overview", "icon": "overview", "call": ["overview", "open", ""] },
   "windows.appWindows": { "label": "commands.windows.appWindows", "bind": "App windows", "icon": "overview", "call": ["switcher", "app"] },
   "windows.popOut": { "label": "commands.windows.popOut", "bind": "Pop window out", "icon": "pip", "run": ["hyprctl", "eval", "desktop_window_trick(\"popOut\")"] },
   "windows.transparency": { "label": "commands.windows.transparency", "bind": "Window transparency", "icon": "eye", "run": ["hyprctl", "eval", "desktop_window_trick(\"transparency\")"] },

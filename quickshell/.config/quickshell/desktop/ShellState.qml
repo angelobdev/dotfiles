@@ -11,6 +11,8 @@ Singleton {
     // The launcher, already open, is asked to show the commands (services/Commands.qml request; the category in
     // "launcher/commands").
     signal commandsRequested()
+    // Typed in the overview while the launcher it opened was not there yet to take the keys.
+    signal launcherTyped(string text)
     function requestWindowMenu() {
         windowMenuRequested(Hyprland.focusedMonitor?.name ?? "");
     }

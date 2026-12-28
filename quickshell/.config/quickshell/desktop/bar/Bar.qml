@@ -235,18 +235,19 @@ PanelWindow {
         z: 1
         width: 8
         height: 8
-        // The overview, only with its plugin's part installed.
         HoverHandler {
             id: cornerHover
-            enabled: !Tablet.active && Installed.has("plugins", "hyprspace")
+            enabled: !Tablet.active
+            onHoveredChanged: if (!hovered)
+                Overview.cornerHeld = false
         }
     }
     Timer {
         interval: 220
-        running: cornerHover.hovered
+        running: cornerHover.hovered && !Overview.cornerHeld
         onTriggered: {
-            BarVisibility.wake();
-            Quickshell.execDetached(["hyprctl", "eval", "if desktop_overview then desktop_overview(" + JSON.stringify(bar.screen.name) + ") end"]);
+            Hyprland.dispatch("hl.dsp.focus({ monitor = " + JSON.stringify(bar.screen.name) + " })");
+            Overview.request("toggle");
         }
     }
     TrayMenuWindow {

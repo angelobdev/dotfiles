@@ -38,8 +38,7 @@ Overlay {
         },
         {
             keys: I18n.tr("hints.gestures.fourUp"),
-            name: I18n.tr("hints.gestures.overview"),
-            unit: ["plugins", "hyprspace"]
+            name: I18n.tr("hints.gestures.overview")
         },
         {
             keys: I18n.tr("hints.gestures.fourDown"),

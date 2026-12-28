@@ -33,6 +33,7 @@ var bindKeys = {
     "Minimize window": "bindings.minimize",
     "Show desktop": "bindings.showDesktop",
     "App windows": "bindings.appWindows",
+    "Overview": "bindings.overview",
     "Tiled fullscreen": "bindings.tiledFullscreen",
     "Full-screen desktop": "bindings.fullscreenDesktop",
     "Show or hide the bar": "bindings.toggleBar",

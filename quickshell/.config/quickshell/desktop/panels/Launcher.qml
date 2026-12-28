@@ -146,11 +146,18 @@ Overlay {
         alt = false;
         confirmClear = false;
         showRoute(ShellState.recall("launcher/commands", ""));
-        search.clear();
+        // What was typed in the overview, which opened it (services/Overview.qml).
+        search.text = ShellState.recall("launcher/text", "");
         // A recreated panel starts with an empty field, so clear() emits no textChanged: reset the shared search too.
         ask();
         start();
         search.forceActiveFocus();
+    }
+    Connections {
+        target: ShellState
+        function onLauncherTyped(text) {
+            search.insert(search.length, text);
+        }
     }
     // What is typed goes to the search of the view: calculations and file names on the first level, names and
     // contents in Files.
@@ -187,8 +194,10 @@ Overlay {
         Commands.prepare(routeEntry);
     }
     // The request is read at every opening signal (a panel created open gets two) and dropped once it closes.
-    onOpenChanged: if (!open)
-        ShellState.remember("launcher/commands", null)
+    onOpenChanged: if (!open) {
+        ShellState.remember("launcher/commands", null);
+        ShellState.remember("launcher/text", null);
+    }
     Connections {
         target: ShellState
         function onCommandsRequested() {
