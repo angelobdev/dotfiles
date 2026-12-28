@@ -56,6 +56,7 @@
       "agentMissing": "%1 non è installato: installalo in Impostazioni → Assistente",
       "noInstall": "%1 non ha un comando di installazione: installalo tu",
       "installNeeds": "Per installare %1 serve %2",
+      "programMissing": "L’installer è terminato, ma il programma %1 non è in ~/.local/bin né nel PATH",
       "anyMissing": "Nessun agente installato: scegline uno in Impostazioni → Assistente"
     },
     "language": "italian",

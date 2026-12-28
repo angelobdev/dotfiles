@@ -4,7 +4,7 @@
   "homepage": "https://antigravity.google",
   "binary": "agy",
   "command": ["agy"],
-  "install": "curl -fsSL https://antigravity.google/cli/install.sh | bash",
+  "install": "script=$(curl -fsSL https://antigravity.google/cli/install.sh) && bash <<< \"$script\"",
   "needs": ["curl"],
   "image": "@{path}",
   "herdr": "antigravity",

@@ -56,6 +56,7 @@
       "agentMissing": "%1 is not installed: install it in Settings → Assistant",
       "noInstall": "%1 has no install command: install it yourself",
       "installNeeds": "%1 needs %2 to install",
+      "programMissing": "The installer ended, but the program %1 is not in ~/.local/bin or on the PATH",
       "anyMissing": "No coding agent is installed: choose one in Settings → Assistant"
     },
     "language": "english",

@@ -3,7 +3,7 @@
 
 Each agent is a file in ~/.local/share/desktop/agents/<id>.json (shipped) or ~/.config/desktop/agents/<id>.json
 (the user's own, which wins for the same id): its name, the program that tells it is installed (binary), the
-command the console runs, how it installs (a shell command, run in the background from Settings), what it needs for
+command the console runs, how it installs (a Bash command, run in the background from Settings), what it needs for
 that (needs), how an image path is passed at its prompt (image, with {path}), the name herdr gives it (herdr)
 and, for Claude Code, the hooks desktop-ai adds (hooks: "claude").
 
@@ -34,6 +34,12 @@ ID = re.compile(r'^[a-z0-9][a-z0-9-]{0,31}$')
 BINARY = re.compile(r'^[A-Za-z0-9._+-]{1,64}$')
 # Where agent installers put their programs, which Hyprland's exec PATH lacks.
 LOCAL_BIN = HOME / '.local/bin'
+# $1 the install command, $2 the program it installs, $3 the message when that is missing afterwards. pipefail: in
+# "curl … | bash" a failed download would count as done. 141 is a writer whose reader had enough ("yes | …"), no failure.
+INSTALL = '''bash -o pipefail -c "$1"
+status=$?
+[[ $status == 0 || $status == 141 ]] || exit "$status"
+[[ -x $(type -P -- "$2") ]] || { printf '%s\\n' "$3" >&2; exit 1; }'''
 
 
 def search_path():
@@ -142,14 +148,17 @@ def command_image(name, path):
 
 def command_install(name):
     # The installer's command for jobs.py: Settings runs it in the background, as the desktop user, and shows its
-    # output (a login link, say) there. Its PATH has the folders the agents install into.
+    # output (a login link, say) there. Its PATH has the folders the agents install into. It fails too when the program
+    # is not there at the end: Settings says "installed" for a job that ends well.
     agent = find(name)
     if not agent['install']:
         raise ValueError(tr('assistant.errors.noInstall', [agent['name']]))
     missing = [need for need in agent['needs'] if not where(need)]
     if missing:
         raise ValueError(tr('assistant.errors.installNeeds', [agent['name'], ', '.join(missing)]))
-    print(json.dumps({'name': agent['name'], 'argv': ['env', 'PATH=' + search_path(), 'sh', '-c', agent['install']]}))
+    print(json.dumps({'name': agent['name'], 'argv': [
+        'env', 'PATH=' + search_path(), 'bash', '-c', INSTALL, 'install', agent['install'], agent['binary'],
+        tr('assistant.errors.programMissing', [agent['binary']])]}))
 
 
 def main(arguments):

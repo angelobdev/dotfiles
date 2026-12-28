@@ -5,7 +5,9 @@ import io
 import json
 import os
 from pathlib import Path
+import shutil
 import stat
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -42,9 +44,9 @@ class AgentsTests(unittest.TestCase):
             self.addCleanup(patcher.stop)
         os.environ.pop('DESKTOP_AI_AGENT', None)
 
-    def install(self, binary):
+    def install(self, binary, script=''):
         program = self.bin / binary
-        program.write_text('#!/bin/sh\n', encoding='utf-8')
+        program.write_text('#!/bin/sh\n' + script, encoding='utf-8')
         program.chmod(program.stat().st_mode | stat.S_IXUSR)
         return str(program)
 
@@ -138,8 +140,74 @@ class AgentsTests(unittest.TestCase):
         self.assertEqual(value['name'], 'Claude Code')
         self.assertEqual(value['argv'][0], 'env')
         self.assertTrue(value['argv'][1].startswith('PATH=' + str(self.bin)))
-        self.assertEqual(value['argv'][2:4], ['sh', '-c'])
-        self.assertIn('https://claude.ai/install.sh', value['argv'][-1])
+        self.assertIn('https://claude.ai/install.sh', ' '.join(value['argv']))
+
+    def run_install(self, agent):
+        # As jobs.py runs it. The PATH holds the stand-ins and nothing else: no real curl or npm can answer.
+        for tool in ('env', 'bash', 'sh'):
+            if not (self.bin / tool).exists():
+                (self.bin / tool).symlink_to(shutil.which(tool, path=os.defpath))
+        argv = json.loads(self.run_command('install', agent))['argv']
+        self.assertEqual(argv[:2], ['env', f'PATH={self.bin}'])
+        result = subprocess.run([str(self.bin / 'env'), *argv[1:]], stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                                stderr=subprocess.STDOUT, text=True, cwd=self.root,
+                                env={'PATH': str(self.bin), 'HOME': str(self.root)})
+        return result.returncode, result.stdout
+
+    def declare(self, install):
+        (self.own / 'mine.json').write_text(json.dumps({'name': 'Mine', 'binary': 'mine', 'command': ['mine'],
+                                                        'install': install}), encoding='utf-8')
+
+    # What an installer does here: a program that runs, in the folder of the agents.
+    CREATE = 'printf "#!/bin/sh\\n" > "{0}" && /usr/bin/chmod +x "{0}"\n'
+
+    def test_shipped_downloads_that_work_fail_or_stop_half_way(self):
+        for agent, binary in (('claude', 'claude'), ('antigravity', 'agy')):
+            with self.subTest(agent):
+                program, half = self.bin / binary, self.root / 'half'
+                self.install('curl', 'echo "curl: (22) error 404" >&2\nexit 22\n')
+                status, output = self.run_install(agent)
+                self.assertEqual((status, program.exists()), (22, False))
+                self.assertIn('error 404', output)
+                # The connection drops after the first lines: none of them runs.
+                self.install('curl', f"echo ': > {half}'\nexit 18\n")
+                self.assertEqual(self.run_install(agent)[0], 18)
+                self.assertFalse(half.exists())
+                self.install('curl', f"/usr/bin/cat <<'END'\n{self.CREATE.format(program)}END\n")
+                self.assertEqual(self.run_install(agent), (0, ''))
+                self.assertTrue(agents.where(binary))
+
+    def test_npm_that_fails_or_installs_nothing(self):
+        self.install('npm', 'echo "npm error 404"\nexit 1\n')
+        self.assertEqual(self.run_install('codex'), (1, 'npm error 404\n'))
+        self.install('npm')
+        status, output = self.run_install('codex')
+        self.assertEqual(status, 1)
+        self.assertIn('the program codex is not in', output)
+        self.install('npm', self.CREATE.format(self.bin / 'codex'))
+        self.assertEqual(self.run_install('codex'), (0, ''))
+
+    def test_own_install_commands(self):
+        create = self.CREATE.format(self.bin / 'mine').strip()
+        self.install('curl', 'exit 22\n')
+        self.install('forever', 'while echo y; do :; done 2>/dev/null\nkill -PIPE $$\n')
+        for install, expected in (
+            ('curl https://example.invalid/install.sh | bash', 22),
+            ('true', 1),
+            (': > "$HOME/bin/mine"', 1),  # There, but it does not run.
+            ('exit 7', 7),
+            (f'{create}; curl https://example.invalid/more | bash', 22),
+            (create, 0),
+            (f'{create}; exit 0', 0),
+            (f'cd / && {create} # a comment', 0),
+            # The writer is stopped by SIGPIPE: the install went well.
+            (f'forever | {{ read -r answer; {create}; }}', 0),
+        ):
+            with self.subTest(install):
+                (self.bin / 'mine').unlink(missing_ok=True)
+                self.declare(install)
+                self.assertEqual(self.run_install('mine')[0], expected)
+
 
 if __name__ == '__main__':
     unittest.main()
