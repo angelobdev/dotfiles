@@ -284,9 +284,19 @@ ColumnLayout {
             GroupCard {
                 Layout.fillWidth: true
                 // Not an empty tile when the check found no commit subjects to list.
-                visible: Updates.behind > 0 && (Updates.commits.length > 0 || root.notes.length > 0 || Updates.repository.ahead > 0 || Updates.repository.dirty === true)
+                visible: Updates.behind > 0 && (Updates.commits.length > 0 || root.notes.length > 0 || Updates.repository.ahead > 0 || Updates.repository.dirty === true || Updates.refused !== "")
                 verticalPadding: 10
                 spacing: 6
+                Text {
+                    Layout.fillWidth: true
+                    visible: Updates.refused !== ""
+                    text: I18n.tr(Updates.refused === "verifier" ? "updates.repositoryVerifier" : "updates.repositoryUnsigned", [root.release ? Updates.repository.latest : Updates.repository.head ?? ""])
+                    color: Theme.danger
+                    font.family: Theme.font
+                    font.pixelSize: Theme.textSize(12)
+                    wrapMode: Text.Wrap
+                    textFormat: Text.PlainText
+                }
                 // What stops the fast-forward of the updates screen, as found at the check.
                 Text {
                     Layout.fillWidth: true

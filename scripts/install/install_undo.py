@@ -23,6 +23,15 @@ def every_profile(plan):
     return plan._replace(profiles=install_plan.units(plan.table))
 
 
+# The zone the installer set on Fedora up to v2.3.0, on any edition: an uninstall still takes it back.
+EARLIER_ZONE = 'FedoraWorkstation'
+
+
+def installer_zones(every):
+    zone = install_plan.setting(every, 'firewall_zone')
+    return (zone, EARLIER_ZONE) if zone else ()
+
+
 def reconstruct(plan):
     # No record: an install made before there was one. Only what the manifest names and the package history shows
     # arrived after the system was installed; values from before that the system cannot tell are left alone.
@@ -48,8 +57,9 @@ def reconstruct(plan):
     shell = install_plan.setting(every, 'login_shell')
     if shell and install_steps.login_shell() == shell:
         record['login_shell'] = '/bin/bash'
-    zone = install_plan.setting(every, 'firewall_zone')
-    if zone and install_plan.booted() and shutil.which('firewall-cmd') and install_record.default_zone_now() == zone != distro.default_zone():
+    zones = installer_zones(every)
+    if zones and install_plan.booted() and shutil.which('firewall-cmd') and install_record.default_zone_now() in zones \
+            and install_record.default_zone_now() != distro.default_zone():
         record['firewall_zone'] = distro.default_zone()
     if not base:
         record['base_unknown'] = True
@@ -281,7 +291,7 @@ def unfirewall_pending(plan):
     if not zone or not install_plan.booted() or not shutil.which('firewall-cmd'):
         return []
     now = install_record.default_zone_now()
-    return [] if now == zone or now != install_plan.setting(every_profile(plan), 'firewall_zone') else [zone]
+    return [] if now == zone or now not in installer_zones(every_profile(plan)) else [zone]
 
 
 def unfirewall_apply(plan, zones):

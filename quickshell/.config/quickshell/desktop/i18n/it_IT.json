@@ -1921,6 +1921,8 @@
     "repositoryAhead": "Questa copia ha commit propri: unisci a mano quelli nuovi, la schermata aggiornamenti fa solo fast-forward.",
     "repositoryDirty": "Questa copia ha modifiche locali: prima fai commit o stash, poi la schermata aggiornamenti può scaricare.",
     "repositoryNewer": "Questo clone ha commit più recenti del canale stabile: segue di nuovo stable dalla versione che li contiene.",
+    "repositoryUnsigned": "%1 non è firmata con una chiave di cui questo computer si fida, quindi non viene installata. Non scaricarla a mano prima di sapere perché.",
+    "repositoryVerifier": "La firma di %1 non si può controllare senza ssh-keygen: installa OpenSSH, poi controlla di nuovo.",
     "terminal": {
       "close": "Premi Invio per chiudere.",
       "failed": "Qualcosa non è andato (vedi sopra). Premi Invio per chiudere."
@@ -2234,6 +2236,7 @@
   },
   "release": {
     "errors": {
+      "trust": "Le chiavi fidate delle versioni in %1 non si possono leggere, e la versione installata non ne contiene.",
       "usage": "Uso: channel.py whats-new [--current]|seen"
     }
   },

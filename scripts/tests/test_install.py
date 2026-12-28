@@ -48,13 +48,14 @@ install_paths.UNITS = install_paths.STATE / 'units'
 install_paths.INTERFACE = install_paths.STATE / 'interface-before-theme.ini'
 
 MANIFEST = tomllib.loads((REPO / 'scripts/install/manifest.toml').read_text(encoding='utf-8'))
-PROFILE_KEYS = {'repos', 'packages', 'swaps', 'stow', 'exclude', 'login_shell', 'clones', 'firmware', 'services', 'user_services', 'disable', 'files', 'groups', 'flatpaks', 'firewall_zone', 'auth', 'notes', 'archives', 'scripts', 'default'}
+PROFILE_KEYS = {'repos', 'packages', 'swaps', 'stow', 'exclude', 'login_shell', 'clones', 'firmware', 'services', 'user_services', 'disable', 'files', 'groups', 'flatpaks', 'firewall_zone', 'firewall_replaces', 'auth', 'notes', 'archives', 'scripts', 'default'}
 TABLE = {
     'repos': {'one': {'kind': 'copr', 'name': 'a/b', 'needs': ['dnf5-plugins']}},
     'core': {'repos': ['one'], 'packages': ['a', 'b'], 'exclude': ['tour'], 'services': ['s.service'], 'user_services': ['u.service'],
              'disable': ['d.socket'], 'files': [{'path': '/etc/x', 'content': '\nx\n'}], 'groups': ['g'], 'notes': ['first'],
              'login_shell': '/usr/bin/zsh', 'clones': [{'repo': 'https://example.com/p.git', 'commit': 'c' * 40, 'path': '.local/p'}]},
-    'plugins': {'packages': ['b', 'c', 'old'], 'swaps': [['old', 'new']], 'stow': ['extra'], 'flatpaks': ['org.example.App'], 'firewall_zone': 'Zone', 'auth': ['with-fingerprint', 'custom/desktop-tablet'],
+    'plugins': {'packages': ['b', 'c', 'old'], 'swaps': [['old', 'new']], 'stow': ['extra'], 'flatpaks': ['org.example.App'], 'firewall_zone': 'Zone',
+                'firewall_replaces': ['FedoraServer'], 'auth': ['with-fingerprint', 'custom/desktop-tablet'],
                 'notes': ['second']},
 }
 
@@ -481,6 +482,14 @@ class StepTests(unittest.TestCase):
         self.assertEqual(install_steps.flatpak_pending(current), [])
         self.assertNotIn(install_paths.BOOT_SESSION, install_steps.boot_pending(current))
 
+    def test_the_firewall_zone_replaces_only_the_one_the_system_came_with(self):
+        self.system(True)
+        fedora = install_plan.flatten_parts(MANIFEST['fedora'])
+        current = install_plan.Plan(fake_distro(), '45', fedora, [], ('core', 'hardware'))
+        for now, pending in (('FedoraServer', ['public']), ('FedoraWorkstation', []), ('public', []), ('drop', []), ('mine', [])):
+            with mock.patch.object(install_record, 'default_zone_now', return_value=now):
+                self.assertEqual(install_steps.firewall_pending(current), pending, now)
+
     def test_files_lose_the_leading_newline_of_the_manifest(self):
         distro = fake_distro()
         install_steps.files_apply(plan(distro), ['/etc/x'])
@@ -701,6 +710,14 @@ class UninstallTests(unittest.TestCase):
             notes = install_run.record_notes(current)
         self.assertTrue(any('/usr/bin/fish' in note for note in notes))
         self.assertTrue(any('home' in note for note in notes))
+
+    def test_the_zone_of_an_earlier_version_goes_back_too(self):
+        self.system(False)
+        self.sandbox()
+        current = self.removal({'firewall_zone': 'FedoraServer'})
+        with mock.patch.object(install_record, 'default_zone_now', return_value='FedoraWorkstation'):
+            self.assertEqual(install_undo.unfirewall_pending(current), ['FedoraServer'])
+            self.assertFalse(any('firewall zone' in note for note in install_run.record_notes(current)))
 
     def test_a_package_installed_by_hand_keeps_what_it_needs(self):
         self.sandbox()
@@ -1200,6 +1217,9 @@ class ReconstructTests(unittest.TestCase):
         self.assertEqual(record['firewall_zone'], 'public')
         self.assertEqual(record['boot'], {'session': '', 'gdm': 'disabled', 'target': 'multi-user.target'})
         self.assertNotIn('services', record)
+
+    def test_the_zone_set_by_an_earlier_version_is_recorded(self):
+        self.assertEqual(self.reconstruct(base={'kernel.x86_64'}, installed=set(), zone='FedoraWorkstation')['firewall_zone'], 'public')
 
     def test_without_the_system_install_in_the_history_no_package_goes(self):
         record = self.reconstruct(base=set(), installed={'a', 'gdm', 'new'})

@@ -412,10 +412,18 @@ def firewall_pending(plan):
     zone = install_plan.setting(plan, 'firewall_zone')
     if not zone or not install_plan.booted() or not shutil.which('firewall-cmd'):
         return []
-    return [] if install_record.default_zone_now() == zone else [zone]
+    # Only over the zone the system came with: another one was chosen, and may be stricter. '' is a firewalld that is
+    # not running and keeps its zone to root (just installed, on Arch): apply reads it.
+    return [zone] if install_record.default_zone_now() in ('', *install_plan.merged(plan, 'firewall_replaces')) else []
 
 
 def firewall_apply(plan, zones):
+    if not install_record.default_zone_now():
+        zone = subprocess.run(('sudo', 'firewall-offline-cmd', '--get-default-zone'), stdout=subprocess.PIPE, text=True,
+                              check=True).stdout.strip()
+        if zone not in install_plan.merged(plan, 'firewall_replaces'):
+            print(f'The firewall zone is {zone}: it stays.')
+            return
     plan.distro.sudo(*install_record.set_zone_command(zones[0]))
 
 

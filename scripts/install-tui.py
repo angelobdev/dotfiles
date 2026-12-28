@@ -845,6 +845,13 @@ def git(*arguments):
     return subprocess.run(('git', '-C', str(REPO), *arguments), capture_output=True, text=True, env=environment, timeout=120)
 
 
+# Why channel.py verify() refuses the branch followed.
+REFUSED = {
+    'unsigned': 'not signed by a key this computer trusts, so it is not installed',
+    'verifier': 'its signature cannot be checked without ssh-keygen (OpenSSH): install it first',
+}
+
+
 def repository_source():
     # Only a fast-forward: a clean tree with nothing the branch it follows lacks. That branch is stable, which every
     # release moves to its tag, or the upstream for a maintainer (channel.py).
@@ -860,6 +867,8 @@ def repository_source():
     ahead = int(git('rev-list', '--count', f'{followed}..HEAD').stdout.strip() or 0)
     log = git('log', '--format=%h %s', f'HEAD..{followed}').stdout.splitlines()
     dirty = bool(git('status', '--porcelain', '--untracked-files=no').stdout.strip())
+    # Also with nothing new: the first check of a version that ships the signers' keys saves them.
+    refused = channel.verify(git, followed)[0]
     installed = channel.version(git)
     latest = channel.version(git, followed) if behind else installed
     # A release says what changed in its changelog; between releases (a maintainer on main) the commits do.
@@ -871,6 +880,10 @@ def repository_source():
     if not behind:
         summary = f'up to date with {followed}' + (f', {ahead} commits ahead' if ahead else '')
         return Source('repository', 'Repository', summary, [], note)
+    if refused:
+        summary = f'{latest if moving else followed}: {REFUSED[refused]}'
+        return Source('repository', 'Repository', summary, [], 'Do not pull it by hand before you know why: '
+                      'docs/guide/troubleshooting.md.', error=summary)
     if ahead:
         if followed != upstream:
             return Source('repository', 'Repository', f'{ahead} commits newer than {followed}: it follows stable from the release '
@@ -886,9 +899,14 @@ def update_repository():
     # The fast-forward repository_source offered, to the branch it follows; then the new version's changelog shows.
     channel = shell_helper('channel')
     upstream, remote = channel.upstream(git)
-    command = channel.update_command(channel.target(git, upstream, remote), upstream)
-    print('Running: git ' + ' '.join(command), flush=True)
-    subprocess.run(('git', '-C', str(REPO), *command), check=True)
+    followed = channel.target(git, upstream, remote)
+    # Checked again: the update timer may have fetched since the offer.
+    refused, commit = channel.verify(git, followed)
+    if refused:
+        sys.exit(f'Repository: {followed}: {REFUSED[refused]}.')
+    for command in channel.update_commands(followed, upstream, commit):
+        print('Running: git ' + ' '.join(command), flush=True)
+        subprocess.run(('git', '-C', str(REPO), *command), check=True)
 
 
 def desktop_source(plan):

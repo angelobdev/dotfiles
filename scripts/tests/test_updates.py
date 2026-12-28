@@ -136,7 +136,8 @@ class RepositoryTests(unittest.TestCase):
         (self.repo / 'scripts').mkdir()
         (self.repo / 'scripts/install-desktop.py').write_text('', encoding='utf-8')
         # Not the fwupd or the restart of the machine running the tests (a container has fwupdmgr without its daemon).
-        for patcher in (mock.patch.object(updates, 'REPO', self.repo), mock.patch('updates.tr', side_effect=lambda k, a=None: k),
+        for patcher in (mock.patch.object(updates, 'REPO', self.repo), mock.patch.object(updates.channel, 'TRUST', self.repo / 'signers.json'),
+                        mock.patch('updates.tr', side_effect=lambda k, a=None: k),
                         mock.patch.object(updates, 'firmware_listing', return_value=([], None)),
                         mock.patch.object(updates, 'restart_state', return_value={'needed': False, 'reasons': []})):
             patcher.start()
@@ -165,7 +166,7 @@ class RepositoryTests(unittest.TestCase):
         self.assertIsNone(error)
         self.assertEqual(state, {'upstream': 'origin/main', 'head': 'fedcba9', 'behind': 3, 'ahead': 0, 'dirty': False,
                                  'commits': [{'hash': 'abc1234', 'subject': 'docs: x'}, {'hash': 'def5678', 'subject': 'fix: y'}],
-                                 'version': '', 'latest': '', 'notes': []})
+                                 'version': '', 'latest': '', 'notes': [], 'refused': ''})
         self.assertIn(('fetch', '--quiet', 'origin'), [call.args for call in called.call_args_list])
 
     def test_a_clone_follows_the_stable_branch_and_its_changelog(self):

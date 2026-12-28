@@ -1921,6 +1921,8 @@
     "repositoryAhead": "This clone has commits of its own: merge the new ones by hand, the updates screen only fast-forwards.",
     "repositoryDirty": "This clone has local changes: commit or stash them first, then the updates screen can pull.",
     "repositoryNewer": "This clone has commits newer than the stable channel: it follows stable again from the release that has them.",
+    "repositoryUnsigned": "%1 is not signed by a key this computer trusts, so it is not installed. Do not pull it by hand before you know why.",
+    "repositoryVerifier": "The signature of %1 cannot be checked without ssh-keygen: install OpenSSH, then check again.",
     "terminal": {
       "close": "Press Enter to close.",
       "failed": "Something went wrong (see above). Press Enter to close."
@@ -2234,6 +2236,7 @@
   },
   "release": {
     "errors": {
+      "trust": "The trusted release keys in %1 cannot be read, and the installed version ships none.",
       "usage": "Usage: channel.py whats-new [--current]|seen"
     }
   },

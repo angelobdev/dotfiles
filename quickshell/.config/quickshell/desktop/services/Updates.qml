@@ -27,7 +27,7 @@ Singleton {
     readonly property bool restartCurrent: !!data.restart && typeof data.restart.boot === "string" && boot !== "" && data.restart.boot === boot
     readonly property var restartReasons: restartCurrent && Array.isArray(data.restart.reasons) ? data.restart.reasons.filter(reason => typeof reason === "string") : []
     readonly property bool restartNeeded: restartReasons.length > 0
-    // The repository against its upstream branch: {upstream, head, behind, ahead, dirty, commits}, or {}.
+    // The repository against its upstream branch: {upstream, head, behind, ahead, dirty, commits, refused}, or {}.
     readonly property var repository: data.repository && typeof data.repository === "object" && !Array.isArray(data.repository) ? data.repository : ({})
     readonly property int behind: Number.isInteger(repository.behind) && repository.behind > 0 ? repository.behind : 0
     readonly property var commits: Array.isArray(repository.commits) ? repository.commits.filter(commit => commit && typeof commit === "object") : []
@@ -64,8 +64,10 @@ Singleton {
     // When apply() asked, in seconds: until updates.py records that run, the file still holds the one before.
     property real requested: 0
     readonly property bool applying: applyState.running === true
+    // Why the new release may not be installed (channel.py verify): "unsigned", "verifier", or "" when it may.
+    readonly property string refused: behind > 0 && typeof repository.refused === "string" ? repository.refused : ""
     // The repository can be fast-forwarded: behind its upstream, with nothing of its own and no local changes.
-    readonly property bool pullable: behind > 0 && !(repository.ahead > 0) && repository.dirty !== true
+    readonly property bool pullable: behind > 0 && !(repository.ahead > 0) && repository.dirty !== true && refused === ""
     function apply(keys) {
         if (applying || keys.length === 0)
             return;

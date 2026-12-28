@@ -133,7 +133,7 @@ def record_notes(plan):
     if shell and install_steps.login_shell() not in (shell, install_plan.setting(every, 'login_shell')):
         notes.append(f'The login shell is now {install_steps.login_shell()}, chosen after the install: it stays.')
     zone = plan.record.get('firewall_zone')
-    if zone and install_plan.booted() and shutil.which('firewall-cmd') and install_record.default_zone_now() not in (zone, install_plan.setting(every, 'firewall_zone')):
+    if zone and install_plan.booted() and shutil.which('firewall-cmd') and install_record.default_zone_now() not in (zone, *install_undo.installer_zones(every)):
         notes.append(f'The firewall zone is now {install_record.default_zone_now()}, chosen after the install: it stays.')
     for name, packages in install_undo.repos_in_use(plan, install_undo.recorded_repos(plan)).items():
         shown = ', '.join(packages[:3]) + (f' and {len(packages) - 3} more' if len(packages) > 3 else '')

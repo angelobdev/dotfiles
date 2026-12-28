@@ -269,13 +269,18 @@ def repository_updates():
         dirty = bool(git('status', '--porcelain', '--untracked-files=no').stdout.strip())
         installed = channel.version(git)
         latest = channel.version(git, followed) if behind else installed
+        # Also with nothing new: the first check of a version that ships the signers' keys saves them.
+        refused = channel.verify(git, followed)[0]
         notes = channel.between(channel.changelog_at(git, followed), installed, latest) if latest != installed else []
     except (OSError, subprocess.SubprocessError, ValueError) as error:
         return None, tr('updates.errors.git', [str(error)])
     commits = [{'hash': fields[0], 'subject': fields[1]} for fields in (line.split('\t', 1) for line in log.splitlines())
                if len(fields) == 2 and fields[0]]
-    return {'upstream': followed, 'head': head, 'behind': behind, 'ahead': ahead, 'dirty': dirty, 'commits': commits,
-            'version': installed, 'latest': latest, 'notes': notes}, None
+    # What is refused does not get to describe itself in the panel.
+    refused = refused if behind else ''
+    return {'upstream': followed, 'head': head, 'behind': behind, 'ahead': ahead, 'dirty': dirty,
+            'commits': [] if refused else commits, 'version': installed, 'latest': latest, 'notes': [] if refused else notes,
+            'refused': refused}, None
 
 
 def run(command, timeout):

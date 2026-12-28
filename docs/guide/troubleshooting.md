@@ -24,6 +24,8 @@ journalctl --user -b -t desktop-shell   # the shell's supervisor and the lock
 
 **The installer stops on a full disk.** Fedora Server's guided partitioning gives `/` only 15 GiB on LVM. Grow it with the command the installer printed, `sudo lvextend -r -l +100%FREE /dev/mapper/<root volume>`, then run `./scripts/install-desktop.py apply` (or `./scripts/install-tui.py`) again: it picks up where it stopped.
 
+**The updates panel says a release is not signed by a trusted key.** The release does not carry a signature by a key this computer has trusted so far, so it stays at the installed version. Do not pull it by hand: look at [the releases](https://github.com/angelobdev/dotfiles/releases) for word of it, or open an issue. A fork that follows its own branch sets `git config desktop.maintainer true` in the clone. How the keys work, and what to do when they were replaced, is in [Releasing](../development/releasing.md#signing-releases).
+
 **The desktop comes back bare after a crash.** `start-hyprland` restarts Hyprland with `--safe-mode`: no user config, no plugins, no shell. Save anything open and log in again. Reports are in `~/.cache/hyprland/` and `coredumpctl list`.
 
 **The bar disappears for a moment.** The shell stopped and its supervisor (`desktop-shell supervise`) started it again within a few seconds. Quickshell's own crash handler is off (`QS_DISABLE_CRASH_HANDLER`): it relaunched the shell by itself, racing the supervisor and `desktop-shell restart` for the polkit agent and the notification server, and opened a report window. `coredumpctl list quickshell` keeps the crashes, `journalctl --user -b -t desktop-shell` the restarts.

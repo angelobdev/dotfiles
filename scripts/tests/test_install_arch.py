@@ -43,7 +43,8 @@ install_paths.INTERFACE = install_paths.STATE / 'interface-before-theme.ini'
 
 MANIFEST = tomllib.loads((REPO / 'scripts/install/manifest.toml').read_text(encoding='utf-8'))
 PROFILE_KEYS = {'repos', 'packages', 'services', 'user_services', 'disable', 'files', 'groups', 'stow', 'flatpaks',
-                'login_shell', 'clones', 'firmware', 'aur', 'notes', 'archives', 'scripts', 'default', 'firewall_zone'}
+                'login_shell', 'clones', 'firmware', 'aur', 'notes', 'archives', 'scripts', 'default', 'firewall_zone',
+                'firewall_replaces'}
 # The default pacman.conf of Arch, around its repositories.
 PACMAN_CONF = '''[options]
 HoldPkg     = pacman glibc
@@ -189,6 +190,24 @@ class ManifestTests(unittest.TestCase):
         # Arch enables none: firewalld with a zone that denies what comes in.
         hardware = self.arch['hardware']
         self.assertEqual((hardware['firewall_zone'], hardware['services']), ('home', ['firewalld.service']))
+        current = install_plan.Plan(mock.Mock(), 'rolling', self.arch, [], ('hardware',))
+        for now, pending in (('public', ['home']), ('home', []), ('drop', [])):
+            with mock.patch.object(install_plan, 'booted', return_value=True), mock.patch('shutil.which', return_value='/usr/bin/firewall-cmd'), \
+                    mock.patch.object(install_record, 'default_zone_now', return_value=now):
+                self.assertEqual(install_steps.firewall_pending(current), pending, now)
+
+    def test_the_zone_only_root_can_read_is_read_before_it_changes(self):
+        # Just installed, firewalld is not running and /etc/firewalld is closed to users.
+        for now, changed in (('public', True), ('drop', False)):
+            current = install_plan.Plan(mock.Mock(), 'rolling', self.arch, [], ('hardware',))
+            answer = mock.Mock(stdout=now + '\n')
+            with mock.patch.object(install_plan, 'booted', return_value=True), mock.patch('shutil.which', return_value='/usr/bin/firewall-cmd'), \
+                    mock.patch.object(install_record, 'default_zone_now', return_value=''), mock.patch('builtins.print'), \
+                    mock.patch.object(install_record, 'firewall_running', return_value=False), \
+                    mock.patch('subprocess.run', return_value=answer):
+                self.assertEqual(install_steps.firewall_pending(current), ['home'])
+                install_steps.firewall_apply(current, ['home'])
+            self.assertEqual(current.distro.sudo.called, changed, now)
 
     def test_aur_packages_are_pinned(self):
         entries = [item for profile in self.profiles.values() for item in profile.get('aur', ())]

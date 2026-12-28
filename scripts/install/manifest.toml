@@ -5,6 +5,7 @@
 # versions lists the VERSION_ID values verified; a rolling release, which has none, is 'rolling' (its BUILD_ID).
 #
 # Profile keys: repos, packages, swaps, services, user_services, disable, files, groups, stow, flatpaks, firewall_zone, auth, notes.
+# firewall_replaces: the only default zones firewall_zone takes the place of.
 # parts: [<distro>.<profile>.parts.<name>] tables with the same keys, each picked on its own as <profile>.<name>; the
 #   profile's own keys come with any of them. default: whether a part starts checked: true, false, or a detection of
 #   install-desktop.py (DETECT: intel, camera, fingerprint), true where it finds the hardware.
@@ -251,7 +252,10 @@ WantedBy=multi-user.target
 # DETECT), or always. The 2-in-1 parts are the tablet profile.
 [fedora.hardware]
 disable = ['sshd.service']
-firewall_zone = 'FedoraWorkstation'
+# Server's zone blocks mDNS, which finds the printers of the network. Any other zone stays: Workstation's own, or one
+# somebody chose, which may be stricter.
+firewall_zone = 'public'
+firewall_replaces = ['FedoraServer']
 
 # Intel: Wi-Fi and Bluetooth firmware, the GPU and its video decoding (the RPM Fusion driver, as core swaps it), the
 # NPU, and the power daemons.
@@ -606,7 +610,7 @@ packages = [
     # Apps the shell and the default app shortcuts open (Settings → Apps changes those).
     'nautilus', 'gnome-calculator', 'firefox',
     # The login shell and its plugins; Powerlevel10k and zsh-autocomplete come from clones below.
-    'zsh', 'zsh-autosuggestions', 'zsh-syntax-highlighting', 'git', 'fzf', 'zoxide', 'eza', 'bat',
+    'zsh', 'zsh-autosuggestions', 'zsh-syntax-highlighting', 'git', 'openssh', 'fzf', 'zoxide', 'eza', 'bat',
     # Codecs: Arch's ffmpeg and media drivers have every one; these are the GStreamer plugins that use them (OpenH264
     # is in bad).
     'gst-plugins-bad', 'gst-plugins-ugly', 'gst-libav', 'libheif',
@@ -729,6 +733,7 @@ WantedBy=multi-user.target
 packages = ['firewalld']
 services = ['firewalld.service']
 firewall_zone = 'home'
+firewall_replaces = ['public']
 
 [arch.hardware.parts.intel]
 default = 'intel'
