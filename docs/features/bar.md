@@ -52,6 +52,8 @@ Where a menu comes from, in this order (`globalmenu_reader.py`):
 3. `com.canonical.dbusmenu` an app publishes itself (Qt).
 4. The accessibility tree (AT-SPI): the menu bar of the window as a screen reader sees it, which covers Firefox and its family, Qt and GTK 3 apps on Wayland. While the widget is on a bar the reader keeps accessibility on for the session, registered as a screen reader is; **an app already open before shows its menu once it is restarted**. Firefox fills a menu only once it has been open: the first time, the menu opens inside Firefox for a moment, is read and closed again (two Escapes sent to its window), and its entries show on the bar; after that it opens at once.
 
+The menu is read when the window or its app changes. A new title alone reads it again at most once a minute (a browser or a terminal changes its title all the time), except in the first minute of a window without a menu, whose app may still be starting, and when the title did not tell the windows of one app apart (`services/GlobalMenuModel.js`).
+
 Without any of them, the generic menu. GTK 4 and libadwaita apps, terminals and Herdr have no menu bar, so they get it too.
 
 **Apps under X11.** When the widget is added the shell asks which apps to start under X11 for it: the installed Electron apps, each with a switch. **Apply** changes their launchers (`electron.py`, `--ozone-platform=x11` in place of the Wayland flags); an app already open keeps running as it is until it is restarted. Under X11 an app loses a few Wayland features (in tablet mode the on-screen keyboard no longer opens by itself in it) and stays sharp, as XWayland renders at full resolution with the DPI of the monitor's scale.
@@ -103,4 +105,4 @@ The style is a theme preference (`desktop-theme bar-style shade|floating|pills|t
 - `bar/BarLayoutModel.js`: the sections, the presets, moving and centring (tested by `scripts/tests/tst_bar_layout.qml`).
 - `services/BarLayout.qml`: the saved layout, the draft while editing, the custom events from Hyprland and `desktop-shell bar`.
 - `bar/BarGallery.qml`, `bar/BarMenuWindow.qml`: the gallery and the menus.
-- `bar/widgets/GlobalMenuWidget.qml`, `bar/GlobalMenuWindow.qml`, `services/GlobalMenu.qml`, `panels/GlobalMenuPanel.qml`, `shell/.local/libexec/desktop/globalmenu.py` and `globalmenu_reader.py` (tested by `scripts/tests/test_globalmenu.py`) and `desktop-globalmenu.service`: the global menu.
+- `bar/widgets/GlobalMenuWidget.qml`, `bar/GlobalMenuWindow.qml`, `services/GlobalMenu.qml` (when a menu is read again: `services/GlobalMenuModel.js`, tested by `scripts/tests/tst_global_menu_model.qml`), `panels/GlobalMenuPanel.qml`, `shell/.local/libexec/desktop/globalmenu.py` and `globalmenu_reader.py` (tested by `scripts/tests/test_globalmenu.py`) and `desktop-globalmenu.service`: the global menu.

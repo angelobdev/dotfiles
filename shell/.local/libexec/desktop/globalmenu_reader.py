@@ -12,8 +12,9 @@ Without one the shell draws a generic menu. The cascade and the AT-SPI walk foll
 
 Protocol, one JSON object per line. In: {"cmd": "menu", "address", "pid", "xwayland", "title"}, {"cmd": "open",
 "address", "id"}, {"cmd": "click", "address", "id"}, {"cmd": "forget", "address"}. Out: {"address", "source",
-"menu": [{"id", "label"}]}, {"address", "open": id, "items": [entries]}, {"address", "changed": true} when a menu
-it read changed, {"error"}. Entry ids are strings: "d:N" (dbusmenu), "g:GROUP:MENU" and "ga:N" (GTK), "a:I/J/…" (an
+"titled", "menu": [{"id", "label"}]} (titled: the title did not settle which window of the app it is, so a new one is
+worth asking about), {"address", "open": id, "items": [entries]}, {"address", "changed": true} when a menu it read
+changed, {"error"}. Entry ids are strings: "d:N" (dbusmenu), "g:GROUP:MENU" and "ga:N" (GTK), "a:I/J/…" (an
 AT-SPI path below the menu bar).
 """
 import json
@@ -79,6 +80,7 @@ def item_label(text):
 
 class Source:
     name = ''
+    titled = False
 
     def menu(self):
         return []
@@ -415,12 +417,15 @@ class Reader:
                 continue
             if owner in wanted:
                 matches.append((xid, service, path))
-        if len(matches) > 1:
-            # Windows of one process: the one whose title is this window's.
-            for xid, service, path in matches:
-                if norm(self.x11_title(xid)) == norm(window.get('title')):
-                    return Dbusmenu(self, service, path)
-        return Dbusmenu(self, matches[0][1], matches[0][2]) if matches else None
+        if not matches:
+            return None
+        # Windows of one process: the one whose title is this window's. Alone it can still be another window, when
+        # this one has not registered yet.
+        named = [match for match in matches if norm(self.x11_title(match[0])) == norm(window.get('title'))]
+        _, service, path = (named or matches)[0]
+        source = Dbusmenu(self, service, path)
+        source.titled = len(named) != 1
+        return source
 
     def x11_title(self, xid):
         import subprocess
@@ -466,10 +471,13 @@ class Reader:
             # Two windows of one app have two frames: the one named as this window, else the longest name inside it.
             ordered = sorted(frames, key=lambda frame: (norm(frame.get_name()) != title, -len(norm(frame.get_name()))
                                                         if norm(frame.get_name()) and norm(frame.get_name()) in title else 0))
+            named = [frame for frame in frames if norm(frame.get_name()) == title]
             for frame in ordered:
                 menubar = self.find(probe, frame, 'MENU_BAR')
                 if menubar is not None and probe.kids(menubar):
-                    return Accessible(self, menubar)
+                    source = Accessible(self, menubar)
+                    source.titled = len(named) != 1 or frame is not named[0]
+                    return source
         return source
 
     def find(self, probe, node, role, depth=0, budget=None):
@@ -511,7 +519,8 @@ class Reader:
                 except Exception:  # noqa: BLE001
                     source, top = None, []
             self.windows[address] = source if top else None
-            self.emit({'address': address, 'source': source.name if source and top else 'none', 'menu': top})
+            self.emit({'address': address, 'source': source.name if source and top else 'none', 'titled': bool(top) and source.titled,
+                       'menu': top})
         elif command == 'open':
             source = self.windows.get(address)
             self.emit({'address': address, 'open': request.get('id'), 'items': source.open(str(request.get('id'))) if source else []})

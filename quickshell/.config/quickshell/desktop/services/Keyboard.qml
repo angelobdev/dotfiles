@@ -125,6 +125,7 @@ Singleton {
             ctrl = false;
             alt = false;
         } else if (!process.running) {
+            backoff.failures = 0;
             process.running = true;
         }
     }
@@ -380,9 +381,14 @@ Singleton {
         interval: 400
     }
     // The helper restarts if it exits while needed (always with automatic opening, else while shown): a dead
-    // helper would drop every key, the password on the lock screen included.
+    // helper would drop every key, the password on the lock screen included. The first tries are 2 and 4 s apart,
+    // later ones wait longer, and showing the keyboard starts over.
+    Backoff {
+        id: backoff
+        base: 1000
+    }
     Timer {
-        interval: 3000
+        interval: backoff.interval
         repeat: true
         running: (root.autoShow || root.shown) && !process.running
         onTriggered: process.running = true
@@ -426,7 +432,9 @@ Singleton {
                     console.warn("osk:", text.trim());
             }
         }
+        onStarted: backoff.started()
         onExited: {
+            backoff.ended();
             root.ready = false;
             root.inputMethod = false;
         }

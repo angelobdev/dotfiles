@@ -4,6 +4,7 @@ import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Io
 import ".."
+import "GlobalMenuModel.js" as Model
 
 // The global menu of the bar (bar/widgets/GlobalMenuWidget.qml), after Oma Top Menu: each monitor shows the menu of
 // its window (the focused window on the focused monitor; elsewhere the window last used on the workspace it shows).
@@ -18,7 +19,8 @@ Singleton {
     readonly property bool placed: Object.values(BarLayout.saved).some(ids => Array.isArray(ids) && ids.includes("globalMenu"))
     // Monitor name -> its window ({address, class, title, pid, xwayland, floating}), absent for an empty one.
     property var targets: ({})
-    // Window address -> what the reader answered: {source, menu: [{id, label}], key (class and title asked about)}.
+    // Window address -> what the reader answered, {source, titled, menu: [{id, label}]}, and what was asked
+    // about it (GlobalMenuModel.js).
     property var menus: ({})
     signal opened(string address, string id, var items)
 
@@ -152,7 +154,7 @@ Singleton {
             running = true;
         }
     }
-    // The window of each monitor, and a menu asked for each one whose app or title changed.
+    // The window of each monitor, and a menu asked for each one that needs it (GlobalMenuModel.js).
     function plan(all, monitors, active) {
         // A window on a special workspace not shown is the hidden console keeping the focus (Agent.activeWindow).
         const special = active.workspace?.name ?? "";
@@ -183,9 +185,8 @@ Singleton {
         targets = next;
         for (const name in next) {
             const window = next[name];
-            const key = window.class + "\n" + window.title;
-            if (menus[window.address]?.key !== key)
-                ask(window, key);
+            if (Model.asks(menus[window.address] ?? null, window, Date.now()))
+                ask(window);
         }
         // Windows gone: their menus too.
         const kept = {};
@@ -195,14 +196,9 @@ Singleton {
         if (Object.keys(kept).length !== Object.keys(menus).length)
             menus = kept;
     }
-    function ask(window, key) {
+    function ask(window) {
         const next = Object.assign({}, menus);
-        next[window.address] = Object.assign({}, menus[window.address] ?? {
-            source: "",
-            menu: []
-        }, {
-            key: key
-        });
+        next[window.address] = Model.asked(menus[window.address] ?? null, window, Date.now());
         menus = next;
         send({
             cmd: "menu",
@@ -213,9 +209,12 @@ Singleton {
         });
     }
 
-    Process {
+    // A reader that stops (the registrar restarted) starts again while the widget is there.
+    Watcher {
         id: reader
-        running: root.placed
+        wanted: root.placed
+        name: "globalmenu.py watch"
+        retryBase: 2000
         command: ["python3", root.helper, "watch"]
         stdinEnabled: true
         onRunningChanged: {
@@ -242,25 +241,16 @@ Singleton {
                     root.refresh();
                 } else if (Array.isArray(value.menu)) {
                     const next = Object.assign({}, root.menus);
-                    next[value.address] = {
+                    next[value.address] = Object.assign({}, root.menus[value.address], {
                         source: value.source,
-                        menu: value.menu,
-                        key: root.menus[value.address]?.key ?? ""
-                    };
+                        titled: value.titled === true,
+                        menu: value.menu
+                    });
                     root.menus = next;
                 } else if (value.open !== undefined) {
                     root.opened(value.address, String(value.open), value.items ?? []);
                 }
             }
         }
-        // A reader that stops (the registrar restarted) starts again while the widget is there.
-        onExited: if (root.placed)
-            restartTimer.restart()
-    }
-    Timer {
-        id: restartTimer
-        interval: 2000
-        onTriggered: if (root.placed && !reader.running)
-            reader.running = true
     }
 }

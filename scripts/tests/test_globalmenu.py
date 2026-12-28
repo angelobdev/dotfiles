@@ -82,6 +82,83 @@ class ReaderTests(unittest.TestCase):
         self.assertEqual(source.actions[0], ('app.new', None))
 
 
+class Node:
+    """An accessible object, as far as the reader looks at it; modules (Atspi) name the role from get_role."""
+    def __init__(self, role, name='', children=(), pid=0):
+        self.role, self.name, self.children, self.pid = role, name, list(children), pid
+
+    def get_role(self):
+        return mock.Mock(value_nick=self.role)
+
+    def get_name(self):
+        return self.name
+
+    def get_process_id(self):
+        return self.pid
+
+    def get_child_count(self):
+        return len(self.children)
+
+    def get_child_at_index(self, index):
+        return self.children[index]
+
+
+def frame(title):
+    return Node('frame', title, [Node('menu-bar', title + ' menus', [Node('menu', 'File')])])
+
+
+class TitleTests(unittest.TestCase):
+    """titled: whether a new title of the window can change which menu is the right one."""
+
+    def reader(self):
+        reader = globalmenu_reader.Reader.__new__(globalmenu_reader.Reader)
+        self.atspi = mock.Mock(Role=lambda role: role)
+        reader.modules = (self.atspi, mock.Mock(), mock.Mock(Error=RuntimeError))
+        reader.bus = mock.Mock()
+        reader.windows, reader.current = {}, ''
+        return reader
+
+    def accessible(self, title, *titles):
+        reader = self.reader()
+        self.atspi.get_desktop.return_value = Node('desktop', children=[Node('application', pid=7, children=map(frame, titles))])
+        with mock.patch.object(globalmenu_reader, 'parents', lambda pid, count=4: [pid]):
+            source = reader.accessible_menu({'pid': 7, 'title': title})
+        return source.menubar.name, source.titled
+
+    def test_accessibility(self):
+        self.assertEqual(self.accessible('Two', 'One', 'Two'), ('Two menus', False))
+        self.assertEqual(self.accessible('One', 'One'), ('One menus', False))
+        # The frame of this window is not there yet, or has another name: only another window can be found.
+        self.assertEqual(self.accessible('Two', 'One'), ('One menus', True))
+        self.assertEqual(self.accessible('Same', 'Same', 'Same'), ('Same menus', True))
+
+    def registrar(self, title, titles):
+        reader = self.reader()
+        listed = [(xid, ':1.5', f'/menu/{xid}') for xid in titles]
+        reader.bus.call_sync.side_effect = lambda *call: mock.Mock(unpack=lambda: [listed if call[3] == 'ListWindows' else 7])
+        reader.x11_title = titles.get
+        with mock.patch.object(globalmenu_reader, 'parents', lambda pid, count=4: [pid]):
+            source = reader.registrar_menu({'pid': 7, 'title': title})
+        return source and (source.path, source.titled)
+
+    def test_registrar(self):
+        self.assertEqual(self.registrar('Two', {1: 'One', 2: 'Two'}), ('/menu/2', False))
+        self.assertEqual(self.registrar('Two', {1: 'One'}), ('/menu/1', True))
+        self.assertEqual(self.registrar('Three', {1: 'One', 2: 'Two'}), ('/menu/1', True))
+        self.assertIsNone(self.registrar('One', {}))
+
+    def test_the_answer_says_it(self):
+        reader = self.reader()
+        reader.emit = mock.Mock()
+        source = mock.Mock(titled=True, menu=lambda: [{'id': 'a:0', 'label': 'File'}])
+        source.name = 'atspi'
+        for found, name, titled in ((source, 'atspi', True), (None, 'none', False)):
+            reader.source = lambda window: found
+            reader.handle({'cmd': 'menu', 'address': '0x1'})
+            answer = reader.emit.call_args.args[0]
+            self.assertEqual((answer['source'], answer['titled']), (name, titled))
+
+
 class CandidateTests(unittest.TestCase):
     def test_electron_apps_are_found_once_and_browsers_left_out(self):
         with tempfile.TemporaryDirectory() as directory:

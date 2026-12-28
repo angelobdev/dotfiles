@@ -325,30 +325,26 @@ Singleton {
         command: ["sh", "-c", "[ \"${DESKTOP_AI_CONSOLE:-}\" != kitty ] && PATH=\"$HOME/.local/bin:$PATH\" command -v herdr-core >/dev/null && PATH=\"$HOME/.local/bin:$PATH\" command -v herdr-app >/dev/null"]
         onExited: code => {
             root.herdr = code === 0;
-            if (root.herdr) {
-                events.running = true;
+            if (root.herdr)
                 lister.request();
-            }
         }
     }
-    // Each change herdr-core reports asks for the whole list again, at most every 150 ms.
-    Process {
+    // Each change herdr-core reports asks for the whole list again, at most every 150 ms. The stream ends when
+    // herdr-core restarts or updates: followed again a little later, with the list as it is by then.
+    Watcher {
         id: events
+        wanted: root.herdr
+        name: "herdr-core events"
         command: ["sh", "-c", "PATH=\"$HOME/.local/bin:$PATH\" exec herdr-core events --json"]
         stdout: SplitParser {
             onRead: line => root.takeEvent(line)
         }
-        // The stream ends when herdr-core restarts or updates: followed again a little later.
-        onExited: if (root.herdr)
-            reconnect.restart()
+        onStarted: relist.restart()
     }
-    Timer {
-        id: reconnect
-        interval: 3000
-        onTriggered: {
-            events.running = true;
-            relist.restart();
-        }
+    // The Herdr app starts herdr-core: a stream that was waiting longer after failures is tried again soon.
+    onWindowOpenChanged: if (windowOpen && events.wanted && !events.running) {
+        events.backoff.failures = 0;
+        events.retry.restart();
     }
     Timer {
         id: relist
