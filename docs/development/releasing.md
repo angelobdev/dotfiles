@@ -47,6 +47,17 @@ gh ssh-key add ~/.ssh/dotfiles-release.pub --type signing    # optional: GitHub 
 
 `publish` signs with `gpg.format=ssh` by itself, for the tag alone; `ssh-keygen` asks for the passphrase, or the agent has the key. From then on every release must be signed, and `publish` takes no `--unsigned`. Put the fingerprints (`ssh-keygen -lf ~/.ssh/dotfiles-release.pub`, and the backup's) somewhere that is not this repository, for whoever wants to check a first install.
 
+With the key in 1Password, no private key is on the disk and each signature asks for approval. `ssh-keygen` does not read the `IdentityAgent` of `~/.ssh/config`, so git signs through 1Password's own program, and takes the public key itself instead of a file:
+
+```sh
+key=$(SSH_AUTH_SOCK=~/.1password/agent.sock ssh-add -L | grep 'NAME OF THE KEY' | cut -d' ' -f1,2)
+echo "NAME namespaces=\"git\" $key" > scripts/release-signers
+git config user.signingkey "key::$key"
+git config gpg.ssh.program /opt/1Password/op-ssh-sign
+```
+
+This is how the releases of this repository are signed, by `angelobdev` (`SHA256:Ct5ozotqZDyUr4IhopJIGGql6hFk32ktthsVcNZ6EQY`), a key that also opens GitHub. Before replacing or deleting it, for whatever reason, publish a release that adds the new one ([changing the keys](#changing-the-keys)).
+
 ### What a computer checks
 
 `channel.verify()` runs at every update check and again right before the update:
