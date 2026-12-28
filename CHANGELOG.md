@@ -4,6 +4,13 @@ What changed in each release of the desktop. The desktop shows the sections of t
 
 Releases are `vMAJOR.MINOR.PATCH`: a new minor version brings new features, a patch only fixes, and a new major version changes something you may have to act on (said in its notes). How a release is made: [Releasing](docs/development/releasing.md).
 
+## v2.4.2 - 2026-12-28
+
+### Fixed
+
+- **Radio: pinning an address you had already saved could list it twice.** The pin now updates the item you have.
+- **Radio: a mistake in the `aliases` of a saved item in `radio.json` no longer stops stations from playing by name.** Aliases that are not a list are ignored.
+
 ## v2.4.1 - 2026-12-28
 
 ### Fixed
