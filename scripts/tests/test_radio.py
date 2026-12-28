@@ -269,6 +269,46 @@ class CatalogTests(Sandbox):
         self.assertEqual(data['stations'][0]['id'], 'mine')
         self.assertEqual(len(data['saved']), 1)
 
+    def test_pins_leave_what_cannot_be_played_now_in_the_file(self):
+        path, song = self.root / 'radio.json', self.root / 'disk/song.ogg'
+        away = {'id': 'song', 'title': 'Song', 'kind': 'file', 'url': str(song), 'note': 'mine'}
+        kept = [away, 'https://example.com/by-hand', {'comment': 'no url'}, None, ['x'], {'id': 7, 'url': 7}]
+        one = {'id': 'one', 'title': 'One', 'url': 'https://example.com/one'}
+        path.write_text(json.dumps({'stations': [], 'saved': [*kept[:3], one, *kept[3:]], 'more': 1}))
+
+        def run(*command):
+            with mock.patch('sys.stdout', new_callable=io.StringIO) as output:
+                self.assertEqual(radio.main(list(command)), 0)
+            return [item['id'] for item in json.loads(output.getvalue())['saved']]
+        # The panel gets what can be played; the file keeps the rest, in its place.
+        self.assertEqual(run('save', json.dumps({'id': 'two', 'url': 'https://example.com/two'})), ['two', 'one'])
+        saved = json.loads(path.read_text())['saved']
+        self.assertEqual((saved[0]['id'], saved[1:]), ('two', [*kept[:3], one, *kept[3:]]))
+        self.assertEqual(run('remove', 'https://example.com/one'), ['two'])
+        self.assertEqual(run('remove', 'two'), [])
+        # Nothing asked for: not the entries without an id either.
+        self.assertEqual(run('remove', ''), [])
+        self.assertEqual(json.loads(path.read_text()), {'stations': [], 'saved': kept, 'more': 1})
+        self.assertIsNone(radio.match_station('song'))
+        # The disk is back.
+        song.parent.mkdir()
+        song.write_bytes(b'')
+        self.assertEqual(run('list'), ['song'])
+        self.assertEqual(radio.match_station('song'), away)
+
+    def test_an_item_that_cannot_be_played_now_is_replaced_and_removed(self):
+        path = self.root / 'radio.json'
+        first, last = {'id': 'first', 'url': 'https://example.com/first'}, {'id': 'last', 'url': '/not/here/last.ogg'}
+        away = {'id': 'song', 'url': '/not/here/song.ogg'}
+        path.write_text(json.dumps({'saved': [first, away, last]}))
+        entry = radio.add_saved_item({'id': 'song', 'title': 'Song', 'url': 'https://example.com/song'})
+        self.assertEqual(json.loads(path.read_text())['saved'], [first, entry, last])
+        for identifier in (away['id'], away['url']):
+            with self.subTest(identifier=identifier):
+                path.write_text(json.dumps({'saved': [first, away, last]}))
+                self.assertTrue(radio.remove_saved_item(identifier))
+                self.assertEqual(json.loads(path.read_text())['saved'], [first, last])
+
     def test_a_file_that_cannot_be_read_is_never_written_over(self):
         path = self.root / 'radio.json'
         item = json.dumps({'title': 'Set', 'url': 'https://example.com/set'})

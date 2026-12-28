@@ -39,7 +39,7 @@ The shipped stations are in `shell/.local/share/desktop/radio/stations.json` (li
 - `kind`: `radio`, `youtube`, `playlist` or `file`, found from the URL when it is left out;
 - `url`.
 
-`~/.config/desktop/radio.json` is yours, outside the repository. Its `stations` use the same format: one with the `id` of a shipped station replaces it, any other adds to them, and a new category gets a chip after the shipped ones. Its `saved` list is what the panel pins, and the panel rewrites only that key. If the file cannot be read (a comma too many is enough), pinning and unpinning change nothing and the panel says what is wrong, until you correct it.
+`~/.config/desktop/radio.json` is yours, outside the repository. Its `stations` use the same format: one with the `id` of a shipped station replaces it, any other adds to them, and a new category gets a chip after the shipped ones. Its `saved` list is what the panel pins, and the panel rewrites only that key. A saved file whose disk is not plugged in leaves the panel, not `radio.json`: it comes back with the disk. If the file cannot be read (a comma too many is enough), pinning and unpinning change nothing and the panel says what is wrong, until you correct it.
 
 ```json
 {

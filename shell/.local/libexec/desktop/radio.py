@@ -153,10 +153,11 @@ def load_saved(path=None):
     return [item for item in items if isinstance(item, dict) and playable(str(item.get('url') or ''))] if isinstance(items, list) else []
 
 
-def save_saved(items, path=None):
+# What a pin or an unpin changes and writes back: the file as it is, not load_saved(), which leaves out what cannot be
+# played now (a file on a disk not plugged in) or is not understood. Writing that back would forget it.
+def load_config(path=None):
     target = Path(path or config_path())
-    # The rest of the file (the user's own stations) stays as it is: one that cannot be read, a comma too many in what
-    # was written by hand, is never written over.
+    # One that cannot be read, a comma too many in what was written by hand, is never written over.
     try:
         data = json.loads(target.read_text(encoding='utf-8'))
     except FileNotFoundError:
@@ -165,8 +166,12 @@ def save_saved(items, path=None):
         raise ValueError(tr('radio.errors.configUnreadable', [target, error])) from error
     if not isinstance(data, dict) or not isinstance(data.get('saved') or [], list):
         raise ValueError(tr('radio.errors.configInvalid', [target]))
-    data['saved'] = items
-    write_atomic(target, json.dumps(data, indent=2, ensure_ascii=False) + '\n')
+    data['saved'] = data.get('saved') or []
+    return data
+
+
+def save_config(data, path=None):
+    write_atomic(Path(path or config_path()), json.dumps(data, indent=2, ensure_ascii=False) + '\n')
 
 
 def add_saved_item(raw_item, path=None):
@@ -186,16 +191,17 @@ def add_saved_item(raw_item, path=None):
     if not item_id:
         slug = re.sub(r'[^a-z0-9]+', '-', title.lower()).strip('-')[:24] or 'saved'
         item_id = f'{slug}-{uuid.uuid4().hex[:6]}'
-    items = load_saved(path)
+    data = load_config(path)
+    items = data['saved']
     entry = {'id': item_id, 'title': title, 'subtitle': subtitle, 'category': category, 'kind': kind, 'url': url, 'saved': True}
     for index, existing in enumerate(items):
-        if existing.get('url') == url or existing.get('id') == item_id:
+        if isinstance(existing, dict) and (existing.get('url') == url or existing.get('id') == item_id):
             entry['id'] = existing.get('id') or item_id
             items[index] = entry
             break
     else:
         items.insert(0, entry)
-    save_saved(items, path)
+    save_config(data, path)
     return entry
 
 
@@ -228,10 +234,13 @@ def same_url(first, second):
 
 def remove_saved_item(identifier, path=None):
     target = schemed(str(identifier).strip())
-    items = load_saved(path)
-    kept = [item for item in items if str(item.get('id') or '') != target and not same_url(item.get('url'), target)]
-    save_saved(kept, path)
-    return len(kept) != len(items)
+    data = load_config(path)
+    items = data['saved']
+    # An empty target is no item: it would match every entry without an id.
+    data['saved'] = [item for item in items if not (target and isinstance(item, dict) and (
+        str(item.get('id') or '') == target or same_url(item.get('url'), target)))]
+    save_config(data, path)
+    return len(data['saved']) != len(items)
 
 
 def default_state():

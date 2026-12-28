@@ -90,4 +90,4 @@ Completed items indicate features present in the code; outstanding hardware chec
   - [ ] Signed releases: a second key kept apart from the first; an update from v2.4.0 to the release after it, on a clone that follows `stable`.
   - [ ] Try by hand: Tab through Settings and the notification center, the password prompt with a wrong password and a refused finger, Glass over bright windows, a screen reader, larger text in notifications, automatic opening of the on-screen keyboard turned on and off, several quick pins in the radio.
   - [ ] Glass Light over dark windows has the problem Glass had over bright ones (its `surface` would need about `c9`).
-  - [ ] Radio: a saved file that is away for a moment (a disk not plugged in) leaves `radio.json` at the next pin.
+  - [x] Radio: a saved file that is away for a moment (a disk not plugged in) stays in `radio.json` at the next pin (#338).
