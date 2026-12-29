@@ -318,7 +318,7 @@ class SelectionTests(unittest.TestCase):
         self.assertEqual(bundle.selected(), ('hyprglass',))
         # A version 3 record: plugins was every plugin.
         self.record({'profiles': ['core', 'plugins'], 'profiles_version': 3})
-        self.assertEqual(bundle.selected(), ('hyprglass', 'HyprCapture', 'hyprbars'))
+        self.assertEqual(bundle.selected(), ('hyprglass', 'hyprbars'))
         # A version 4 record had no title bars yet: they come with plugins, as on a new install.
         self.record({'profiles': ['core', 'plugins', 'plugins.hyprglass'], 'profiles_version': 4})
         self.assertEqual(bundle.selected(), ('hyprglass', 'hyprbars'))
@@ -328,6 +328,9 @@ class SelectionTests(unittest.TestCase):
         self.record({'profiles': ['core', 'plugins', 'plugins.hyprspace', 'plugins.hyprglass'], 'profiles_version': 5})
         self.assertEqual(bundle.recorded_profiles(), ['core', 'plugins', 'plugins.hyprglass'])
         self.assertEqual(bundle.selected(), ('hyprglass',))
+        # A version 6 record still names HyprCapture, which left after it.
+        self.record({'profiles': ['core', 'plugins', 'plugins.hyprcapture', 'plugins.hyprbars'], 'profiles_version': 6})
+        self.assertEqual(bundle.recorded_profiles(), ['core', 'plugins', 'plugins.hyprbars'])
 
     def test_a_record_from_before_the_tablet_profile_keeps_hyprgrass(self):
         # hardware held what tablet holds now.
@@ -362,7 +365,7 @@ class SelectionTests(unittest.TestCase):
         self.assertEqual(set(full) - {'repository'}, set(build.PLUGINS))
         without = tomllib.loads(bundle.manifest(bundle.selected(['core', 'plugins', *bundle.PLUGIN_PARTS])))
         self.assertEqual(set(without) - {'repository'}, set(build.PLUGINS) - {'hyprgrass'})
-        self.assertEqual(without['HyprCapture'], full['HyprCapture'])
+        self.assertEqual(without['hyprglass'], full['hyprglass'])
 
 
 class CacheTests(unittest.TestCase):

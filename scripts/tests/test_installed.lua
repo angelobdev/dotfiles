@@ -23,14 +23,14 @@ assert(os.execute("mkdir -p '" .. folder .. "/dotfiles'"))
 
 -- No file: an install from before it, so everything.
 local installed = fresh(folder)
-assert(installed("plugins.hyprcapture") and installed("anything"), "without the file every unit counts")
+assert(installed("plugins.hyprbars") and installed("anything"), "without the file every unit counts")
 
 local file = assert(io.open(folder .. "/dotfiles/units", "w"))
 file:write("core\nplugins\nplugins.hyprglass\n")
 file:close()
 installed = fresh(folder)
 assert(installed("core") and installed("plugins.hyprglass"), "a listed unit is installed")
-assert(not installed("plugins.hyprcapture"), "an unlisted unit is not")
+assert(not installed("plugins.hyprbars"), "an unlisted unit is not")
 assert(not installed("plugins.hyprs"), "only whole names count")
 
 os.execute("rm -rf '" .. folder .. "'")

@@ -1707,3 +1707,9 @@ On the built-in display (2880x1800, scale 1.667), in the live session, with a vi
 - Hyprspace: the shell and Hyprland reload without errors with the plugin still loaded; the rebuild without it happens at the next login and was not seen.
 
 Not tried: two monitors, HDR, touch, a light theme, the assistant button of the bar, reading a real QR code, a window with a hyprbars title bar (it is captured without).
+
+## HyprCapture removed (2026-12-28)
+
+- `build.py` compiles Hyprglass, hyprbars and Hyprgrass without it, in 74 seconds together; no library is missing. The build cache is 163 MB.
+- The migration was run in a folder of its own, twice: only its two paths go.
+- Not seen: the login that replaces the bundle, the installer in a fresh Fedora and Arch without the headers HyprCapture needed.

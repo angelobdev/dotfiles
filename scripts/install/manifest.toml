@@ -337,9 +337,9 @@ intel_ishtp_hid
 hid_sensor_hub
 '''
 
-# Building the Hyprland plugins: the tools and Hyprland's headers here, and each plugin as a part with what it needs
-# beyond them (scripts/hyprpm: hyprglass and hyprbars are make, HyprCapture is CMake and Qt; Hyprgrass, which tablet
-# brings, is meson). hyprland-devel stays installed: the login check reads its version.
+# Building the Hyprland plugins: the tools and Hyprland's headers here, and each plugin as a part (scripts/hyprpm:
+# hyprglass and hyprbars are make; Hyprgrass, which tablet brings, is meson). hyprland-devel stays installed: the login
+# check reads its version.
 [fedora.plugins]
 packages = [
     'hyprland-devel', 'git', 'gcc-c++', 'make', 'pkgconf-pkg-config', 'meson', 'ninja-build', 'patch', 'cpio',
@@ -349,14 +349,6 @@ packages = [
 # Liquid glass on the shell and the windows.
 [fedora.plugins.parts.hyprglass]
 default = true
-
-# Screenshots with an editor (Super + Shift + S, Print). ffmpeg-devel needs the RPM Fusion ffmpeg, which core swaps in.
-[fedora.plugins.parts.hyprcapture]
-default = true
-packages = [
-    'cmake', 'libjpeg-turbo-devel', 'qt6-qtsvg-devel', 'qt6-qtwayland-devel', 'layer-shell-qt-devel', 'openssl-devel',
-    'libicu-devel', 'pipewire-devel', 'pulseaudio-libs-devel', 'fftw-devel', 'ffmpeg-devel', 'x265-devel', 'libde265-devel',
-]
 
 # Title bars with minimize, maximize and close on floating windows that have none of their own (hyprbars, make).
 [fedora.plugins.parts.hyprbars]
@@ -802,13 +794,6 @@ packages = ['git', 'gcc', 'make', 'pkgconf', 'meson', 'ninja', 'patch', 'cpio', 
 
 [arch.plugins.parts.hyprglass]
 default = true
-
-[arch.plugins.parts.hyprcapture]
-default = true
-packages = [
-    'cmake', 'libjpeg-turbo', 'qt6-svg', 'qt6-wayland', 'layer-shell-qt', 'openssl', 'icu', 'pipewire', 'libpulse', 'fftw',
-    'ffmpeg', 'x265', 'libde265',
-]
 
 [arch.plugins.parts.hyprbars]
 default = true

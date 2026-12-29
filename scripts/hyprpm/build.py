@@ -10,7 +10,6 @@ import sys
 PLUGINS = {
     'hyprgrass': ('horriblename/hyprgrass', 'ea826d73c1c3e00e8332e11d90da10afbecdefbb', 'build/src/libhyprgrass.so'),
     'hyprglass': ('hyprnux/hyprglass', '11c0dd6a3f8ce7ecfb22471a67931244b24ce367', 'hyprglass.so'),
-    'HyprCapture': ('gfhdhytghd/HyprCapture', '654dac5b598c94a8e69d44d7c3194b9040825450', 'build/libhyprcapture.so'),
     'hyprbars': ('hyprwm/hyprland-plugins', '2e03a09a92ba8b0adcd2840a69d84ffc2174b886', 'hyprbars/hyprbars.so'),
 }
 # Local changes, applied on top of the pins above. Hyprgrass: one finger works as the pointer on clients without touch
@@ -93,38 +92,21 @@ def build(name):
             run('git', 'checkout', '--', '.', cwd=cache)
             run('git', 'apply', str(PATCHES[name]), cwd=cache)
         jobs = '2'  # Keep desktop responsiveness and memory use predictable.
-        if name in ('Hyprspace', 'hyprglass'):
+        if name == 'hyprglass':
             run('make', '-j' + jobs, cwd=cache)
         elif name == 'hyprbars':
             # One plugin of hyprwm's collection, built in its own folder.
             run('make', '-j' + jobs, cwd=cache / 'hyprbars')
-        elif name == 'hyprgrass':
+        else:
             run('meson', 'setup', 'build', '--reconfigure', cwd=cache) if (cache / 'build/build.ninja').exists() else run('meson', 'setup', 'build', cwd=cache)
             run('ninja', '-C', 'build', '-j' + jobs, cwd=cache)
-        else:
-            run('cmake', '-S', '.', '-B', 'build', '-DCMAKE_BUILD_TYPE=Release', '-DBUILD_TESTING=OFF', cwd=cache)
-            run('cmake', '--build', 'build', '--parallel', jobs, cwd=cache)
         if not (cache / artifact).is_file():
             raise RuntimeError('Build produced no artifact: ' + name)
         stamp.write_text(revision + '\n')
     prune(name, key)
     Path('out').mkdir(exist_ok=True)
     shutil.copy2(cache / artifact, Path('out') / (name + '.so'))
-    if name == 'HyprCapture':
-        # Screenshots need only the UI. Do not install or activate the optional
-        # TensorFlow/AEC microphone pipeline as a side effect of screenshots.
-        target = Path.home() / '.local/bin/hyprcapture-ui'
-        target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(cache / 'build/hyprcapture-ui', target)
-        target.chmod(0o755)
-        licenses = Path.home() / '.local/share/licenses/hyprcapture'
-        licenses.mkdir(parents=True, exist_ok=True)
-        for source in (cache / 'resources/licenses').iterdir():
-            if source.is_file():
-                shutil.copy2(source, licenses / source.name)
-        # The OpenCV it builds and links in statically.
-        shutil.copy2(cache / 'build/opencv-LICENSE', licenses / 'opencv-LICENSE')
-    elif name == 'hyprbars':
+    if name == 'hyprbars':
         # BSD-3-Clause asks for its notice with binary copies.
         licenses = Path.home() / '.local/share/licenses/hyprbars'
         licenses.mkdir(parents=True, exist_ok=True)

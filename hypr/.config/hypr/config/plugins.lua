@@ -168,20 +168,3 @@ if plugins.hyprglass then
         })
     end
 end
-
-if plugins.hyprcapture then
-    hl.config({
-        plugin = {
-            hyprcapture = {
-                default_mode = "region",
-                fullscreen_scope = "current",
-                overlay_scope = "focus",
-                allow_quick = true,
-                save = true,
-                clipboard = true,
-                notification_backend = "system",
-                save_dir = "$XDG_PICTURES_DIR/Screenshots",
-            }
-        }
-    })
-end

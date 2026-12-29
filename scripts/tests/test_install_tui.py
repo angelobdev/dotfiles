@@ -91,7 +91,7 @@ class ChoiceTests(unittest.TestCase):
         self.assertEqual(tui.command(plan(firmware='~/HP pack')), "./scripts/install-desktop.py apply --profiles core,plugins --firmware '~/HP pack'")
 
     def test_every_plugin_state_is_described(self):
-        states = {value for name, value in vars(tui.bundle).items() if name.isupper() and name not in ('FILES', 'REPOSITORY', 'VERIFIED', 'CACHE', 'STAMP', 'PACKAGING', 'PLUGINS', 'RECORD', 'PROFILE_OF', 'PROFILES_VERSION', 'UNITS_OF_V2', 'PLUGIN_PARTS')}
+        states = {value for name, value in vars(tui.bundle).items() if name.isupper() and name not in ('FILES', 'REPOSITORY', 'VERIFIED', 'CACHE', 'STAMP', 'PACKAGING', 'PLUGINS', 'RECORD', 'PROFILE_OF', 'PROFILES_VERSION', 'UNITS_OF_V2', 'PLUGIN_PARTS', 'FORMER_PARTS')}
         self.assertEqual(set(tui.PLUGIN_STATES), states)
 
     def test_finish_only_while_the_first_login_has_not(self):
@@ -246,9 +246,9 @@ class StatusTests(unittest.TestCase):
         # Without the hardware the parts detect, hardware brings only its firmware updates.
         with mock.patch.dict(install_plan.DETECT, {name: (lambda: False) for name in install_plan.DETECT}):
             with mock.patch.object(install_plan, 'touch_hardware', return_value=False):
-                self.assertEqual(tui.preselected({**FRESH, 'apps': tui.Status([], 2)}), ('core', 'hardware', 'hardware.firmware', 'plugins', 'plugins.hyprglass', 'plugins.hyprcapture', 'plugins.hyprbars'))
+                self.assertEqual(tui.preselected({**FRESH, 'apps': tui.Status([], 2)}), ('core', 'hardware', 'hardware.firmware', 'plugins', 'plugins.hyprglass', 'plugins.hyprbars'))
             with mock.patch.object(install_plan, 'touch_hardware', return_value=True):
-                self.assertEqual(tui.preselected(FRESH), ('core', 'hardware', 'hardware.firmware', 'tablet', 'plugins', 'plugins.hyprglass', 'plugins.hyprcapture', 'plugins.hyprbars'))
+                self.assertEqual(tui.preselected(FRESH), ('core', 'hardware', 'hardware.firmware', 'tablet', 'plugins', 'plugins.hyprglass', 'plugins.hyprbars'))
 
     def test_a_partial_profile_names_what_is_missing(self):
         self.assertEqual(tui.status_text(tui.Status(['a', 'b'], 5)), 'Partly installed (3/5); missing: a, b.')

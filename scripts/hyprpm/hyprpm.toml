@@ -12,12 +12,6 @@ description = "Glass blur (hyprnux/hyprglass)"
 output = "out/hyprglass.so"
 build = ["python3 build.py hyprglass"]
 
-# Match PLUGIN_INIT's name exactly; the upstream manifest uses lowercase.
-[HyprCapture]
-description = "Screenshots (gfhdhytghd/HyprCapture), without optional AEC runtime"
-output = "out/HyprCapture.so"
-build = ["python3 build.py HyprCapture"]
-
 # Title bars on floating windows that have none of their own (a local patch: hyprbars-title-bars.patch).
 [hyprbars]
 description = "Title bars (hyprwm/hyprland-plugins hyprbars)"

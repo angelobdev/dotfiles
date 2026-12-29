@@ -98,6 +98,6 @@ Completed items indicate features present in the code; outstanding hardware chec
   - [x] Overview in the shell, in the place of Hyprspace, with `Super + Tab` (2026-12-28).
   - [x] Remove Hyprspace (2026-12-28).
   - [x] Screenshots in the shell, in the place of HyprCapture (2026-12-28).
-  - [ ] Remove HyprCapture, once the screenshots have been used for a while.
+  - [x] Remove HyprCapture (2026-12-28).
   - [ ] The overview follows the fingers 1:1, with the gestures of our own plugin; the shell side (`track`, `commit`, `cancel`) is ready.
   - [ ] Try by hand: right click, long press and the Menu key on the pieces of the Control Center, the density slider, tablet mode, a second monitor, the battery with the glass in Settings.

@@ -24,13 +24,15 @@ STAMP = Path.home() / '.local/state/dotfiles/hypr-plugins.json'
 # The installer's record (install-desktop.py RECORD): its profiles say which plugins to build.
 RECORD = Path(os.environ.get('XDG_STATE_HOME') or Path.home() / '.local/state') / 'dotfiles/install.json'
 # The unit of the installer each plugin comes with: a part of plugins, and the touchscreen gestures with tablet.
-PROFILE_OF = {'hyprgrass': 'tablet', 'hyprglass': 'plugins.hyprglass',
-              'HyprCapture': 'plugins.hyprcapture', 'hyprbars': 'plugins.hyprbars'}
+PROFILE_OF = {'hyprgrass': 'tablet', 'hyprglass': 'plugins.hyprglass', 'hyprbars': 'plugins.hyprbars'}
 # Records say which profiles they name. 2: tablet left hardware. 3: profiles have parts (profile.part), herdr became
 # assistant, media radio, codecs went into core, steam-hidpi into gaming, and apps split into apps and utils. 4: the
 # plugins are parts of plugins. 5: the title bars (hyprbars) joined them. 6: Hyprspace left, the overview is the shell's.
-PROFILES_VERSION = 6
-PLUGIN_PARTS = ['plugins.hyprglass', 'plugins.hyprcapture', 'plugins.hyprbars']
+# 7: HyprCapture left, the screenshots are the shell's.
+PROFILES_VERSION = 7
+# Parts of plugins that left: a record that names them loses them.
+FORMER_PARTS = ('plugins.hyprspace', 'plugins.hyprcapture')
+PLUGIN_PARTS = ['plugins.hyprglass', 'plugins.hyprbars']
 # A version 2 profile as the units of version 3 that hold what it installed.
 UNITS_OF_V2 = {
     'hardware': ['hardware', 'hardware.intel', 'hardware.audio', 'hardware.camera', 'hardware.fingerprint', 'hardware.firmware'],
@@ -97,7 +99,7 @@ def migrate(record):
     if version == 4 and 'plugins' in units and 'plugins.hyprbars' not in units:
         last = max(units.index(unit) for unit in ['plugins', *PLUGIN_PARTS] if unit in units)
         units.insert(last + 1, 'plugins.hyprbars')
-    record['profiles'] = [unit for unit in units if unit != 'plugins.hyprspace']
+    record['profiles'] = [unit for unit in units if unit not in FORMER_PARTS]
     record['profiles_version'] = PROFILES_VERSION
     return record
 
