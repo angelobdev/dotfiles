@@ -22,8 +22,13 @@ local defaults = {
     -- The title bar of floating windows (windows.lua), the colours of a GTK header bar.
     titleBar = "rgba(292b30ff)",
     titleText = "rgba(f0f0f2ff)",
-    titleButton = "rgba(414347ff)",
+    titleBarInactive = "rgba(202226ff)",
     titleFont = "Adwaita Sans",
+    titleFontSize = 10,
+    -- The symbolic icons of its buttons, SVG files; without them the bar draws its own.
+    titleClose = "",
+    titleMaximize = "",
+    titleMinimize = "",
 }
 
 local state = require("config.util").state_home()

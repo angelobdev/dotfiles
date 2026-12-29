@@ -12,8 +12,8 @@ description = "Glass blur (hyprnux/hyprglass)"
 output = "out/hyprglass.so"
 build = ["python3 build.py hyprglass"]
 
-# Title bars on floating windows that have none of their own (a local patch: hyprbars-title-bars.patch).
-[hyprbars]
-description = "Title bars (hyprwm/hyprland-plugins hyprbars)"
-output = "out/hyprbars.so"
-build = ["python3 build.py hyprbars"]
+# Title bars on floating windows, by the application or by the desktop (ours: native/desktop-hypr).
+[desktop-hypr]
+description = "Title bars and window requests of the desktop"
+output = "out/desktop-hypr.so"
+build = ["python3 build.py desktop-hypr"]

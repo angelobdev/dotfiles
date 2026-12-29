@@ -106,7 +106,9 @@ class StatusTests(Home):
     def test_the_bundle_is_what_hyprpm_builds_from(self):
         manifest = (bundle.PACKAGING / 'hyprpm.toml').read_text()
         self.assertIn('python3 build.py', manifest)
-        self.assertEqual(set(bundle.FILES), {'build.py', 'hyprpm.toml', *(patch.name for patch in build.PATCHES.values())})
+        source = {f'desktop-hypr/{path.name}' for path in (REPO / 'native/desktop-hypr').iterdir()}
+        self.assertIn('desktop-hypr/main.cpp', source)
+        self.assertEqual(set(bundle.FILES), {'build.py', 'hyprpm.toml', *(patch.name for patch in build.PATCHES.values()), *source})
 
     def test_verify_refuses_other_builds(self):
         with mock.patch.object(bundle, 'package_version', side_effect=lambda package: '0.58.0-1.fc45.x86_64'):
@@ -318,10 +320,10 @@ class SelectionTests(unittest.TestCase):
         self.assertEqual(bundle.selected(), ('hyprglass',))
         # A version 3 record: plugins was every plugin.
         self.record({'profiles': ['core', 'plugins'], 'profiles_version': 3})
-        self.assertEqual(bundle.selected(), ('hyprglass', 'hyprbars'))
+        self.assertEqual(bundle.selected(), ('hyprglass', 'desktop-hypr'))
         # A version 4 record had no title bars yet: they come with plugins, as on a new install.
         self.record({'profiles': ['core', 'plugins', 'plugins.hyprglass'], 'profiles_version': 4})
-        self.assertEqual(bundle.selected(), ('hyprglass', 'hyprbars'))
+        self.assertEqual(bundle.selected(), ('hyprglass', 'desktop-hypr'))
         self.record({'profiles': ['core'], 'profiles_version': 4})
         self.assertEqual(bundle.selected(), ())
         # A version 5 record still names Hyprspace, which left.
@@ -330,7 +332,10 @@ class SelectionTests(unittest.TestCase):
         self.assertEqual(bundle.selected(), ('hyprglass',))
         # A version 6 record still names HyprCapture, which left after it.
         self.record({'profiles': ['core', 'plugins', 'plugins.hyprcapture', 'plugins.hyprbars'], 'profiles_version': 6})
-        self.assertEqual(bundle.recorded_profiles(), ['core', 'plugins', 'plugins.hyprbars'])
+        self.assertEqual(bundle.recorded_profiles(), ['core', 'plugins', 'plugins.desktop-hypr'])
+        # A version 7 record names hyprbars, whose place desktop-hypr took.
+        self.record({'profiles': ['core', 'plugins', 'plugins.hyprglass', 'plugins.hyprbars'], 'profiles_version': 7})
+        self.assertEqual(bundle.recorded_profiles(), ['core', 'plugins', 'plugins.hyprglass', 'plugins.desktop-hypr'])
 
     def test_a_record_from_before_the_tablet_profile_keeps_hyprgrass(self):
         # hardware held what tablet holds now.
@@ -355,7 +360,7 @@ class SelectionTests(unittest.TestCase):
 
     def test_the_full_set_keeps_its_digest(self):
         # A laptop with every plugin rebuilds nothing because of the selection.
-        old = __import__('hashlib').sha256(b''.join((bundle.PACKAGING / name).read_bytes() for name in bundle.FILES)).hexdigest()[:16]
+        old = __import__('hashlib').sha256(b''.join(path.read_bytes() for path in bundle.FILES.values())).hexdigest()[:16]
         self.assertEqual(bundle.digest(tuple(build.PLUGINS)), old)
         self.assertNotEqual(bundle.digest(bundle.selected(['core', 'plugins', *bundle.PLUGIN_PARTS])), old)
 

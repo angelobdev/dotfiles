@@ -16,6 +16,10 @@ return {
     reduceEffects = {{ preferences.reduceEffects | bool }},
     titleBar = "rgba({{ hyprland.titleBar | rgba }})",
     titleText = "rgba({{ hyprland.titleText | rgba }})",
-    titleButton = "rgba({{ hyprland.titleButton | rgba }})",
+    titleBarInactive = "rgba({{ hyprland.titleBarInactive | rgba }})",
     titleFont = {{ fonts.sans | lua }},
+    titleFontSize = {{ fonts.size }},
+    titleClose = {{ derived.titleClose | lua }},
+    titleMaximize = {{ derived.titleMaximize | lua }},
+    titleMinimize = {{ derived.titleMinimize | lua }},
 }

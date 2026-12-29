@@ -105,7 +105,12 @@ class GraphiteTests(unittest.TestCase):
         source = (REPO / 'hypr/.config/hypr/config/theme.lua').read_text(encoding='utf-8')
         defaults = dict(re.findall(r'^    (\w+) = (\S+),$', source, re.M))
         rendered = dict(re.findall(r'^    (\w+) = (\S+),$', self.out['hyprland.lua'], re.M))
-        self.assertEqual(rendered, defaults)
+        # The icons are files of this machine: none until the theme is rendered.
+        self.assertEqual({key for key, value in defaults.items() if value == '""'}, {'titleClose', 'titleMaximize', 'titleMinimize'})
+        self.assertEqual(set(rendered), set(defaults))
+        for key, value in defaults.items():
+            if value != '""':
+                self.assertEqual(rendered[key], value, key)
 
     def test_gtk_defines_every_colour(self):
         names = re.findall(r'^@define-color (\w+) #[0-9a-f]{6};$', self.out['gtk.css'], re.M)

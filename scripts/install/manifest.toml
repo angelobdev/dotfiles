@@ -338,7 +338,7 @@ hid_sensor_hub
 '''
 
 # Building the Hyprland plugins: the tools and Hyprland's headers here, and each plugin as a part (scripts/hyprpm:
-# hyprglass and hyprbars are make; Hyprgrass, which tablet brings, is meson). hyprland-devel stays installed: the login
+# hyprglass and desktop-hypr are make; Hyprgrass, which tablet brings, is meson). hyprland-devel stays installed: the login
 # check reads its version.
 [fedora.plugins]
 packages = [
@@ -350,9 +350,11 @@ packages = [
 [fedora.plugins.parts.hyprglass]
 default = true
 
-# Title bars with minimize, maximize and close on floating windows that have none of their own (hyprbars, make).
-[fedora.plugins.parts.hyprbars]
+# Title bars with minimize, maximize and close on floating windows that have none of their own (native/desktop-hypr, make),
+# and the one Qt 6 applications draw (native/qt-title-bar), which needs Qt's private headers.
+[fedora.plugins.parts.desktop-hypr]
 default = true
+packages = ['qt6-qtbase-private-devel']
 
 # Everything below is opt-in: add the profile to --profiles.
 
@@ -795,8 +797,10 @@ packages = ['git', 'gcc', 'make', 'pkgconf', 'meson', 'ninja', 'patch', 'cpio', 
 [arch.plugins.parts.hyprglass]
 default = true
 
-[arch.plugins.parts.hyprbars]
+# qt6-base has the private headers too.
+[arch.plugins.parts.desktop-hypr]
 default = true
+packages = ['qt6-base']
 
 # Everything below is opt-in: add the profile to --profiles.
 

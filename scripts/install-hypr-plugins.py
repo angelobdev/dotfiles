@@ -104,8 +104,9 @@ def main():
     source = Path.home() / '.local/share/dotfiles/hyprpm' / bundle.digest()
     if not (source / '.git').exists():
         source.mkdir(parents=True, exist_ok=True)
-        for name in bundle.FILES:
-            shutil.copy2(PACKAGING / name, source / name)
+        for name, path in bundle.FILES.items():
+            (source / name).parent.mkdir(exist_ok=True)
+            shutil.copy2(path, source / name)
         # Only the selected plugins: hyprpm builds whatever its manifest lists.
         (source / 'hyprpm.toml').write_text(bundle.manifest(wanted), encoding='utf-8')
         run('git', 'init', '-q', str(source))

@@ -1,9 +1,9 @@
 -- Floating windows behave as on other desktops: a title bar with minimize, maximize and close that drags the window
--- and resizes it from its edges (hyprbars, loaded with the other plugins), maximize that fills the screen between the
+-- and resizes it from its edges (desktop-hypr, the plugin of native/), maximize that fills the screen between the
 -- bar and the dock and gives the size back, and minimize, which hides a window in special:minimized until the dock,
 -- its menu or Alt + Tab brings it back (services/Dock.qml). Tiled windows have no bar: their place is their tile.
--- Applications that draw their own title bar (GTK, browsers, Electron) keep it: the local hyprbars patch gives a bar
--- only to those that ask the compositor for one. Their own minimize and maximize buttons reach here through it too.
+-- Applications that draw their own title bar (GTK, browsers, Electron, Qt 6) keep it, the others get the one of the
+-- plugin. Their own minimize and maximize buttons reach here through it too.
 local theme = require("config.theme")
 local util = require("config.util")
 
@@ -84,7 +84,7 @@ function desktop_window_restore(address)
     hl.dispatch(hl.dsp.focus({ window = selector(window) }))
 end
 
--- A minimize asked for by the application (its own button, forwarded by the patched hyprbars) or by a taskbar
+-- A minimize asked for by the application (its own button, forwarded by desktop-hypr) or by a taskbar
 -- through wlr-foreign-toplevel; the taskbar can also ask to restore.
 hl.on("window.minimize", function(window, minimize)
     if not window then
@@ -103,55 +103,29 @@ hl.on("window.close", function(window)
     end
 end)
 
-local bars = (hl.plugin or {}).hyprbars
-if not bars then
+local plugins = hl.plugin or {}
+-- The plugin before desktop-hypr, still loaded until the next login after the update that replaced it.
+if plugins.hyprbars then
+    hl.config({ plugin = { hyprbars = { enabled = false } } })
+end
+if not plugins.desktop then
     return
 end
 
-local maximize = [[hyprctl dispatch 'hl.dsp.window.fullscreen({ mode = "maximized", action = "toggle" })']]
+-- The bar of the desktop, in the colours, the font and the icons of a GTK header bar: the one Qt applications draw has
+-- the same, from title-bar.conf. Which windows get one is the plugin's: a window rule corrects it for an application
+-- (["desktop:title_bar"] = "app", "desktop" or "none").
 hl.config({
     plugin = {
-        hyprbars = {
-            bar_height = 32,
-            bar_color = theme.titleBar,
-            ["col.text"] = theme.titleText,
-            bar_text_font = theme.titleFont,
-            bar_text_size = 10,
-            bar_text_weight = "semibold",
-            bar_padding = 10,
-            bar_button_padding = 8,
-            -- Part of the window: its border and shadow go around the bar, and the rounding is the window's.
-            bar_part_of_window = true,
-            bar_precedence_over_border = true,
-            bar_blur = false,
-            on_double_click = maximize,
+        desktop = {
+            title_bar = theme.titleBar,
+            title_bar_inactive = theme.titleBarInactive,
+            title_text = theme.titleText,
+            title_font = theme.titleFont,
+            title_font_size = theme.titleFontSize,
+            icon_close = theme.titleClose,
+            icon_maximize = theme.titleMaximize,
+            icon_minimize = theme.titleMinimize,
         }
     }
-})
--- Right to left: the first button is the rightmost. A click focuses the window before the action runs.
-for _, button in ipairs({
-    { icon = "✕", action = [[hyprctl dispatch 'hl.dsp.window.close()']] },
-    { icon = "□", action = maximize },
-    { icon = "–", action = [[hyprctl eval 'desktop_window_minimize()']] },
-}) do
-    bars.add_button({
-        bg_color = theme.titleButton,
-        fg_color = theme.titleText,
-        size = 18,
-        icon = button.icon,
-        action = button.action,
-    })
-end
-
--- Tiled windows have no bar (the rule follows the window when it floats or tiles again), and neither have the empty
--- helper windows X11 apps use while dragging (rules.lua).
-hl.window_rule({
-    name = "desktop-title-bar-tiled",
-    match = { float = false },
-    ["hyprbars:no_bar"] = true,
-})
-hl.window_rule({
-    name = "desktop-title-bar-xwayland-helpers",
-    match = { class = "^$", title = "^$", xwayland = true },
-    ["hyprbars:no_bar"] = true,
 })

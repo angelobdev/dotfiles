@@ -4,6 +4,7 @@ from common import theme_name, write_atomic
 from i18n import tr
 import json
 import re
+import theme_assets
 from theme_import import readable
 import theme_paths
 
@@ -226,10 +227,10 @@ def complete(theme):
     hyprland.setdefault('borderSize', 0)
     hyprland.setdefault('gapsIn', 4)
     hyprland.setdefault('gapsOut', 4)
-    # The title bar of floating windows (windows.lua) looks like a GTK header bar (gtk.css.tpl).
+    # The title bar of floating windows (windows.lua, title-bar.conf) looks like a GTK header bar (gtk.css.tpl).
     hyprland.setdefault('titleBar', palette['raised'])
+    hyprland.setdefault('titleBarInactive', palette['base'])
     hyprland.setdefault('titleText', palette['fg'])
-    hyprland.setdefault('titleButton', mix(palette['raised'], palette['fg'], 0.12))
     theme.setdefault('terminal', {}).setdefault('opacity', 0.94)
     # Shell options the user sets in the Theming panel; these are the defaults.
     preferences = theme.setdefault('preferences', {})
@@ -381,6 +382,14 @@ def render_all(theme, templates=theme_paths.TEMPLATES):
     strings = {'lockPassword': tr('lockScreen.password'), 'lockFingerprintReady': tr('lockScreen.fingerprintReady'),
                'lockFingerprintPresent': tr('lockScreen.fingerprintPresent')}
     derived = {'lockRounding': round(26 * scale)}
+    # The buttons GTK draws in its title bars, for the bars that copy them; "restore", as Hyprland tells every
+    # application it is maximized. Empty when no icon theme has one: the bars draw their own.
+    try:
+        icons = theme_assets.icon_samples(theme.get('system', {}).get('iconTheme') or 'Adwaita', theme_assets.ICON_DIRS,
+                                          ['window-%s-symbolic' % button for button in ('close', 'restore', 'minimize')], 16)
+    except (OSError, ValueError):
+        icons = ['', '', '']
+    derived.update(zip(('titleClose', 'titleMaximize', 'titleMinimize'), icons))
     mode, tuning = theme.get('mode', 'dark'), dict(theme.get('hyprland', {}).get('glassTuning', {}))
     look, body = glass_look(mode, tuning.pop('density', GLASS_OPTIONS['density'][0]))
     if tuning:

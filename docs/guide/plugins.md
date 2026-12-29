@@ -10,7 +10,7 @@ Verified builds: **Hyprland and hyprland-devel 0.57.2-5.fc45.x86_64** (0.57.2-4,
 
 Without its part, what a plugin drives is not shown either. The installer writes its units to `~/.local/state/dotfiles/units`, which Hyprland (`config/installed.lua`) and the shell (`services/Installed.qml`) read:
 - without `plugins.hyprglass`, no glass settings on the theme cards;
-- without `plugins.hyprbars`, floating windows have no title bar of the desktop (applications that draw their own keep it), and the minimize and maximize buttons of GTK apps do nothing; Super + H, the dock and the window menus still minimize and restore.
+- without `plugins.desktop-hypr`, floating windows have no title bar of the desktop and Qt applications draw none (those that always draw their own keep it), and the minimize and maximize buttons of applications do nothing; Super + H, the dock and the window menus still minimize and restore.
 
 An install from before that file has none, and shows everything. A part installed whose plugin is not loaded (a rebuild pending) keeps its keys, which say so when pressed. `hyprland-devel` has to stay installed on Fedora: the check at every login reads its version.
 
@@ -29,19 +29,45 @@ Packaging in [`scripts/hyprpm`](../../scripts/hyprpm) downloads the original pro
 | --- | --- |
 | [Hyprgrass](https://github.com/horriblename/hyprgrass) | `ea826d73c1c3e00e8332e11d90da10afbecdefbb` |
 | [Hyprglass](https://github.com/hyprnux/hyprglass) | `11c0dd6a3f8ce7ecfb22471a67931244b24ce367` (v1.3.0) |
-| [hyprbars](https://github.com/hyprwm/hyprland-plugins/tree/main/hyprbars) (hyprwm/hyprland-plugins) | `2e03a09a92ba8b0adcd2840a69d84ffc2174b886` |
+| desktop-hypr, ours | the source in [`native/desktop-hypr`](../../native/desktop-hypr) |
 
 ## Fedora COPR adaptations
 
 The installer checks that the session, installed binary, and `hyprland-devel` package (`hyprland` itself on Arch) match, then prepares hyprpm headers by copying the actual packaged headers, preserving `version.h` and the ABI. The cache remains root-owned at `/var/cache/hyprpm/$USER`; privileged operations are limited to this cache. Unlike the previous COPR, this build reports its real Git commit, so the ABI hash changes with each Hyprland release: after an update the installer resets the cache itself, at the next login, before anything is loaded (below).
 
-hyprbars is one plugin of hyprwm's collection, built with make in its own folder; its BSD-3-Clause license goes to `~/.local/share/licenses/hyprbars`. A local patch, `hyprbars-title-bars.patch`, changes two things. A window gets a bar only when its client asked Hyprland for server-side decorations through xdg-decoration, which Hyprland always grants: Qt apps, Kitty, VS Code with its native title bar; GTK apps, browsers and Electron never ask and draw their own title bar, so no window has two. X11 windows get one unless they refuse decorations. And the minimize an application asks for (its own button, `xdg_toplevel.set_minimized`, an X11 iconify), which Hyprland 0.57.2 drops, is announced as `window.minimize`, as a taskbar request would be; a maximize or unmaximize asked for by a floating window is carried out when it differs from the window's state (the desktop suppresses maximize requests, which a tiled window has no room for). Hyprland hands on the opposite of the current state whatever the request, so the patch reads what the client actually asked: Kitty's restored "maximized" would otherwise have maximized every new floating Kitty.
+desktop-hypr is this desktop's own plugin, compiled from the repository with make. Its bar began as [hyprbars](https://github.com/hyprwm/hyprland-plugins/tree/main/hyprbars), whose BSD-3-Clause license goes to `~/.local/share/licenses/desktop-hypr`.
+
+## Title bars
+
+A floating window has one title bar, and whoever draws it, it looks the same: the measures of a GTK 4 header bar, the colours, the font and the button icons of the desktop theme. desktop-hypr decides who draws it:
+
+| Window | Title bar |
+| --- | --- |
+| GTK, browsers, Electron, X11 windows that refuse decorations | their own, always: they never ask Hyprland for one |
+| Qt 6 | their own, while they float: desktop-hypr asks for it, and the application draws `native/qt-title-bar` |
+| The rest (Kitty, Qt 5, X11 applications, a Qt 6 application that brings its own Qt) | the one of the desktop, drawn by desktop-hypr |
+
+Tiled windows have none, except the applications that always draw theirs.
+
+The bar of Qt applications uses Qt's private interface, so it is compiled for the version of Qt installed: `qt_title_bar.py` does it at login, in a few seconds and only after Qt or the source changed, into `~/.local/share/dotfiles/qt-plugins`. It needs Qt's private headers (`qt6-qtbase-private-devel` on Fedora, in `qt6-base` on Arch). When the build is missing or does not match the Qt of an application, that application gets the bar of the desktop. Running applications follow a theme change at once.
+
+To correct the choice for one application, in `~/.config/desktop/hypr.lua`:
+
+```lua
+hl.window_rule({
+    name = "my-title-bar",
+    match = { class = "^some-app$" },
+    ["desktop:title_bar"] = "desktop", -- or "app", or "none"
+})
+```
+
+desktop-hypr also carries out what applications ask with their own buttons. The minimize, which Hyprland 0.57.2 drops, is announced as `window.minimize`, as a taskbar request would be, and applications are told that windows can be minimized. A maximize or unmaximize asked for by a floating window is carried out when it differs from the window's state; on a tiled window it does nothing, since its tile is its place.
 
 ## Behavior
 
 - **Hyprgrass:** `hold_touches` keeps gesture touches away from apps, and `touch_as_pointer` (a local patch, below) lets one finger use apps that ignore touch. No edge swipes. Three fingers left / right step workspaces, up opens applications, down the Control Center, a three-finger long press shows or hides the assist button; four fingers left / right move the active window to the neighbouring workspace, up toggles the overview, down opens notifications; a two-finger long press then drag moves a window; a long press on a window border resizes. The full table is in [Tablet and touch](../features/tablet-and-touch.md#gestures). Gestures are registered again on every reload.
 - **Hyprglass:** the theme's `glassStyle` picks the preset. Most themes use `desktop`, based on `subtle`, with moderate blur, the theme tint, and light refraction; its light or dark tuning follows the theme mode (`mode` in the rendered `hyprland.lua`). It glasses the same shell surfaces the `desktop-glass` blur rule covers (dock, Control Center, launcher, window switcher, notifications, OSD, menus, on-screen keyboard, password prompt; the other panels are solid); the bar has no background and only gets the native blur. Center distortion and chromatic aberration are zero. `layers.force_live_resample` is on and `windows.background_cache` is off: hyprglass's own change detection never noticed a window changing behind the glass, so an open panel, the assistant console or any translucent terminal showed a frozen copy of the video or text behind it. Layer glass is now re-rendered and window glass re-sampled every frame while glass is on screen, at some GPU cost. Fully opaque applications stay opaque; translucent surfaces receive the effect. Quickshell panel namespaces are explicit; the alpha threshold excludes the transparent area around panels. A backgroundless top bar is not filtered over text alone. The Glass themes use `liquid` instead: frosted glass whose edge bends what is behind it (`refraction_strength` 0.8 over 13 px, `refraction_flow` 1) with a touch of dispersion (0.3), around a flat center. Blur, brightness and the light on the edge follow the density of the theme, for its dark or light mode. A 1.5 px bevel is on windows only: shell surfaces use `liquid-surface`, the same preset without the bevel and the tint, as the shell draws their edge. It is applied with `mask_mode = "contour"`, so every card, toast and menu inside a layer gets its own rim, from an alpha of 0.26 (the shadows are below it). Settings (`desktop-settings`) is solid and left out. Translucent windows such as Kitty get the same look. These are the defaults: the Theming panel's glass settings change density, refraction, dispersion, rim width and depth, reflection, highlight, bevel and grain per theme ([theming](../features/theming.md#the-theming-panel)).
-- **hyprbars:** a 32 px title bar in the colours of a GTK header bar (`titleBar`, `titleText`, `titleButton` and `titleFont` in the rendered `hyprland.lua`) on floating windows only: a rule hides it on tiled ones, and it follows the window when it floats or tiles again. Its buttons minimize, maximize and close, from left to right; dragging it moves the window and a double click maximizes it or gives it its size back. Windows are resized from their edges with the pointer (`resize_on_border`), the top edge above the bar included. Minimize, the dock and Alt + Tab are in [the interface guide](interface.md#floating-windows).
+- **desktop-hypr:** a 46 px title bar on floating windows (above). Its buttons minimize, maximize and close, from left to right; dragging it moves the window and a double click maximizes it or gives it its size back. Windows are resized from their edges with the pointer (`resize_on_border`), the top edge above the bar included. Minimize, the dock and Alt + Tab are in [the interface guide](interface.md#floating-windows).
 
 The [interface guide](interface.md) lists bindings and gestures.
 

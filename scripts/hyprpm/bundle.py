@@ -15,7 +15,8 @@ from build import PLUGINS, release_id
 
 PACKAGING = Path(__file__).resolve().parent
 # What hyprpm builds from: a change to any of these is a new bundle, rebuilt at the next login.
-FILES = ('build.py', 'hyprpm.toml', 'hyprgrass-touch-as-pointer.patch', 'hyprbars-title-bars.patch')
+FILES = {name: PACKAGING / name for name in ('build.py', 'hyprpm.toml', 'hyprgrass-touch-as-pointer.patch')}
+FILES.update((f'desktop-hypr/{path.name}', path) for path in sorted(build.SOURCE.iterdir()))
 REPOSITORY = 'dotfiles-desktop'
 # Builds of Hyprland and its headers the pins in build.py were verified against: Fedora's RPM, Arch's package.
 VERIFIED = ('0.57.1-1.fc45.x86_64', '0.57.2-1.fc45.x86_64', '0.57.2-2.fc45.x86_64', '0.57.2-3.fc45.x86_64', '0.57.2-4.fc45.x86_64', '0.57.2-5.fc45.x86_64', '0.57.1-1', '0.57.2-1', '0.57.2-2', '0.57.2-5')
@@ -24,15 +25,17 @@ STAMP = Path.home() / '.local/state/dotfiles/hypr-plugins.json'
 # The installer's record (install-desktop.py RECORD): its profiles say which plugins to build.
 RECORD = Path(os.environ.get('XDG_STATE_HOME') or Path.home() / '.local/state') / 'dotfiles/install.json'
 # The unit of the installer each plugin comes with: a part of plugins, and the touchscreen gestures with tablet.
-PROFILE_OF = {'hyprgrass': 'tablet', 'hyprglass': 'plugins.hyprglass', 'hyprbars': 'plugins.hyprbars'}
+PROFILE_OF = {'hyprgrass': 'tablet', 'hyprglass': 'plugins.hyprglass', 'desktop-hypr': 'plugins.desktop-hypr'}
 # Records say which profiles they name. 2: tablet left hardware. 3: profiles have parts (profile.part), herdr became
 # assistant, media radio, codecs went into core, steam-hidpi into gaming, and apps split into apps and utils. 4: the
 # plugins are parts of plugins. 5: the title bars (hyprbars) joined them. 6: Hyprspace left, the overview is the shell's.
-# 7: HyprCapture left, the screenshots are the shell's.
-PROFILES_VERSION = 7
+# 7: HyprCapture left, the screenshots are the shell's. 8: hyprbars became desktop-hypr, the desktop's own plugin.
+PROFILES_VERSION = 8
 # Parts of plugins that left: a record that names them loses them.
 FORMER_PARTS = ('plugins.hyprspace', 'plugins.hyprcapture')
-PLUGIN_PARTS = ['plugins.hyprglass', 'plugins.hyprbars']
+# Parts of plugins under another name now.
+RENAMED_PARTS = {'plugins.hyprbars': 'plugins.desktop-hypr'}
+PLUGIN_PARTS = ['plugins.hyprglass', 'plugins.desktop-hypr']
 # A version 2 profile as the units of version 3 that hold what it installed.
 UNITS_OF_V2 = {
     'hardware': ['hardware', 'hardware.intel', 'hardware.audio', 'hardware.camera', 'hardware.fingerprint', 'hardware.firmware'],
@@ -90,15 +93,15 @@ def migrate(record):
     if version is None and 'hardware' in profiles and 'tablet' not in profiles:
         profiles.insert(profiles.index('hardware') + 1, 'tablet')
     units = []
-    for name in profiles:
+    for name in (RENAMED_PARTS.get(name, name) for name in profiles):
         units += [unit for unit in (UNITS_OF_V2.get(name, [name]) if version in (None, 1, 2) else [name]) if unit not in units]
     # Version 3: plugins built every plugin.
     if version == 3 and 'plugins' in units and not any(unit in units for unit in PLUGIN_PARTS):
         units[units.index('plugins') + 1:units.index('plugins') + 1] = PLUGIN_PARTS
     # Version 4: the title bars are a new part, checked by default; plugins brings them as it would on a new install.
-    if version == 4 and 'plugins' in units and 'plugins.hyprbars' not in units:
+    if version == 4 and 'plugins' in units and 'plugins.desktop-hypr' not in units:
         last = max(units.index(unit) for unit in ['plugins', *PLUGIN_PARTS] if unit in units)
-        units.insert(last + 1, 'plugins.hyprbars')
+        units.insert(last + 1, 'plugins.desktop-hypr')
     record['profiles'] = [unit for unit in units if unit not in FORMER_PARTS]
     record['profiles_version'] = PROFILES_VERSION
     return record
@@ -134,7 +137,7 @@ def manifest(names):
 def digest(names=None):
     # The full set keeps the digest it always had: a laptop with every plugin rebuilds nothing for this.
     names = selected() if names is None else tuple(names)
-    data = b''.join((PACKAGING / name).read_bytes() for name in FILES)
+    data = b''.join(path.read_bytes() for path in FILES.values())
     if names != tuple(PLUGINS):
         data += ('\0plugins:' + ','.join(names)).encode()
     return hashlib.sha256(data).hexdigest()[:16]

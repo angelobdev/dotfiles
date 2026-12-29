@@ -10,15 +10,17 @@ import sys
 PLUGINS = {
     'hyprgrass': ('horriblename/hyprgrass', 'ea826d73c1c3e00e8332e11d90da10afbecdefbb', 'build/src/libhyprgrass.so'),
     'hyprglass': ('hyprnux/hyprglass', '11c0dd6a3f8ce7ecfb22471a67931244b24ce367', 'hyprglass.so'),
-    'hyprbars': ('hyprwm/hyprland-plugins', '2e03a09a92ba8b0adcd2840a69d84ffc2174b886', 'hyprbars/hyprbars.so'),
+    # Ours: its source is in this repository, so it has neither a remote nor a pin.
+    'desktop-hypr': ('', '', 'desktop-hypr.so'),
 }
 # Local changes, applied on top of the pins above. Hyprgrass: one finger works as the pointer on clients without touch
-# (hold_touches is upstream since its pin). Hyprbars: a bar only for windows without a title bar of their own, and the
-# minimize and maximize that applications ask for (windows.lua).
+# (hold_touches is upstream since its pin).
 PATCHES = {
     'hyprgrass': Path(__file__).resolve().with_name('hyprgrass-touch-as-pointer.patch'),
-    'hyprbars': Path(__file__).resolve().with_name('hyprbars-title-bars.patch'),
 }
+# The source of our own plugin: beside this file in the bundle hyprpm clones, in native/ in the repository.
+HERE = Path(__file__).resolve().parent
+SOURCE = HERE / 'desktop-hypr' if (HERE / 'desktop-hypr').is_dir() else HERE.parents[1] / 'native/desktop-hypr'
 # The Hyprland builds these pins were verified against are in bundle.py, outside the bundle and its digest.
 # Finished builds, one directory per plugin and key: hyprpm rebuilds the whole bundle, unchanged plugins come from here.
 CACHE = Path.home() / '.cache/dotfiles/hyprpm-build'
@@ -57,6 +59,8 @@ def cache_key(name):
     parts = [package_version('hyprland'), repo, revision, artifact, inspect.getsource(build)]
     if name in PATCHES:
         parts.append(PATCHES[name].read_text())
+    if name == 'desktop-hypr':
+        parts += [text for path in sorted(SOURCE.iterdir()) for text in (path.name, path.read_text())]
     return hashlib.sha256('\0'.join(parts).encode()).hexdigest()[:20]
 
 
@@ -79,7 +83,12 @@ def build(name):
     cache = CACHE / name / key
     cache.parent.mkdir(parents=True, exist_ok=True)
     stamp = cache / '.dotfiles-built'
-    if not stamp.exists() or not (cache / artifact).is_file():
+    built = stamp.exists() and (cache / artifact).is_file()
+    if not built and name == 'desktop-hypr':
+        shutil.copytree(SOURCE, cache, dirs_exist_ok=True)
+        run('make', cwd=cache)
+        stamp.write_text(key + '\n')
+    elif not built:
         if not (cache / '.git').exists():
             cache.mkdir(parents=True, exist_ok=True)
             run('git', 'init', '-q', str(cache))
@@ -94,9 +103,6 @@ def build(name):
         jobs = '2'  # Keep desktop responsiveness and memory use predictable.
         if name == 'hyprglass':
             run('make', '-j' + jobs, cwd=cache)
-        elif name == 'hyprbars':
-            # One plugin of hyprwm's collection, built in its own folder.
-            run('make', '-j' + jobs, cwd=cache / 'hyprbars')
         else:
             run('meson', 'setup', 'build', '--reconfigure', cwd=cache) if (cache / 'build/build.ninja').exists() else run('meson', 'setup', 'build', cwd=cache)
             run('ninja', '-C', 'build', '-j' + jobs, cwd=cache)
@@ -106,9 +112,9 @@ def build(name):
     prune(name, key)
     Path('out').mkdir(exist_ok=True)
     shutil.copy2(cache / artifact, Path('out') / (name + '.so'))
-    if name == 'hyprbars':
-        # BSD-3-Clause asks for its notice with binary copies.
-        licenses = Path.home() / '.local/share/licenses/hyprbars'
+    if name == 'desktop-hypr':
+        # Parts of its title bar come from hyprbars, whose BSD-3-Clause asks for its notice with binary copies.
+        licenses = Path.home() / '.local/share/licenses/desktop-hypr'
         licenses.mkdir(parents=True, exist_ok=True)
         shutil.copy2(cache / 'LICENSE', licenses / 'LICENSE')
 

@@ -1713,3 +1713,18 @@ Not tried: two monitors, HDR, touch, a light theme, the assistant button of the 
 - `build.py` compiles Hyprglass, hyprbars and Hyprgrass without it, in 74 seconds together; no library is missing. The build cache is 163 MB.
 - The migration was run in a folder of its own, twice: only its two paths go.
 - Not seen: the login that replaces the bundle, the installer in a fresh Fedora and Arch without the headers HyprCapture needed.
+
+## desktop-hypr and the title bars (2026-12-29)
+
+In a Hyprland nested in the live session (scale 1, no other plugin), with a virtual mouse, on Calculator (GTK 4), qt6ct (Qt 6.12.1), Kitty and glxgears (X11):
+
+- The three bars side by side, in Glass and Glass Light, at scale 1 and 2: same height, title, button places and icons (Papirus). In Glass Light the background is the same colour in all three, with and without the focus, and the button circles differ by one level of 255 at most.
+- qt6ct and Kitty: maximize and restore with the button and with a double click, drag, resize from the top edge, minimize (and back with `desktop_window_restore`; Calculator too), a press that leaves the button before the release (nothing), tile and float again, close.
+- A Qt window that opens floating is told before its first frame to draw its bar: no bar comes or goes.
+- `title-bar.conf` replaced under an open Qt window: the bar changes at once, dark to light and back.
+- The plugin unloaded and loaded with the windows open: the Qt bar goes and comes back, no crash.
+- `qt_title_bar.py`: about 2 seconds, then nothing to do; without Qt's private headers it says so and leaves none.
+
+At a real login (Fedora) the bundle was rebuilt with `desktop-hypr` in the place of hyprbars, the migration ran and the Qt bar was compiled; the user tried it in the live session and found it right.
+
+Not recorded as tried one by one: a finger on the bar, KDE applications, Flatpaks, Electron, several monitors, Arch.

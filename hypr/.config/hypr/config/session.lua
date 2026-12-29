@@ -20,6 +20,15 @@ if not (":" .. path .. ":"):find(":" .. bin .. ":", 1, true) then
     hl.env("PATH", bin .. ":" .. path)
 end
 
+-- The title bar Qt 6 applications draw while they float (native/qt-title-bar, built by qt_title_bar.py at login).
+-- desktop-hypr asks for it only where it finds it: without it they get the bar of the desktop.
+local qt = (os.getenv("XDG_DATA_HOME") or os.getenv("HOME") .. "/.local/share") .. "/dotfiles/qt-plugins"
+local qt_path = os.getenv("QT_PLUGIN_PATH") or ""
+if not (":" .. qt_path .. ":"):find(":" .. qt .. ":", 1, true) then
+    hl.env("QT_PLUGIN_PATH", qt_path == "" and qt or qt .. ":" .. qt_path)
+end
+hl.env("QT_WAYLAND_DECORATION", "desktop")
+
 hl.env("XDG_SESSION_TYPE", "wayland")
 hl.env("XDG_CURRENT_DESKTOP", "Hyprland")
 

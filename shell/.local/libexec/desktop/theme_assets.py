@@ -52,8 +52,17 @@ def index_size(section):
     return int(size) if size.isdigit() else 0
 
 
-# Sample files resolved through the theme and its Inherits chain, so a preview shows that pack's icons.
-def icon_samples(name, roots, names=ICON_SAMPLES):
+# How far a folder is from the size asked: 0 when it draws that one.
+def index_distance(section, size):
+    if section.get('Type') == 'Scalable':
+        low, high = (int(section.get(key, '')) if section.get(key, '').isdigit() else index_size(section) for key in ('MinSize', 'MaxSize'))
+        return max(0, low - size, size - high)
+    return abs(index_size(section) - size)
+
+
+# Files resolved through the theme and its Inherits chain: the samples of a preview, or with a size the icons a
+# toolkit would show at that size.
+def icon_samples(name, roots, names=ICON_SAMPLES, size=None):
     found, chain, seen = {}, [name], set()
     while chain:
         theme = chain.pop(0)
@@ -69,7 +78,8 @@ def icon_samples(name, roots, names=ICON_SAMPLES):
             directories = [d.strip() for d in info.get('Directories', '').split(',') if d.strip()]
             directories += [d.strip() for d in info.get('ScaledDirectories', '').split(',') if d.strip()]
             # Prefer scalable and large icons for a crisp preview.
-            directories.sort(key=lambda d: (index.get(d, {}).get('Type') != 'Scalable', -index_size(index.get(d, {}))))
+            directories.sort(key=lambda d: (index.get(d, {}).get('Type') != 'Scalable', -index_size(index.get(d, {}))) if size is None
+                             else index_distance(index.get(d, {}), size))
             for icon in names:
                 if icon in found:
                     continue

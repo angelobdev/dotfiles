@@ -2,7 +2,7 @@
 
 [← Roadmap](roadmap.md)
 
-Steps 1 and 2 are done, Hyprspace and HyprCapture removed (2026-12-28). The rest is a plan, to be taken one plugin at a time. Numbers are from the pinned revisions on 2026-12-28 (Hyprland 0.57.2, Quickshell 0.3.2).
+Steps 1 and 2 are done, Hyprspace and HyprCapture removed (2026-12-28), and step 3, hyprbars removed (2026-12-29). The rest is a plan, to be taken one plugin at a time. Numbers are from the pinned revisions on 2026-12-28 (Hyprland 0.57.2, Quickshell 0.3.2).
 
 ## Why
 
@@ -30,7 +30,7 @@ Move to Quickshell what a client can do, and put the rest in one small plugin of
 
 1. **Overview in Quickshell.** Done, Hyprspace removed: `services/Overview.qml` and `overview/`, in the place of Hyprspace everywhere it was opened, plus `Super + Tab` ([guide](../guide/interface.md#overview)). 120 Hz and about 40 ms before it moves, on the built-in display. Still to see: two monitors, a finger on the screen.
 2. **Screenshots in Quickshell.** Done, HyprCapture removed: `services/Capture.qml` and `capture/`, on all four shortcuts ([guide](../guide/interface.md#screenshots)). The file has exactly the pixels of the screen at scale 1.667. Still to see: two monitors, HDR.
-3. **`desktop-hypr`, title bars and minimize.** From hyprbars (BSD-3, notice kept): our two patches become plain code, and what we do not use goes.
+3. **`desktop-hypr`, title bars and minimize.** Done, hyprbars removed: `native/desktop-hypr`, and `native/qt-title-bar`, so that Qt 6 applications draw their own bar ([guide](../guide/plugins.md#title-bars)).
 4. **`desktop-hypr`, touch.** From hyprgrass (BSD-3): swipes, pinches, long presses, held touches and one finger as pointer, the ones bound in `plugins.lua`. The riskiest step to test, since it needs hands on the screen. **The overview must follow the fingers 1:1**, on the touchscreen and on the touchpad: `hl.gesture` calls its function once, when the swipe is recognised, so the plugin reads the swipe itself and sends `desktop-overview track VALUE` (0 to 1) as it moves, then `commit` or `cancel` by how far and how fast it was let go. The shell already takes them; what is missing is the speed at release, to carry into the animation.
 5. **Glass.** To choose, after a prototype of each:
    - **A. Our own renderer in `desktop-hypr`**, only the liquid look: blur, edge refraction, density. Same picture as now, live, on windows too. It is the largest part to write and to keep up with Hyprland, and needs at least a hook or a pass element of the renderer.
