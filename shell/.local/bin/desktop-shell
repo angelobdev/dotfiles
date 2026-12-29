@@ -213,12 +213,12 @@ case "${1:-start}" in
         exit 2
         ;;
     overview)
-        # The desktops and their windows. track VALUE (0 to 1) holds it part of the way, commit or cancel lets go.
+        # The desktops and their windows. follow DELTA (-1 to 1) moves it part of the way, as the fingers do; release SPEED lets go.
         case "${2:-toggle}" in
-            open|close|toggle|commit|cancel) exec qs ipc -p "$config" call desktop overview "${2:-toggle}" "" ;;
-            track) [[ ${3:-} =~ ^(0|1)?(\.[0-9]+)?$ && -n ${3:-} ]] && exec qs ipc -p "$config" call desktop overview track "$3" ;;
+            open|close|toggle) exec qs ipc -p "$config" call desktop overview "${2:-toggle}" "" ;;
+            follow|release) [[ ${3:-0} =~ ^-?[0-9]*(\.[0-9]+)?$ ]] && exec qs ipc -p "$config" call desktop overview "$2" "${3:-0}" ;;
         esac
-        echo 'Usage: desktop-shell overview [open|close|toggle|track 0-1|commit|cancel]' >&2
+        echo 'Usage: desktop-shell overview [open|close|toggle|follow DELTA|release SPEED]' >&2
         exit 2
         ;;
     capture)

@@ -48,6 +48,9 @@ class CTitleBar : public IHyprWindowDecoration {
     void onTouchDown(Event::SCallbackInfo& info, const ITouch::SDownEvent& event);
     void onTouchMove(Event::SCallbackInfo& info, const ITouch::SMotionEvent& event);
     void onTouchUp(Event::SCallbackInfo& info, const ITouch::SUpEvent& event);
+    // Whether a finger is on it; and the finger became of a gesture.
+    bool touched() const { return m_finger.has_value(); }
+    void letGo();
 
   private:
     PHLWINDOWREF           m_window;
@@ -98,4 +101,6 @@ class CTitleBarPass : public IPassElement {
 namespace TitleBars {
     void init();
     void exit();
+    bool held();
+    void letGo();
 }

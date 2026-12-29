@@ -3,13 +3,14 @@ import QtQuick
 import Quickshell
 import Quickshell.Hyprland
 import ".."
+import "../overview/OverviewModel.js" as OverviewModel
 
 // The overview (overview/OverviewWindow.qml): the desktops along the top and the windows of the current one side by
 // side, on every monitor. What it draws follows `progress` alone, from the desktop as it is (0) to the overview (1),
 // so it can be animated, or held by a gesture that follows the fingers:
 //   open, close, toggle       animated
-//   track VALUE               held at VALUE (0 to 1) by the fingers
-//   commit, cancel            released: on to the overview, or back
+//   follow DELTA              held by the fingers, this far (1 is all the way) from where it was when they came
+//   release SPEED             let go, this fast (all the way in a second is 1): on to the overview, or back
 // They come from desktop-shell overview, and without a process in between from the custom events of Hyprland
 // ("desktop-overview ACTION [VALUE]"), as fast as a gesture needs.
 Singleton {
@@ -28,36 +29,65 @@ Singleton {
     // the time is up.
     property var waiting: ({})
     property bool ready: false
+    // Where the fingers have it, from where they found it; and what is left to catch up with them, when they moved on
+    // while the pictures were not ready.
+    property real origin: 0
     property real tracked: 0
+    property real behind: 0
+    onBehindChanged: hold()
+    // How it was let go: the way to the end, or null when it was not by the fingers.
+    property var thrown: null
     // Closed from the corner, where the pointer still is: the corner of the bar under it waits until it has left.
     property bool cornerHeld: false
 
     function request(action, value) {
         if (action === "toggle")
             action = open ? "close" : "open";
-        if (action === "open" || action === "commit") {
-            tracking = false;
+        if (action === "open") {
+            letGo(null);
             begin();
             open = true;
             settle();
-        } else if (action === "close" || action === "cancel") {
-            tracking = false;
+        } else if (action === "close") {
+            letGo(null);
             open = false;
             if (shown)
                 settle();
-        } else if (action === "track") {
-            const wanted = Number(value);
-            if (value === "" || !isFinite(wanted))
+        } else if (action === "follow" || action === "release") {
+            const number = Number(value);
+            if (value === "" || !isFinite(number))
                 return false;
-            begin();
-            motion.stop();
-            tracking = true;
-            tracked = Math.max(0, Math.min(1, wanted));
-            if (ready)
-                progress = tracked;
+            if (action === "follow")
+                follow(number);
+            else if (tracking) {
+                letGo(OverviewModel.letGo(tracked, number, Theme.motionSlow));
+                open = thrown.open;
+                settle();
+            }
         } else
             return false;
         return true;
+    }
+    function follow(delta) {
+        if (!tracking) {
+            begin();
+            motion.stop();
+            letGo(null);
+            origin = progress;
+            tracking = true;
+        }
+        tracked = Math.max(0, Math.min(1, origin + delta));
+        hold();
+    }
+    function hold() {
+        if (tracking && ready)
+            progress = Math.max(0, Math.min(1, tracked - behind));
+    }
+    function letGo(way) {
+        catchUp.stop();
+        tracking = false;
+        behind = 0;
+        thrown = way;
     }
     function begin() {
         if (shown)
@@ -86,9 +116,10 @@ Singleton {
     function start() {
         limit.stop();
         ready = true;
-        if (tracking)
-            progress = tracked;
-        else
+        if (tracking) {
+            behind = tracked;
+            catchUp.restart();
+        } else
             settle();
     }
     function settle() {
@@ -97,7 +128,9 @@ Singleton {
         motion.stop();
         const target = open ? 1 : 0;
         // Let go halfway, half the time.
-        motion.duration = Theme.motionSlow * Math.max(0.35, Math.abs(target - progress));
+        motion.duration = thrown?.duration ?? Theme.motionSlow * Math.max(0.35, Math.abs(target - progress));
+        motion.easing.bezierCurve = thrown?.curve.length ? thrown.curve : Theme.easeOut;
+        thrown = null;
         motion.to = target;
         if (progress === target || motion.duration === 0) {
             progress = target;
@@ -146,8 +179,15 @@ Singleton {
         target: root
         property: "progress"
         easing.type: Easing.BezierSpline
-        easing.bezierCurve: Theme.easeOut
         onFinished: root.finished()
+    }
+    NumberAnimation {
+        id: catchUp
+        target: root
+        property: "behind"
+        to: 0
+        duration: Theme.motionFast
+        easing.type: Easing.OutCubic
     }
     Timer {
         id: limit

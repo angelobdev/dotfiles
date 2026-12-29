@@ -22,6 +22,7 @@
 #define private public
 #include <hyprland/src/managers/input/InputManager.hpp>
 #undef private
+#include <hyprland/src/pointer/PointerController.hpp>
 #include <hyprland/src/protocols/LayerShell.hpp>
 #include <hyprland/src/render/Renderer.hpp>
 #include <hyprland/src/state/MonitorState.hpp>
@@ -485,8 +486,16 @@ void CTitleBar::onTouchDown(Event::SCallbackInfo& info, const ITouch::SDownEvent
 void CTitleBar::onTouchMove(Event::SCallbackInfo& info, const ITouch::SMotionEvent& event) {
     if (!m_finger || *m_finger != event.touchID)
         return;
-    if (!m_dragging && touchPosition(nullptr, event.pos).distance(m_pressedAt) > 2 * DRAG_AFTER)
+    const auto AT = touchPosition(nullptr, event.pos);
+    // Hyprland drags with the pointer, which a finger does not move.
+    if (!m_dragging && AT.distance(m_pressedAt) > 2 * DRAG_AFTER) {
+        Pointer::pointerController()->warpTo(m_pressedAt);
         drag();
+    }
+    if (m_dragging) {
+        Pointer::pointerController()->warpTo(AT);
+        g_pInputManager->simulateMouseMovement();
+    }
 }
 
 void CTitleBar::onTouchUp(Event::SCallbackInfo& info, const ITouch::SUpEvent& event) {
@@ -494,6 +503,17 @@ void CTitleBar::onTouchUp(Event::SCallbackInfo& info, const ITouch::SUpEvent& ev
         return;
     if (release(m_pressedAt))
         info.cancelled = true;
+}
+
+void CTitleBar::letGo() {
+    if (!m_finger)
+        return;
+    m_finger.reset();
+    m_held    = false;
+    m_pressed = NONE;
+    if (std::exchange(m_dragging, false) && g_layoutManager->dragController()->target())
+        g_layoutManager->endDragTarget();
+    damageEntire();
 }
 
 namespace {
@@ -547,6 +567,14 @@ void TitleBars::init() {
         if (!window->isHidden() && validMapped(window))
             add(window);
     }
+}
+
+bool TitleBars::held() {
+    return std::ranges::any_of(bars, [](const auto& bar) { return bar && bar->touched(); });
+}
+
+void TitleBars::letGo() {
+    each([](CTitleBar& bar) { bar.letGo(); });
 }
 
 void TitleBars::exit() {

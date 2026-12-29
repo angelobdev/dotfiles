@@ -1727,4 +1727,22 @@ In a Hyprland nested in the live session (scale 1, no other plugin), with a virt
 
 At a real login (Fedora) the bundle was rebuilt with `desktop-hypr` in the place of hyprbars, the migration ran and the Qt bar was compiled; the user tried it in the live session and found it right.
 
-Not recorded as tried one by one: a finger on the bar, KDE applications, Flatpaks, Electron, several monitors, Arch.
+Not recorded as tried one by one: KDE applications, Flatpaks, Electron, several monitors, Arch.
+
+## Touch in desktop-hypr, 2026-12-29
+
+In a Hyprland nested in the live session (scale 1), with a test build that adds a touchscreen and a touchpad driven from Lua, on Kitty and Calculator; once with desktop-hypr alone and once with hyprgrass loaded too, switched off as `plugins.lua` does. No crash. With hyprgrass the seat counts a few touches as still down afterwards (four at the end of the run, none with desktop-hypr alone); nothing seen came of it, and it goes with hyprgrass.
+
+- Workspaces: a fast swipe of 30% of the width goes on, a slow one goes back, a slow one of 65% goes on, one of 70% flicked back goes back. Held at 40% (less the 24 px that recognise it), the edge of the workspace was under the fingers.
+- Overview: up sends `follow` with the fingers and `release` with their speed, from the touchscreen and the touchpad; down with the overview closed asks for the windows of the app.
+- Pinches with three and four fingers, three fingers held, a tap of three fingers (nothing).
+- Two fingers held move the window exactly as far as they went; a finger held on a border resizes, and the gaps come back.
+- One finger scrolls Kitty. On Calculator three taps are three digits, and a finger that becomes a gesture presses nothing.
+- **Found and fixed:** a finger could not drag the title bar of desktop-hypr: Hyprland drags with the pointer, which a finger does not move.
+- A swipe that the screen cancels goes back, and the next one works.
+
+In the live session, the overview driven by the same events (`hyprctl eval`): it follows, waits for its pictures and catches up, goes back, goes on after a flick, and closes from below.
+
+At a real login (Fedora) the bundle was rebuilt and the plugin loaded; the user tried it with real fingers and found that everything works.
+
+Not recorded as tried one by one: the lock screen and the shell's surfaces under a finger, rotation.

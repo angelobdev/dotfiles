@@ -115,6 +115,20 @@ function desktopOf(text) {
   return /^[0-9]$/.test(text) ? Number(text) || 10 : 0;
 }
 
+// Let go by the fingers at this progress, this fast (in progress a second): where it goes, and an animation that starts
+// as fast as they were. A flick decides by its direction, the rest by the nearer end.
+function letGo(progress, speed, longest) {
+  const open = Math.abs(speed) > 0.6 ? speed > 0 : progress > 0.5;
+  const left = open ? 1 - progress : progress;
+  const towards = Math.max(0, open ? speed : -speed);
+  if (left <= 0 || longest <= 0) return { open: open, duration: 0, curve: [] };
+  // Short of the end by a third at the speed of the fingers: the rest is slowing down.
+  let duration = longest * Math.max(0.35, left);
+  if (towards > 0) duration = Math.max(90, Math.min(duration, 3000 * left / towards));
+  const start = Math.min(1, towards * duration / 1000 * 0.3 / left);
+  return { open: open, duration: Math.round(duration), curve: [0.3, start, 0.3, 1, 1, 1] };
+}
+
 function between(from, to, progress) {
   return from + (to - from) * progress;
 }

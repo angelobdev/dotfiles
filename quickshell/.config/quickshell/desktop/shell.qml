@@ -77,7 +77,7 @@ ShellRoot {
         function rotationLock(action: string): bool {
             return Tablet.requestLock(action);
         }
-        // The overview: open, close, toggle, or held by the fingers: track (0 to 1), then commit or cancel.
+        // The overview: open, close, toggle, or held by the fingers: follow, then release (services/Overview.qml).
         function overview(action: string, value: string): bool {
             return Overview.request(action, value);
         }

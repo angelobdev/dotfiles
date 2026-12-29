@@ -7,15 +7,16 @@ extern "C" {
 
 #include "bar.hpp"
 #include "decoration.hpp"
+#include "gestures.hpp"
 #include "globals.hpp"
 
 APICALL EXPORT std::string PLUGIN_API_VERSION() {
     return HYPRLAND_API_VERSION;
 }
 
-// hl.plugin.desktop is how the configuration knows the plugin is there.
+// hl.plugin.desktop is how the configuration knows the plugin is there, and what it does: 2 has the gestures.
 static int version(lua_State* L) {
-    lua_pushinteger(L, 1);
+    lua_pushinteger(L, 2);
     return 1;
 }
 
@@ -38,13 +39,15 @@ APICALL EXPORT PLUGIN_DESCRIPTION_INFO PLUGIN_INIT(HANDLE handle) {
 
     HyprlandAPI::addLuaFunction(PHANDLE, "desktop", "version", ::version);
 
+    Gestures::init();
     TitleBar::init();
     TitleBars::init();
     HyprlandAPI::reloadConfig();
-    return {"desktop-hypr", "What the desktop needs inside the compositor", "dotfiles", "1.0"};
+    return {"desktop-hypr", "What the desktop needs inside the compositor", "dotfiles", "1.1"};
 }
 
 APICALL EXPORT void PLUGIN_EXIT() {
     TitleBars::exit();
     TitleBar::exit();
+    Gestures::exit();
 }

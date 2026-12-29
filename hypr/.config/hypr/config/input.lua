@@ -78,44 +78,65 @@ function M.touchpads(fields, known)
     end
 end
 
--- The touchpad gestures of macOS, with three or four fingers alike: left and right the workspaces, up the overview
--- (Mission Control), down the windows of the active app (App Exposé; out of the overview while it is open).
-for _, fingers in ipairs({ 3, 4 }) do
-    hl.gesture({ fingers = fingers, direction = "horizontal", action = "workspace" })
-    hl.gesture({
-        fingers = fingers,
-        direction = "up",
-        action = function()
-            -- Recognised, then played: a gesture that follows the fingers would send "track VALUE" as they move and
-            -- "commit" or "cancel" when they leave (services/Overview.qml), which hl.gesture cannot do.
-            hl.dispatch(hl.dsp.event("desktop-overview open"))
+-- The gestures of macOS, with three or four fingers alike, on the touchpad and on the touchscreen: left and right the
+-- workspaces, up the overview (Mission Control), down the windows of the active app (App Exposé; out of the overview
+-- while it is open), thumb and three fingers together the apps, apart the desktop (showdesktop.lua).
+-- desktop-hypr (native/desktop-hypr/gestures.cpp) reads all of those of the touchscreen, and up on the touchpad, so
+-- that the workspaces and the overview follow the fingers; what it only recognises it asks for here, by name.
+local gestures = {
+    down = function() hl.exec_cmd(shell .. " switcher app") end,
+    together = function(fingers) hl.exec_cmd(shell .. (fingers >= 4 and " toggle launcher apps" or " zoom out")) end,
+    apart = function(fingers)
+        if fingers >= 4 then
+            desktop_show()
+        else
+            hl.exec_cmd(shell .. " zoom in")
         end
-    })
-    hl.gesture({
-        fingers = fingers,
-        direction = "down",
-        action = function()
-            hl.exec_cmd(shell .. " switcher app")
+    end,
+    -- Three fingers held.
+    hold = function() hl.exec_cmd(shell .. " assist toggle") end,
+}
+-- A finger held on the border of a window resizes it; the windows are farther apart meanwhile, to show that it took.
+local gaps
+function gestures.resizing()
+    gaps = hl.get_config("general.gaps_in")
+    if type(gaps) == "table" then
+        local wider = {}
+        for side, size in pairs(gaps) do
+            wider[side] = size + 10
         end
-    })
+        hl.config({ general = { gaps_in = wider } })
+    elseif type(gaps) == "number" then
+        hl.config({ general = { gaps_in = gaps + 10 } })
+    end
+end
+function gestures.resized()
+    if gaps then
+        hl.config({ general = { gaps_in = gaps } })
+        gaps = nil
+    end
+end
+function desktop_gesture(name, fingers)
+    if gestures[name] then
+        gestures[name](fingers)
+    end
 end
 
--- Thumb and three fingers, which a touchpad reports as four: together the apps, apart the desktop (showdesktop.lua).
+local desktop = (hl.plugin or {}).desktop
+local overview_follows = desktop and desktop.version() >= 2
+for _, fingers in ipairs({ 3, 4 }) do
+    hl.gesture({ fingers = fingers, direction = "horizontal", action = "workspace" })
+    if not overview_follows then
+        hl.gesture({
+            fingers = fingers,
+            direction = "up",
+            action = function() hl.dispatch(hl.dsp.event("desktop-overview open")) end
+        })
+    end
+    hl.gesture({ fingers = fingers, direction = "down", action = gestures.down })
+end
 -- Hyprland names the directions the other way round from how they feel: pinchin is the fingers moving apart.
-hl.gesture({
-    fingers = 4,
-    direction = "pinchout",
-    action = function()
-        hl.exec_cmd(shell .. " toggle launcher apps")
-    end
-})
-
-hl.gesture({
-    fingers = 4,
-    direction = "pinchin",
-    action = function()
-        desktop_show()
-    end
-})
+hl.gesture({ fingers = 4, direction = "pinchout", action = function() gestures.together(4) end })
+hl.gesture({ fingers = 4, direction = "pinchin", action = function() gestures.apart(4) end })
 
 return M

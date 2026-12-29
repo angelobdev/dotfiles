@@ -9,7 +9,10 @@ if plugins.overview then
     hl.config({ plugin = { overview = { disableGestures = true } } })
 end
 
-if plugins.hyprgrass then
+if plugins.hyprgrass and plugins.desktop and plugins.desktop.version() >= 2 then
+    -- desktop-hypr has the touchscreen (input.lua): without gestures hyprgrass lets every touch through.
+    hl.config({ plugin = { hyprgrass = { resize_on_border_long_press = false, hold_touches = false, touch_as_pointer = false, debug = { send_cancel = false } } } })
+elseif plugins.hyprgrass then
     local touch = plugins.hyprgrass
     hl.config({
         plugin = {

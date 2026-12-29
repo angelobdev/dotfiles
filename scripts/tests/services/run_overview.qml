@@ -47,22 +47,34 @@ TestCase {
         tryCompare(Overview, "progress", 1);
     }
     function test_heldByTheFingers() {
-        Hyprland.event("custom", "desktop-overview track 0.3");
+        const send = what => Hyprland.event("custom", "desktop-overview " + what);
+        send("follow 0.3");
         compare([Overview.shown, Overview.progress], [true, 0]);
         painted();
-        compare(Overview.progress, 0.3);
-        Hyprland.event("custom", "desktop-overview track 1.7");
+        tryCompare(Overview, "progress", 0.3);
+        send("follow 1.7");
         compare(Overview.progress, 1);
-        Hyprland.event("custom", "desktop-overview track 0");
+        send("follow 0");
         compare([Overview.shown, Overview.progress], [true, 0]);
-        Hyprland.event("custom", "desktop-overview commit");
+        send("follow 0.6");
+        send("release 0");
         compare([Overview.open, Overview.progress], [true, 1]);
-        Hyprland.event("custom", "desktop-overview track 0.6");
-        Hyprland.event("custom", "desktop-overview cancel");
+        // From where it is: down takes it away, and a flick decides before the middle.
+        send("follow -0.2");
+        compare(Overview.progress, 0.8);
+        send("release -3");
         compare([Overview.shown, Overview.progress], [false, 0]);
+        // Let go before the pictures, and a release that follows nothing.
+        send("follow 0.1");
+        send("release 3");
+        compare([Overview.open, Overview.progress], [true, 0]);
+        painted();
+        compare(Overview.progress, 1);
+        send("release -3");
+        compare(Overview.open, true);
     }
     function test_refused() {
-        compare([Overview.request("track", ""), Overview.request("track", "x"), Overview.request("spin", "")], [false, false, false]);
+        compare([Overview.request("follow", ""), Overview.request("release", "x"), Overview.request("spin", "")], [false, false, false]);
         compare(Overview.shown, false);
     }
     function test_pickFocusesOnceItIsGone() {

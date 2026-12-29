@@ -42,6 +42,12 @@ for test in "$repo"/scripts/tests/test_*.py; do run_test "$test" || failed+=("${
 if command -v cc >/dev/null; then
     cc -Wall -Wextra -Werror -shared -fPIC -O2 -o /dev/null "$repo/shell/.local/libexec/desktop/steam-scale.c" -ldl || failed+=(steam-scale.c)
 fi
+# The gestures of desktop-hypr, without a compositor.
+if command -v c++ >/dev/null; then
+    touch_test=$(mktemp)
+    { c++ -std=c++23 -Wall -Wextra -Werror -D_GLIBCXX_ASSERTIONS -o "$touch_test" "$repo/scripts/tests/test_touch.cpp" && "$touch_test"; } || failed+=(test_touch.cpp)
+    rm -f "$touch_test"
+fi
 if command -v desktop-file-validate >/dev/null; then
     desktop-file-validate --no-hints "$repo"/shell/.local/share/applications/*.desktop "$repo"/steam-hidpi/.local/share/applications/*.desktop ||
         failed+=(desktop-file-validate)

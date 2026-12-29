@@ -6,20 +6,21 @@ The desktop is built for a 2-in-1: fold the laptop and the shell follows, with l
 
 ## Gestures
 
-| Touchscreen gesture (Hyprgrass) | Action |
+| Touchscreen gesture | Action |
 | --- | --- |
-| Three fingers left / right | Next / previous workspace; it switches as soon as the swipe is recognised |
-| Three fingers up | Applications |
-| Three fingers down | Control Center |
+| Three or four fingers left / right | Next / previous workspace, following the fingers |
+| Three or four fingers up | [Overview](../guide/interface.md#overview), following the fingers; down takes it away the same way |
+| Three or four fingers down | The windows of the active app, from every workspace |
+| Thumb and three fingers together | The apps, in the launcher |
+| Thumb and three fingers apart | [Show desktop](../guide/interface.md#desktop-icons); again brings the windows back |
 | Three-finger long press | Assist button: show / hide |
-| Four fingers left / right | Move the active window to the previous / next workspace (it follows) |
-| Four fingers up | [Overview](../guide/interface.md#overview) |
-| Four fingers down | Notifications |
 | Two-finger long press, then drag | Move the window (as `Super` and the mouse) |
 | Long press on window border | Resize |
 | One finger sideways over the Theming panel or the assist menu | Next / previous tab or page (to the left for the next); lists still scroll and sliders keep the finger |
 
-Three fingers moving apart zoom the screen in around the pointer and moving together zoom it out, in the steps of `Super + Alt + plus / minus` (Hyprland calls these `pinchin` and `pinchout` respectively). The touchpad has other gestures, [those of macOS](../guide/interface.md#touchpad-gestures); there are no edge swipes, which were not always recognised. Apps that ignore touch altogether, Kitty among them, still respond to one finger: a drag scrolls and a tap clicks. Gestures stay away from the window under them: three or more fingers never reach an app, even when no gesture follows, and two fingers held still wait for the long press, so an app gets them once they move or lift, or when the long press delay (400 ms) passes without one. A single finger reaches an app within 40 ms. Everything else is in the assist button. In tablet mode, Hints lists these gestures first (title "Gestures and shortcuts"), after the shortcuts in laptop mode, and not at all on a computer without a touchscreen; and the launcher, Session menu and Theming panel drop their keyboard-only hints. Sensitivity and actions are in `hypr/.config/hypr/config/plugins.lua`.
+They are [those of the touchpad](../guide/interface.md#touchpad-gestures). Let go, a workspace or the overview goes on when the fingers were past the middle, or were still going that way; a flick back takes it back, wherever it was. The Control Center and the notifications are in the bar and in the assist button, and a window goes to another workspace from the overview or the assist button. There are no edge swipes.
+
+Three fingers moving apart zoom the screen in around the pointer and moving together zoom it out, in the steps of `Super + Alt + plus / minus`. Apps that ignore touch altogether, Kitty among them, still respond to one finger: a drag scrolls and a tap clicks. Gestures stay away from the window under them: three or more fingers never reach an app, even when no gesture follows, and two fingers held still wait for the long press, so an app gets them once they move or lift, or when the long press delay (400 ms) passes without one. A single finger reaches an app within 40 ms. Everything else is in the assist button. In tablet mode, Hints lists these gestures first (title "Gestures and shortcuts"), after the shortcuts in laptop mode, and not at all on a computer without a touchscreen; and the launcher, Session menu and Theming panel drop their keyboard-only hints. The actions are in `hypr/.config/hypr/config/input.lua`; the gestures themselves are read by [desktop-hypr](../guide/plugins.md) (`native/desktop-hypr/touch.hpp` has their distances and times).
 
 **Window menu:** Fullscreen, Floating, Move to the previous / next workspace and Close window for the active window. In tablet mode (and on a bar too narrow for the title) the icon of the active app sits after the workspaces and opens it with a tap; the Window action of the assist button and `desktop-shell window-menu` open it too. With a mouse, a right click or a long press on the title does the same.
 

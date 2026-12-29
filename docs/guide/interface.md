@@ -109,12 +109,12 @@ Those of macOS, with three or four fingers alike (`input.lua`):
 | Gesture | Action |
 | --- | --- |
 | Three or four fingers left / right | Next / previous workspace, following the fingers |
-| Three or four fingers up | The [overview](#overview): the workspaces and the windows of this one (Mission Control) |
-| Three or four fingers down | The windows of the active app (App Exposé), from every workspace, minimized ones too; while the overview is open, out of it |
+| Three or four fingers up | The [overview](#overview): the workspaces and the windows of this one (Mission Control), following the fingers; down takes it away the same way |
+| Three or four fingers down | The windows of the active app (App Exposé), from every workspace, minimized ones too |
 | Thumb and three fingers together | The apps, in the launcher |
 | Thumb and three fingers apart | [Show desktop](#desktop-icons); again brings the windows back |
 
-App Exposé is picked from with a click, or with the arrows and `Return`; `Esc`, a click outside or the same gesture closes it. The touchscreen has its own set ([Tablet and touch](../features/tablet-and-touch.md#gestures)).
+App Exposé is picked from with a click, or with the arrows and `Return`; `Esc`, a click outside or the same gesture closes it. The touchscreen has the same ones, and a few more ([Tablet and touch](../features/tablet-and-touch.md#gestures)).
 
 ### Desktop icons
 
@@ -228,7 +228,7 @@ The launcher has the three captures too, and `desktop-shell capture [region|wind
 
 The workspaces of the monitor in miniature along the top, with a "+" for a new one, and below them the windows of the current workspace, live and side by side, over the wallpaper. Every monitor shows its own.
 
-It opens with `Super + Tab`, three or four fingers up on the touchpad, four fingers up on the touchscreen, the assist button, the launcher (**Overview**), `desktop-shell overview`, or the top-left corner of a monitor: rest the pointer in the 8 px zone of the bar for 220 ms. The corner fires once per visit, so leave it to use it again, clicks still reach the button under it, and it is off in tablet mode.
+It opens with `Super + Tab`, three or four fingers up on the touchpad or the touchscreen, the assist button, the launcher (**Overview**), `desktop-shell overview`, or the top-left corner of a monitor: rest the pointer in the 8 px zone of the bar for 220 ms. The corner fires once per visit, so leave it to use it again, clicks still reach the button under it, and it is off in tablet mode.
 
 | In the overview | |
 | --- | --- |

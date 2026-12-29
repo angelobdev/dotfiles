@@ -13,36 +13,32 @@ Overlay {
     panelName: "hints"
     dialog: true
     property var bindings: []
-    // The touchscreen gestures (hypr/config/plugins.lua) and touch interactions of the shell: first in
+    // The touchscreen gestures (hypr/config/input.lua) and touch interactions of the shell: first in
     // tablet mode, after the shortcuts otherwise, and left out on a computer without a touchscreen.
     readonly property var gestures: [
         {
-            keys: I18n.tr("hints.gestures.threeSideways"),
+            keys: I18n.tr("hints.gestures.sideways"),
             name: I18n.tr("hints.gestures.workspace")
         },
         {
-            keys: I18n.tr("hints.gestures.threeUp"),
+            keys: I18n.tr("hints.gestures.up"),
+            name: I18n.tr("hints.gestures.overview")
+        },
+        {
+            keys: I18n.tr("hints.gestures.down"),
+            name: I18n.tr("hints.gestures.appWindows")
+        },
+        {
+            keys: I18n.tr("hints.gestures.together"),
             name: I18n.tr("launcher.title")
         },
         {
-            keys: I18n.tr("hints.gestures.threeDown"),
-            name: I18n.tr("controlCenter.title")
+            keys: I18n.tr("hints.gestures.apart"),
+            name: I18n.tr("hints.gestures.showDesktop")
         },
         {
             keys: I18n.tr("hints.gestures.threeHold"),
             name: I18n.tr("hints.gestures.assist")
-        },
-        {
-            keys: I18n.tr("hints.gestures.fourSideways"),
-            name: I18n.tr("hints.gestures.moveWindow")
-        },
-        {
-            keys: I18n.tr("hints.gestures.fourUp"),
-            name: I18n.tr("hints.gestures.overview")
-        },
-        {
-            keys: I18n.tr("hints.gestures.fourDown"),
-            name: I18n.tr("notifications.title")
         },
         {
             keys: I18n.tr("hints.gestures.twoHold"),

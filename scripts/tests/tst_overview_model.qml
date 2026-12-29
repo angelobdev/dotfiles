@@ -79,6 +79,19 @@ TestCase {
         compare(OverviewModel.neighbour(slots, "c", 0, -1), "a");
         compare(OverviewModel.neighbour({}, "", 1, 0), "");
     }
+    function test_letGo() {
+        // Slowly: the nearer end. A flick: its way, wherever it was.
+        compare([[0.4, 0], [0.6, 0], [0.2, 2], [0.8, -2], [0.6, -0.3]].map(at => OverviewModel.letGo(at[0], at[1], 320).open), [false, true, true, false, true]);
+        // The animation starts at the speed of the fingers: the slope of its curve.
+        for (const at of [[0.5, 1], [0.3, 3], [0.7, -2]]) {
+            const way = OverviewModel.letGo(at[0], at[1], 320);
+            const left = way.open ? 1 - at[0] : at[0];
+            fuzzyCompare(way.curve[1] / way.curve[0] * left / (way.duration / 1000), Math.abs(at[1]), 0.05);
+        }
+        verify(OverviewModel.letGo(0.5, 20, 320).duration < 150);
+        compare(OverviewModel.letGo(1, 1, 320).duration, 0);
+        compare(OverviewModel.letGo(0.5, 1, 0).duration, 0);
+    }
     function test_desktopKeys() {
         compare(["1", "9", "0", "a", "", "12"].map(OverviewModel.desktopOf), [1, 9, 10, 0, 0, 0]);
     }
