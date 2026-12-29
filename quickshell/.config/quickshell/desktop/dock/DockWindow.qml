@@ -45,8 +45,8 @@ PanelWindow {
     readonly property bool barEdited: BarLayout.editingScreen === screen.name
     readonly property bool shown: Config.dockEnabled && Dock.items.length > 0 && !fullscreen && !barEdited && (hovered || dragKey !== "" || Dock.menuScreen === screen.name || request === true || request !== false && (Dock.peeks[screen.name] !== undefined || emptyWorkspace))
     readonly property int margin: 14
-    // Hover magnification is for the mouse. In tablet mode a touch also warps the pointer under the finger
-    // (hyprgrass), so the icons would grow and slide under a tap; there they stay still.
+    // Hover magnification is for the mouse. In tablet mode a touch can also leave the pointer under the finger
+    // (desktop-hypr), so the icons would grow and slide under a tap; there they stay still.
     readonly property bool magnifies: !Tablet.active
     // Room above the shelf for magnified icons.
     readonly property real rise: magnifies ? root.iconSize * Math.max(0, Config.dockMagnification - 1) : 0

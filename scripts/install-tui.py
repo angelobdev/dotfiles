@@ -43,7 +43,7 @@ DESCRIPTIONS = {
     'hardware.camera': 'The camera: libcamera for MIPI cameras (Intel IPU), with its sensing controller firmware.',
     'hardware.fingerprint': 'The fingerprint reader (fprintd): GDM, sudo and the polkit prompt try it first.',
     'hardware.firmware': 'Firmware updates (fwupd) and Thunderbolt devices (bolt).',
-    'tablet': 'A 2-in-1: screen rotation, stylus, sign-in without the fingerprint reader while folded, touchscreen gestures (Hyprgrass).',
+    'tablet': 'A 2-in-1: screen rotation, stylus, sign-in without the fingerprint reader while folded, touchscreen gestures.',
     'plugins': 'The Hyprland plugins, one by one, and the tools and headers building them needs.',
     'plugins.hyprglass': 'Hyprglass: liquid glass on the shell and the windows.',
     'plugins.desktop-hypr': 'Title bars with minimize, maximize and close on floating windows, the same for every application.',

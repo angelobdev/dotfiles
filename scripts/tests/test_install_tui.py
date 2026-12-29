@@ -91,7 +91,7 @@ class ChoiceTests(unittest.TestCase):
         self.assertEqual(tui.command(plan(firmware='~/HP pack')), "./scripts/install-desktop.py apply --profiles core,plugins --firmware '~/HP pack'")
 
     def test_every_plugin_state_is_described(self):
-        states = {value for name, value in vars(tui.bundle).items() if name.isupper() and name not in ('FILES', 'REPOSITORY', 'VERIFIED', 'CACHE', 'STAMP', 'PACKAGING', 'PLUGINS', 'RECORD', 'PROFILE_OF', 'PROFILES_VERSION', 'UNITS_OF_V2', 'PLUGIN_PARTS', 'FORMER_PARTS', 'RENAMED_PARTS')}
+        states = {value for name, value in vars(tui.bundle).items() if name.isupper() and name not in ('FILES', 'REPOSITORY', 'VERIFIED', 'CACHE', 'STAMP', 'PACKAGING', 'PLUGINS', 'RECORD', 'PROFILE_OF', 'ALSO_WITH', 'PROFILES_VERSION', 'UNITS_OF_V2', 'PLUGIN_PARTS', 'FORMER_PARTS', 'RENAMED_PARTS')}
         self.assertEqual(set(tui.PLUGIN_STATES), states)
 
     def test_finish_only_while_the_first_login_has_not(self):

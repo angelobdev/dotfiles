@@ -230,7 +230,7 @@ Row {
             text: root.label
             above: true
             gap: 8 + Math.max(0, -icon.y)
-            // A touch leaves the pointer over the icon (hyprgrass warps it): no hover tooltip in tablet mode.
+            // A touch leaves the pointer over the icon (desktop-hypr moves it there when the application knows no touch): no hover tooltip in tablet mode.
             hovered: mouse.containsMouse && !mouse.pressed && !Tablet.active || root.selected
         }
     }

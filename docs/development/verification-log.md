@@ -1746,3 +1746,11 @@ In the live session, the overview driven by the same events (`hyprctl eval`): it
 At a real login (Fedora) the bundle was rebuilt and the plugin loaded; the user tried it with real fingers and found that everything works.
 
 Not recorded as tried one by one: the lock screen and the shell's surfaces under a finger, rotation.
+
+## hyprgrass removed, 2026-12-29
+
+- The user tried the touchscreen of desktop-hypr after a login and asked for hyprgrass to go: its pin, its patch, its build steps and the packages only it needed (meson, ninja, glm, patch) went.
+- `tablet` now builds desktop-hypr, with or without `plugins.desktop-hypr` (`test_plugins.py`).
+- Both plugins compiled from the new packaging in an empty home, without missing libraries.
+
+Not tried: the login that builds the smaller bundle, the build in the Arch container.

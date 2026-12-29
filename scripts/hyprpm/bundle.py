@@ -15,7 +15,7 @@ from build import PLUGINS, release_id
 
 PACKAGING = Path(__file__).resolve().parent
 # What hyprpm builds from: a change to any of these is a new bundle, rebuilt at the next login.
-FILES = {name: PACKAGING / name for name in ('build.py', 'hyprpm.toml', 'hyprgrass-touch-as-pointer.patch')}
+FILES = {name: PACKAGING / name for name in ('build.py', 'hyprpm.toml')}
 FILES.update((f'desktop-hypr/{path.name}', path) for path in sorted(build.SOURCE.iterdir()))
 REPOSITORY = 'dotfiles-desktop'
 # Builds of Hyprland and its headers the pins in build.py were verified against: Fedora's RPM, Arch's package.
@@ -24,8 +24,10 @@ CACHE = Path('/var/cache/hyprpm') / getpass.getuser()
 STAMP = Path.home() / '.local/state/dotfiles/hypr-plugins.json'
 # The installer's record (install-desktop.py RECORD): its profiles say which plugins to build.
 RECORD = Path(os.environ.get('XDG_STATE_HOME') or Path.home() / '.local/state') / 'dotfiles/install.json'
-# The unit of the installer each plugin comes with: a part of plugins, and the touchscreen gestures with tablet.
-PROFILE_OF = {'hyprgrass': 'tablet', 'hyprglass': 'plugins.hyprglass', 'desktop-hypr': 'plugins.desktop-hypr'}
+# The unit of the installer each plugin comes with: a part of plugins.
+PROFILE_OF = {'hyprglass': 'plugins.hyprglass', 'desktop-hypr': 'plugins.desktop-hypr'}
+# Another unit that needs it: the touchscreen gestures of a 2-in-1.
+ALSO_WITH = {'desktop-hypr': 'tablet'}
 # Records say which profiles they name. 2: tablet left hardware. 3: profiles have parts (profile.part), herdr became
 # assistant, media radio, codecs went into core, steam-hidpi into gaming, and apps split into apps and utils. 4: the
 # plugins are parts of plugins. 5: the title bars (hyprbars) joined them. 6: Hyprspace left, the overview is the shell's.
@@ -121,7 +123,7 @@ def recorded_profiles():
 def selected(profiles=False):
     # The plugins to build, in PLUGINS order: those whose unit is installed, or all of them without a record.
     profiles = recorded_profiles() if profiles is False else profiles
-    return tuple(name for name in PLUGINS if profiles is None or PROFILE_OF[name] in profiles)
+    return tuple(name for name in PLUGINS if profiles is None or PROFILE_OF[name] in profiles or ALSO_WITH.get(name) in profiles)
 
 
 def manifest(names):

@@ -8,15 +8,9 @@ import subprocess
 import sys
 
 PLUGINS = {
-    'hyprgrass': ('horriblename/hyprgrass', 'ea826d73c1c3e00e8332e11d90da10afbecdefbb', 'build/src/libhyprgrass.so'),
     'hyprglass': ('hyprnux/hyprglass', '11c0dd6a3f8ce7ecfb22471a67931244b24ce367', 'hyprglass.so'),
     # Ours: its source is in this repository, so it has neither a remote nor a pin.
     'desktop-hypr': ('', '', 'desktop-hypr.so'),
-}
-# Local changes, applied on top of the pins above. Hyprgrass: one finger works as the pointer on clients without touch
-# (hold_touches is upstream since its pin).
-PATCHES = {
-    'hyprgrass': Path(__file__).resolve().with_name('hyprgrass-touch-as-pointer.patch'),
 }
 # The source of our own plugin: beside this file in the bundle hyprpm clones, in native/ in the repository.
 HERE = Path(__file__).resolve().parent
@@ -54,11 +48,9 @@ def package_version(package):
 
 
 def cache_key(name):
-    # A build is reused until its Hyprland, its pin, its patch or the build steps change: the other pins do not count.
+    # A build is reused until its Hyprland, its pin or the build steps change: the other pins do not count.
     repo, revision, artifact = PLUGINS[name]
     parts = [package_version('hyprland'), repo, revision, artifact, inspect.getsource(build)]
-    if name in PATCHES:
-        parts.append(PATCHES[name].read_text())
     if name == 'desktop-hypr':
         parts += [text for path in sorted(SOURCE.iterdir()) for text in (path.name, path.read_text())]
     return hashlib.sha256('\0'.join(parts).encode()).hexdigest()[:20]
@@ -96,16 +88,8 @@ def build(name):
         run('git', 'fetch', '--depth', '1', 'origin', revision, cwd=cache)
         run('git', 'checkout', '--detach', revision, cwd=cache)
         run('git', 'submodule', 'update', '--init', '--recursive', '--depth', '1', cwd=cache)
-        if name in PATCHES:
-            # A build that stopped halfway has already patched this checkout.
-            run('git', 'checkout', '--', '.', cwd=cache)
-            run('git', 'apply', str(PATCHES[name]), cwd=cache)
-        jobs = '2'  # Keep desktop responsiveness and memory use predictable.
-        if name == 'hyprglass':
-            run('make', '-j' + jobs, cwd=cache)
-        else:
-            run('meson', 'setup', 'build', '--reconfigure', cwd=cache) if (cache / 'build/build.ninja').exists() else run('meson', 'setup', 'build', cwd=cache)
-            run('ninja', '-C', 'build', '-j' + jobs, cwd=cache)
+        # Two jobs keep the desktop responsive and memory use predictable.
+        run('make', '-j2', cwd=cache)
         if not (cache / artifact).is_file():
             raise RuntimeError('Build produced no artifact: ' + name)
         stamp.write_text(revision + '\n')
@@ -113,7 +97,7 @@ def build(name):
     Path('out').mkdir(exist_ok=True)
     shutil.copy2(cache / artifact, Path('out') / (name + '.so'))
     if name == 'desktop-hypr':
-        # Parts of its title bar come from hyprbars, whose BSD-3-Clause asks for its notice with binary copies.
+        # Parts of it come from hyprbars and hyprgrass, whose BSD-3-Clause asks for its notice with binary copies.
         licenses = Path.home() / '.local/share/licenses/desktop-hypr'
         licenses.mkdir(parents=True, exist_ok=True)
         shutil.copy2(cache / 'LICENSE', licenses / 'LICENSE')

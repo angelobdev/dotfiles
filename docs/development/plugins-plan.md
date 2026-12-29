@@ -2,7 +2,7 @@
 
 [← Roadmap](roadmap.md)
 
-Steps 1 and 2 are done, Hyprspace and HyprCapture removed (2026-12-28), and step 3, hyprbars removed (2026-12-29). The rest is a plan, to be taken one plugin at a time. Numbers are from the pinned revisions on 2026-12-28 (Hyprland 0.57.2, Quickshell 0.3.2).
+Steps 1 and 2 are done, Hyprspace and HyprCapture removed (2026-12-28), and steps 3 and 4, hyprbars and hyprgrass removed (2026-12-29). hyprglass is the only third-party plugin left. The rest is a plan, to be taken one plugin at a time. Numbers are from the pinned revisions on 2026-12-28 (Hyprland 0.57.2, Quickshell 0.3.2).
 
 ## Why
 
@@ -31,7 +31,7 @@ Move to Quickshell what a client can do, and put the rest in one small plugin of
 1. **Overview in Quickshell.** Done, Hyprspace removed: `services/Overview.qml` and `overview/`, in the place of Hyprspace everywhere it was opened, plus `Super + Tab` ([guide](../guide/interface.md#overview)). 120 Hz and about 40 ms before it moves, on the built-in display. Still to see: two monitors, a finger on the screen.
 2. **Screenshots in Quickshell.** Done, HyprCapture removed: `services/Capture.qml` and `capture/`, on all four shortcuts ([guide](../guide/interface.md#screenshots)). The file has exactly the pixels of the screen at scale 1.667. Still to see: two monitors, HDR.
 3. **`desktop-hypr`, title bars and minimize.** Done, hyprbars removed: `native/desktop-hypr`, and `native/qt-title-bar`, so that Qt 6 applications draw their own bar ([guide](../guide/plugins.md#title-bars)).
-4. **`desktop-hypr`, touch.** Written (2026-12-29), hyprgrass still in the bundle until it has been used with real fingers. The touchscreen has the gestures of the touchpad; the workspaces and the overview follow the fingers on both ([guide](../features/tablet-and-touch.md#gestures)). `touch.hpp` decides what the fingers mean, without Hyprland, and `scripts/tests/test_touch.cpp` tries it; `gestures.cpp` does it. While desktop-hypr has them, `plugins.lua` switches hyprgrass off. Left for later: swipes from the edges with one finger, as on an iPad (up from the bottom the overview, down from the top right the Control Center, from the top left the notifications).
+4. **`desktop-hypr`, touch.** Done, hyprgrass removed. The touchscreen has the gestures of the touchpad; the workspaces and the overview follow the fingers on both ([guide](../features/tablet-and-touch.md#gestures)). `touch.hpp` decides what the fingers mean, without Hyprland, and `scripts/tests/test_touch.cpp` tries it; `gestures.cpp` does it. Left for later: swipes from the edges with one finger, as on an iPad (up from the bottom the overview, down from the top right the Control Center, from the top left the notifications).
 5. **Glass.** To choose, after a prototype of each:
    - **A. Our own renderer in `desktop-hypr`**, only the liquid look: blur, edge refraction, density. Same picture as now, live, on windows too. It is the largest part to write and to keep up with Hyprland, and needs at least a hook or a pass element of the renderer.
    - **B. Shell only.** Hyprland's native blur behind everything, and for what opens for a moment (launcher, Control Center) a still of the screen taken just before, bent by `lens.frag`, which already does this inside Settings. No hook, but the dock, menus and windows lose refraction, and a video behind stays still.

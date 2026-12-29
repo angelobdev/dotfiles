@@ -314,8 +314,8 @@ default = true
 packages = ['bolt', 'fwupd']
 
 # A 2-in-1 (this laptop: an HP OmniBook Ultra Flip): the accelerometer behind screen rotation, the stylus, the
-# sign-in that skips the fingerprint reader while folded, and the Hyprgrass touchscreen gestures (built only with
-# this profile).
+# sign-in that skips the fingerprint reader while folded, and the touchscreen gestures (desktop-hypr, built with
+# this profile too).
 [fedora.tablet]
 packages = ['iio-sensor-proxy', 'libwacom', 'fprintd', 'fprintd-pam']
 # The fingerprint as hardware.fingerprint has it, and the tablet sign-in on top (scripts/tablet-auth.sh).
@@ -338,12 +338,11 @@ hid_sensor_hub
 '''
 
 # Building the Hyprland plugins: the tools and Hyprland's headers here, and each plugin as a part (scripts/hyprpm:
-# hyprglass and desktop-hypr are make; Hyprgrass, which tablet brings, is meson). hyprland-devel stays installed: the login
-# check reads its version.
+# both are make). hyprland-devel stays installed: the login check reads its version.
 [fedora.plugins]
 packages = [
-    'hyprland-devel', 'git', 'gcc-c++', 'make', 'pkgconf-pkg-config', 'meson', 'ninja-build', 'patch', 'cpio',
-    'glm-devel', 'lua-devel', 'pango-devel', 'libXcursor-devel', 'json-devel',
+    'hyprland-devel', 'git', 'gcc-c++', 'make', 'pkgconf-pkg-config', 'cpio',
+    'lua-devel', 'pango-devel', 'libXcursor-devel', 'json-devel',
 ]
 
 # Liquid glass on the shell and the windows.
@@ -770,7 +769,7 @@ TimeoutStopSec=3s
 default = true
 packages = ['bolt', 'fwupd']
 
-# A 2-in-1: rotation, the stylus and the Hyprgrass gestures. The tablet sign-in is not ported yet.
+# A 2-in-1: rotation, the stylus and the touchscreen gestures. The tablet sign-in is not ported yet.
 [arch.tablet]
 packages = ['iio-sensor-proxy', 'libwacom']
 
@@ -792,7 +791,7 @@ hid_sensor_hub
 # Building the Hyprland plugins, in parts as on Fedora: the hyprland package has the headers, and Arch splits no -devel
 # packages.
 [arch.plugins]
-packages = ['git', 'gcc', 'make', 'pkgconf', 'meson', 'ninja', 'patch', 'cpio', 'glm', 'lua', 'pango', 'libxcursor', 'nlohmann-json']
+packages = ['git', 'gcc', 'make', 'pkgconf', 'cpio', 'lua', 'pango', 'libxcursor', 'nlohmann-json']
 
 [arch.plugins.parts.hyprglass]
 default = true

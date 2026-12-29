@@ -108,7 +108,7 @@ class StatusTests(Home):
         self.assertIn('python3 build.py', manifest)
         source = {f'desktop-hypr/{path.name}' for path in (REPO / 'native/desktop-hypr').iterdir()}
         self.assertIn('desktop-hypr/main.cpp', source)
-        self.assertEqual(set(bundle.FILES), {'build.py', 'hyprpm.toml', *(patch.name for patch in build.PATCHES.values()), *source})
+        self.assertEqual(set(bundle.FILES), {'build.py', 'hyprpm.toml', *source})
 
     def test_verify_refuses_other_builds(self):
         with mock.patch.object(bundle, 'package_version', side_effect=lambda package: '0.58.0-1.fc45.x86_64'):
@@ -288,13 +288,13 @@ class LoadedTests(unittest.TestCase):
             self.assertEqual(installer.loaded(), set())
 
     def test_only_our_plugins_count(self):
-        reply = json.dumps([{'name': 'hyprgrass'}, {'name': 'someone-else'}])
+        reply = json.dumps([{'name': 'hyprglass'}, {'name': 'someone-else'}])
         with mock.patch('subprocess.check_output', return_value=reply):
-            self.assertEqual(installer.loaded(), {'hyprgrass'})
+            self.assertEqual(installer.loaded(), {'hyprglass'})
 
 
 class SelectionTests(unittest.TestCase):
-    """Which plugins the installed profiles build: Hyprgrass only with tablet."""
+    """Which plugins the installed profiles build."""
 
     def record(self, value):
         folder = tempfile.TemporaryDirectory()
@@ -309,11 +309,12 @@ class SelectionTests(unittest.TestCase):
         self.record('not a record')
         self.assertEqual(bundle.selected(), tuple(build.PLUGINS))
 
-    def test_hyprgrass_only_with_tablet(self):
-        self.record({'profiles': ['core', 'hardware', 'plugins', *bundle.PLUGIN_PARTS], 'profiles_version': bundle.PROFILES_VERSION})
-        self.assertNotIn('hyprgrass', bundle.selected())
-        self.record({'profiles': ['core', 'tablet', 'plugins', *bundle.PLUGIN_PARTS], 'profiles_version': bundle.PROFILES_VERSION})
-        self.assertIn('hyprgrass', bundle.selected())
+    def test_a_2_in_1_has_its_gestures(self):
+        # desktop-hypr reads the touchscreen: tablet needs it, whatever was chosen for the title bars.
+        self.record({'profiles': ['core', 'tablet', 'plugins', 'plugins.hyprglass'], 'profiles_version': bundle.PROFILES_VERSION})
+        self.assertEqual(bundle.selected(), ('hyprglass', 'desktop-hypr'))
+        self.record({'profiles': ['core', 'hardware', 'plugins', 'plugins.hyprglass'], 'profiles_version': bundle.PROFILES_VERSION})
+        self.assertEqual(bundle.selected(), ('hyprglass',))
 
     def test_each_plugin_with_its_part(self):
         self.record({'profiles': ['core', 'plugins', 'plugins.hyprglass'], 'profiles_version': bundle.PROFILES_VERSION})
@@ -337,13 +338,12 @@ class SelectionTests(unittest.TestCase):
         self.record({'profiles': ['core', 'plugins', 'plugins.hyprglass', 'plugins.hyprbars'], 'profiles_version': 7})
         self.assertEqual(bundle.recorded_profiles(), ['core', 'plugins', 'plugins.hyprglass', 'plugins.desktop-hypr'])
 
-    def test_a_record_from_before_the_tablet_profile_keeps_hyprgrass(self):
+    def test_a_record_from_before_the_tablet_profile_keeps_tablet(self):
         # hardware held what tablet holds now.
         self.record({'profiles': ['core', 'hardware', 'plugins']})
         self.assertEqual(bundle.recorded_profiles(), ['core', *bundle.UNITS_OF_V2['hardware'], 'tablet', 'plugins', *bundle.PLUGIN_PARTS])
-        self.assertIn('hyprgrass', bundle.selected())
         self.record({'profiles': ['core', 'plugins']})
-        self.assertNotIn('hyprgrass', bundle.selected())
+        self.assertNotIn('tablet', bundle.recorded_profiles())
 
     def test_a_version_2_record_in_the_names_of_version_3(self):
         # Only names change: what each old profile installed, in the units that hold it now.
@@ -362,14 +362,14 @@ class SelectionTests(unittest.TestCase):
         # A laptop with every plugin rebuilds nothing because of the selection.
         old = __import__('hashlib').sha256(b''.join(path.read_bytes() for path in bundle.FILES.values())).hexdigest()[:16]
         self.assertEqual(bundle.digest(tuple(build.PLUGINS)), old)
-        self.assertNotEqual(bundle.digest(bundle.selected(['core', 'plugins', *bundle.PLUGIN_PARTS])), old)
+        self.assertNotEqual(bundle.digest(bundle.selected(['core', 'plugins', 'plugins.hyprglass'])), old)
 
     def test_the_manifest_lists_only_the_selection(self):
         import tomllib
         full = tomllib.loads(bundle.manifest(tuple(build.PLUGINS)))
         self.assertEqual(set(full) - {'repository'}, set(build.PLUGINS))
-        without = tomllib.loads(bundle.manifest(bundle.selected(['core', 'plugins', *bundle.PLUGIN_PARTS])))
-        self.assertEqual(set(without) - {'repository'}, set(build.PLUGINS) - {'hyprgrass'})
+        without = tomllib.loads(bundle.manifest(bundle.selected(['core', 'plugins', 'plugins.hyprglass'])))
+        self.assertEqual(set(without) - {'repository'}, set(build.PLUGINS) - {'desktop-hypr'})
         self.assertEqual(without['hyprglass'], full['hyprglass'])
 
 
@@ -397,15 +397,6 @@ class CacheTests(unittest.TestCase):
         self.assertEqual({k: v for k, v in before.items() if k != 'hyprglass'},
                          {k: v for k, v in after.items() if k != 'hyprglass'})
 
-    def test_a_patch_counts_only_for_its_plugin(self):
-        before = self.keys()
-        patch = self.cache / 'other.patch'
-        patch.write_text('another patch\n')
-        for name in build.PATCHES:
-            with mock.patch.dict(build.PATCHES, {name: patch}):
-                after = self.keys()
-            self.assertEqual([other for other in build.PLUGINS if before[other] != after[other]], [name])
-
     def test_another_hyprland_changes_every_key(self):
         before = self.keys()
         with mock.patch.object(build, 'package_version', return_value='0.58.0-1.fc45.x86_64'):
@@ -420,12 +411,12 @@ class CacheTests(unittest.TestCase):
 
     def test_prune_keeps_the_current_build_and_the_other_plugins(self):
         current = self.cache / 'hyprglass/current'
-        for path in (current, self.cache / 'hyprglass/old', self.cache / 'hyprgrass/kept',
+        for path in (current, self.cache / 'hyprglass/old', self.cache / 'desktop-hypr/kept',
                      self.cache / '1e76f99bfec7856f2614/hyprglass'):
             path.mkdir(parents=True)
         build.prune('hyprglass', 'current')
         self.assertEqual(sorted(p.relative_to(self.cache).as_posix() for p in self.cache.glob('*/*')),
-                         ['hyprglass/current', 'hyprgrass/kept'])
+                         ['desktop-hypr/kept', 'hyprglass/current'])
 
     def test_a_cached_build_is_copied_without_building(self):
         key = build.cache_key('hyprglass')
@@ -518,7 +509,7 @@ class CacheCleanupTests(StateDirectory):
             patcher.start()
             self.addCleanup(patcher.stop)
         self.current = self.cache / 'hyprglass' / build.cache_key('hyprglass')
-        for path in (self.current, self.cache / 'hyprglass/old', self.cache / 'hyprgrass/old', self.cache / '1e76f99bfec7856f2614/hyprglass'):
+        for path in (self.current, self.cache / 'hyprglass/old', self.cache / 'desktop-hypr/old', self.cache / '1e76f99bfec7856f2614/hyprglass'):
             path.mkdir(parents=True)
             (path / 'file').write_bytes(b'x' * 10)
 
@@ -527,7 +518,7 @@ class CacheCleanupTests(StateDirectory):
         self.assertTrue(entries[('hyprglass', self.current.name)]['current'])
         self.assertFalse(entries[('hyprglass', 'old')]['current'])
         self.assertFalse(entries[('', '1e76f99bfec7856f2614')]['current'])
-        self.assertEqual(entries[('hyprgrass', 'old')]['bytes'], 10)
+        self.assertEqual(entries[('desktop-hypr', 'old')]['bytes'], 10)
 
     def test_old_entries_go_and_the_current_ones_stay(self):
         plugins.main(['clear-cache', 'old'])

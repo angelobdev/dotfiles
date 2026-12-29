@@ -141,7 +141,7 @@ if [[ ${COMPILE:-} == 1 ]]; then
     # build.py compiles whatever Hyprland is installed: the guard of verified builds is in bundle.py.
     section 'Compile the plugins against this release'
     build=$(as_user mktemp -d)
-    for plugin in hyprgrass hyprglass desktop-hypr; do
+    for plugin in hyprglass desktop-hypr; do
         echo "-- $plugin"
         as_user bash -c "cd '$build' && python3 '$repo/scripts/hyprpm/build.py' '$plugin'" >"$build-$plugin.log" 2>&1 || {
             tail -30 "$build-$plugin.log"

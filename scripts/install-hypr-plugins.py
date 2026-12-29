@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Install the tested plugin set with hyprpm, using the headers of the installed Hyprland package.
 
-The set follows the installed profiles (bundle.selected): Hyprgrass only with tablet."""
+The set follows the installed profiles (bundle.selected)."""
 import json
 import os
 from pathlib import Path
@@ -20,7 +20,7 @@ from build import PLUGINS, run  # noqa: E402
 
 # The headers' pkg-config file, copied into the hyprpm cache with its prefix pointed there.
 HYPRLAND_PC = Path('/usr/share/pkgconfig/hyprland.pc')
-# Swapping a loaded plugin crashed Hyprland once (dlclose leaves hyprgrass mapped): only a session without them changes them.
+# Swapping a loaded plugin crashed Hyprland once (dlclose left it mapped): only a session without them changes them.
 AT_LOGIN = 'The plugins in use come from another build. They are rebuilt at the next login, before they load: log out and back in.'
 
 

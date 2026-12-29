@@ -1377,7 +1377,7 @@
         "system": {
           "about": "versione, rilascio, changelog, novità, computer, hardware, modello, processore, cpu, memoria, ram, kernel, distribuzione, hyprland, quickshell, repository",
           "advanced": "configurazione, errori di configurazione, impostazioni personali, hypr.lua, shell.json, cartella, file, ripristina, predefiniti",
-          "plugins": "plugin, plugin di hyprland, hyprgrass, hyprglass, desktop-hypr, barre del titolo, ricompila, cache di compilazione",
+          "plugins": "plugin, plugin di hyprland, hyprglass, desktop-hypr, barre del titolo, ricompila, cache di compilazione",
           "profiles": "installer, installa, rimuovi, pacchetti, app, gaming, giochi, componenti",
           "updates": "update, aggiorna, aggiornamento, pacchetti, flatpak, software, cerca aggiornamenti"
         },
@@ -1481,7 +1481,7 @@
       "descriptions": {
         "core": "Hyprland, Quickshell, GDM con la sessione hyprland-uwsm, portali, audio, rete, font, zsh e i codec (da RPM Fusion su Fedora): il desktop stesso.",
         "hardware": "Un portatile, a parti spuntate dove l’hardware c’è: Intel, audio, fotocamera, lettore di impronte, aggiornamenti firmware.",
-        "tablet": "Un 2 in 1: rotazione dello schermo, penna, accesso senza lettore di impronte da piegato, gesti sul touchscreen (Hyprgrass).",
+        "tablet": "Un 2 in 1: rotazione dello schermo, penna, accesso senza lettore di impronte da piegato, gesti sul touchscreen.",
         "plugins": "I plugin di Hyprland, uno per uno: Hyprglass (vetro liquido), desktop-hypr (barre del titolo), con gli strumenti e gli header che servono per compilarli.",
         "apps": "App desktop, una per una: Zen Browser, 1Password, VS Code, e Loupe, Papers e Showtime per immagini, PDF e video.",
         "utils": "Strumenti da riga di comando, uno per uno: Neovim, gcc, xclip, unrar, FUSE, gh, glab, uv, wev, Rust, Tailscale e lo strumento che installa i font Microsoft dalla tua ISO di Windows.",
