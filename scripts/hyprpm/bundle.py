@@ -19,7 +19,7 @@ FILES = {name: PACKAGING / name for name in ('build.py', 'hyprpm.toml')}
 FILES.update((f'desktop-hypr/{path.name}', path) for path in sorted(build.SOURCE.iterdir()))
 REPOSITORY = 'dotfiles-desktop'
 # Builds of Hyprland and its headers the plugins were verified against: Fedora's RPM, Arch's package.
-VERIFIED = ('0.57.1-1.fc45.x86_64', '0.57.2-1.fc45.x86_64', '0.57.2-2.fc45.x86_64', '0.57.2-3.fc45.x86_64', '0.57.2-4.fc45.x86_64', '0.57.2-5.fc45.x86_64', '0.57.1-1', '0.57.2-1', '0.57.2-2', '0.57.2-5')
+VERIFIED = ('0.57.1-1.fc45.x86_64', '0.57.2-1.fc45.x86_64', '0.57.2-2.fc45.x86_64', '0.57.2-3.fc45.x86_64', '0.57.2-4.fc45.x86_64', '0.57.2-5.fc45.x86_64', '0.57.1-1', '0.57.2-1', '0.57.2-2', '0.57.2-5', '0.57.2-6')
 CACHE = Path('/var/cache/hyprpm') / getpass.getuser()
 STAMP = Path.home() / '.local/state/dotfiles/hypr-plugins.json'
 # The installer's record (install-desktop.py RECORD): its profiles say which plugins to build.

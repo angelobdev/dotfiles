@@ -1815,3 +1815,19 @@ Not tried: a session without uwsm, a login after a crash of Hyprland.
 - After a login, tried by the user with real fingers: works.
 
 Not confirmed: a rotated screen, two monitors.
+
+## 1Password at logout, 2026-12-30
+
+- **Cause:** systemd sent SIGTERM to every process of 1Password at once; the one for the graphics went first and the main one gave up ("GPU process isn't usable. Goodbye", SIGTRAP or SIGILL).
+- **Now:** `KillMode=mixed` for its autostart unit (a drop-in) and for `desktop-1password`: only the main process is asked to end.
+- Tried with VS Code, also an Electron app, stopped by systemd three times each way: three core dumps with the default, none with `mixed`.
+- `check.yml` had failed since `282e604`: ImageMagick was missing there, and `test_title_bar.py` read a theme from the home folder.
+
+Not tried: 1Password itself at a logout.
+
+## Hyprland 0.57.2-6 on Arch, 2026-12-30
+
+- Arch's `extra` moved to `0.57.2-6` (the same commit, `11cbc6c`), which `VERIFIED` refused: an updated Arch would have had no plugin. Added.
+- In a fresh `archlinux:latest`: `desktop-hypr` 1.4 compiles with GCC 16.2.1, no library and no symbol of Hyprland missing, and so does the title bar for Qt 6.12.1.
+
+Not tried: loading them in an Arch session.
