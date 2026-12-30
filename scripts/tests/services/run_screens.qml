@@ -48,24 +48,6 @@ TestCase {
         SessionState.rotationLock = false;
         Tablet.request("off");
         compare([Tablet.transform, applied()], [0, "0"]);
-
-        const monitors = Stand.process("hyprctl monitors -j");
-        const listed = (a, b) => [
-                {
-                    name: "A",
-                    transform: a
-                },
-                {
-                    name: "B",
-                    transform: b
-                }
-            ];
-        monitors.answer(listed(0, 0));
-        compare(Tablet.remapping, []);
-        monitors.answer(listed(1, 0));
-        compare(Tablet.remapping, ["A"]);
-        verify(Tablet.remaps("A") && !Tablet.remaps("B"));
-        tryVerify(() => Tablet.remapping.length === 0, 1000);
     }
 
     function test_theMenuOfEachMonitor() {

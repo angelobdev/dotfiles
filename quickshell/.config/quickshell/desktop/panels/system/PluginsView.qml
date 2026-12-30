@@ -124,19 +124,11 @@ ColumnLayout {
                         required property var modelData
                         Layout.fillWidth: true
                         spacing: 12
-                        ColumnLayout {
+                        Line {
                             Layout.fillWidth: true
-                            spacing: 2
-                            Line {
-                                text: pluginRow.modelData.name + " · " + I18n.tr("settings.plugins.profile", [pluginRow.modelData.profile])
-                                font.pixelSize: Theme.textSize(13)
-                                font.weight: Font.DemiBold
-                            }
-                            Line {
-                                text: pluginRow.modelData.repo + " @ " + String(pluginRow.modelData.revision).slice(0, 7)
-                                color: Theme.muted
-                                font.pixelSize: Theme.textSize(11)
-                            }
+                            text: pluginRow.modelData.name + " · " + I18n.tr("settings.plugins.profile", [pluginRow.modelData.profile])
+                            font.pixelSize: Theme.textSize(13)
+                            font.weight: Font.DemiBold
                         }
                         Text {
                             text: root.pluginState(pluginRow.modelData)

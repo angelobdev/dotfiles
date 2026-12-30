@@ -2084,7 +2084,7 @@ class PartTests(unittest.TestCase):
         table = install_plan.flatten_parts(copy.deepcopy(MANIFEST['fedora']))
         with mock.patch.object(install_plan, 'touch_hardware', return_value=False), \
                 mock.patch.dict(install_plan.DETECT, {name: (lambda: False) for name in install_plan.DETECT}):
-            self.assertEqual(install_plan.default_profiles(table), 'core,hardware,hardware.firmware,plugins,plugins.hyprglass,plugins.desktop-hypr')
+            self.assertEqual(install_plan.default_profiles(table), 'core,hardware,hardware.firmware,plugins,plugins.desktop-hypr')
 
     def test_detection(self):
         with tempfile.TemporaryDirectory() as folder:
@@ -2121,8 +2121,8 @@ class UnitsFileTests(unittest.TestCase):
     """The installed units for Hyprland and the shell, written with the record."""
 
     def test_written_with_the_record_and_gone_with_the_desktop(self):
-        install_record.save_record({'profiles': ['core', 'plugins', 'plugins.hyprglass']})
-        self.assertEqual(install_paths.UNITS.read_text(), 'core\nplugins\nplugins.hyprglass\n')
+        install_record.save_record({'profiles': ['core', 'plugins', 'plugins.desktop-hypr']})
+        self.assertEqual(install_paths.UNITS.read_text(), 'core\nplugins\nplugins.desktop-hypr\n')
         install_record.save_record({'profiles': ['core'], 'uninstalled': True})
         self.assertFalse(install_paths.UNITS.exists())
         # A record without profiles yet: no file, so everything counts.

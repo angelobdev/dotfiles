@@ -215,7 +215,7 @@ ColumnLayout {
                 panel: root
             }
         }
-        // Glass: the Hyprglass options of the current theme, each saved as it is released.
+        // Glass: the glass options of the current theme, each saved as it is released.
         Loader {
             id: glassPage
             active: root.seen.includes("glass")

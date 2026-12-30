@@ -1785,3 +1785,11 @@ After the login, the owner found the glass as before, and its refraction too wea
 - **Found there and fixed:** dark lines between a light and a dark thing behind the glass (the dimming taken from hyprglass made middle tones darker than their neighbours; it now keeps their order), and text behind low pieces sharp up to under their own (the sharp part is now nearer the edge). Seen fixed in the nested session, then in the shell after another login, with the header of Settings too.
 
 Not tried: menus, the light theme in the shell itself, HDR, two monitors.
+
+## hyprglass removed, 2026-12-30
+
+- Records of the installer that name `plugins.hyprglass` get `plugins.desktop-hypr`, which draws the glass now (`test_plugins.py`).
+- desktop-hypr compiled from the new packaging in an empty home, without missing libraries.
+- The surfaces of the shell are no longer mapped again after a rotation. In a nested Hyprland with a layer mapped before, the glass is upright at 90 and at 180 degrees, where that of hyprglass was upside down ([#32](https://github.com/angelobdev/dotfiles/issues/32)).
+
+Not tried: the login that builds the smaller bundle, a rotation of the real screen, the build in the Arch container.

@@ -1,7 +1,7 @@
 .pragma library
 
 // The look of liquid glass at a density, 0 (clear) to 1 (dense), for the glass the shell draws itself (GlassLens.qml):
-// the same table as GLASS_LOOKS in theme_core.py, which gives Hyprglass its own (scripts/tests/test_theme.py compares
+// the same table as GLASS_LOOKS in theme_core.py, which gives desktop-hypr its own (scripts/tests/test_theme.py compares
 // them). blur is a radius here, in logical pixels, for the blur_strength at the same place.
 var LOOKS = {
     "dark": {

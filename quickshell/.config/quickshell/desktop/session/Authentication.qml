@@ -199,10 +199,9 @@ Scope {
     }
     PanelWindow {
         id: prompt
-        // Showing the window creates it, and Quickshell announces its screen again while visible is being set:
-        // read directly, that re-entered the visible binding (a binding loop). A string notifies only on a change.
+        // A string notifies only on a change.
         readonly property string screenName: screen?.name ?? ""
-        visible: (agent.isActive || root.granted) && !Tablet.remaps(screenName)
+        visible: agent.isActive || root.granted
         screen: root.promptScreen || Quickshell.screens[0]
         anchors {
             top: true

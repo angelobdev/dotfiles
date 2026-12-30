@@ -19,7 +19,7 @@ The running desktop reads files through symlinks into this repository:
 | Change | Also update |
 | --- | --- |
 | New panel | `ShellState.qml` allow-list, `desktop-shell` usage/allow-list, an `Overlay` instance in `shell.qml`, a bind in `binds.lua`, `docs/guide/interface.md` |
-| New layer namespace | Hyprglass/blur rules in `config/plugins.lua` and `config/rules.lua` |
+| New layer namespace | Glass and blur rules in `config/plugins.lua` and `config/rules.lua` |
 | New/renamed bind description | `i18n/Sources.js` mapping + both catalogs (Hints translation) |
 | New user-visible string | Both `en_US.json` and `it_IT.json`, same path and placeholders |
 | New helper or argv/stdout change | The QML service that parses it (byte-exact contract) |

@@ -6,7 +6,7 @@ import ".."
 
 // What the installer installed: its units (profiles, and parts as profile.part), one per line in
 // $XDG_STATE_HOME/dotfiles/units, which install-desktop.py writes with its record. What needs a unit shows only with
-// it: has("plugins", "hyprglass") for the part plugins.hyprglass, has("assistant") for a profile. Hyprland reads the same file (hypr/config/installed.lua). Without
+// it: has("plugins", "desktop-hypr") for the part plugins.desktop-hypr, has("assistant") for a profile. Hyprland reads the same file (hypr/config/installed.lua). Without
 // it (an install from before it, or none by the installer), every unit counts as installed.
 Singleton {
     id: root

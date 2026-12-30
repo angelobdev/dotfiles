@@ -25,9 +25,6 @@ PanelWindow {
     // Beside the cards, for their shadow; 12 px on the right, to the edge of the screen.
     readonly property int room: 34
     readonly property int count: Notices.popups.length
-    // Showing the window creates it, and Quickshell announces its screen again while visible is being set:
-    // read directly, that re-entered the visible binding (a binding loop). A string notifies only on a change.
-    readonly property string screenName: screen?.name ?? ""
     // Cards fading out: already out of the layout, so the others close the gap under them.
     property var leavingIds: []
     // The pointer, or a tap in tablet mode, holds the stack open: every card stops counting down, and
@@ -49,7 +46,7 @@ PanelWindow {
     // Full available height so a deck opens without clipping; the input mask still covers only the stack.
     implicitHeight: (screen?.height ?? 900) - 100
     // Do Not Disturb leaves Notices.popups with reminders only.
-    visible: count > 0 && ShellState.panel === "" && !Tablet.remaps(screenName)
+    visible: count > 0 && ShellState.panel === ""
     color: "transparent"
     exclusionMode: ExclusionMode.Ignore
     WlrLayershell.namespace: "desktop-notifications"

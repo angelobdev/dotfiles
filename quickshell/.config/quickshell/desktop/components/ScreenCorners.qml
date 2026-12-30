@@ -20,10 +20,8 @@ Variants {
         required property string modelData
         readonly property bool atTop: modelData.startsWith("top")
         readonly property bool atLeft: modelData.endsWith("Left")
-        // A string notifies only on a change (see DockWindow.qml).
-        readonly property string screenName: root.screen?.name ?? ""
         screen: root.screen
-        visible: !root.covered && !Tablet.remaps(screenName)
+        visible: !root.covered
         anchors {
             top: atTop
             bottom: !atTop

@@ -89,7 +89,7 @@ def convert(value, path, name, alpha):
         return '#' + (alpha or '') + rgb
     if name == 'hypr':
         return '0x' + (alpha or 'ff') + rgb
-    # Hyprglass takes its tint as 0xRRGGBBAA.
+    # plugins.lua takes the tint as 0xRRGGBBAA.
     if name == 'hexrgba':
         return '0x' + rgb + (alpha or 'ff')
     raise ValueError(tr('theme.errors.filter', [name]))
@@ -217,7 +217,7 @@ def complete(theme):
     hyprland = theme.setdefault('hyprland', {})
     hyprland.setdefault('shadow', alpha(palette['shadow'], '66'))
     hyprland.setdefault('glassTint', alpha(palette['bg'], '22'))
-    # The Hyprglass look: "desktop" is the restrained default, "liquid" the refractive one (plugins.lua).
+    # The look of the glass: "desktop" is the restrained default, "liquid" the refractive one (plugins.lua).
     if hyprland.get('glassStyle') not in ('desktop', 'liquid'):
         hyprland['glassStyle'] = 'desktop'
     # Window borders take the theme colours; their width and the corner rounding are user preferences.
@@ -291,7 +291,7 @@ def glass_tuning(name, chosen):
     return {option: glass_value(option, saved.get(option, GLASS_OPTIONS[option][0])) for option in GLASS_OPTIONS}
 
 
-# The look at a density, for a light or dark theme: what Hyprglass takes, and the alpha of the shell surfaces over it.
+# The look at a density, for a light or dark theme: what desktop-hypr takes (plugins.lua), and the alpha of the shell surfaces over it.
 def glass_look(mode, density):
     at = min(1.0, max(0.0, density)) * 2
     first = min(1, int(at))

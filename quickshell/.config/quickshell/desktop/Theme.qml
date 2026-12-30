@@ -13,7 +13,7 @@ Singleton {
     function solid(value) {
         return reduceEffects && value.a < 0.94 ? Qt.rgba(value.r, value.g, value.b, 0.94) : value;
     }
-    // A theme of liquid glass, with Hyprglass drawing it: the surfaces are clear, and their edge is lit instead of
+    // A theme of liquid glass, with desktop-hypr drawing it: the surfaces are clear, and their edge is lit instead of
     // outlined (components/GlassEdge.qml).
     readonly property bool liquid: colors.glass && Glass.active && !reduceEffects
     // The same glass drawn by the shell itself, inside its own windows (components/GlassLens.qml): no plugin needed.
@@ -24,7 +24,7 @@ Singleton {
     readonly property color surface: liquid ? colors.glassSurface : solid(colors.surface)
     readonly property color raised: colors.raised
     readonly property color tile: colors.tile
-    // The same for the bar and the assist button, which Hyprglass leaves out (plugins.lua).
+    // The same for the bar and the assist button, which it leaves out (plugins.lua).
     readonly property color barSurface: solid(colors.surface)
     // Background of popup notifications; the same as raised unless the theme sets it.
     readonly property color notice: liquid ? colors.glassSurface : solid(colors.notice)

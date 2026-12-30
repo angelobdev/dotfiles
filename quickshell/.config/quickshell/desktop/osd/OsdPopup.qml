@@ -8,9 +8,6 @@ import "../services"
 
 PanelWindow {
     id: root
-    // Showing the window creates it, and Quickshell announces its screen again while visible is being set:
-    // read directly, that re-entered the visible binding (a binding loop). A string notifies only on a change.
-    readonly property string screenName: screen?.name ?? ""
     screen: Osd.targetScreen || Quickshell.screens[0]
     anchors.bottom: true
     // Room around the card for its shadow, and at least 8 px below it for its rise; the card itself stays where the
@@ -21,7 +18,7 @@ PanelWindow {
     implicitWidth: Math.min(Math.max(240, Config.osdWidth), (screen?.width ?? 800) - 24) + 2 * room
     implicitHeight: room + card.height + roomBelow
     color: "transparent"
-    visible: (Osd.visible || card.opacity > 0) && !Tablet.remaps(screenName)
+    visible: Osd.visible || card.opacity > 0
     exclusionMode: ExclusionMode.Ignore
     WlrLayershell.namespace: "desktop-osd"
     WlrLayershell.layer: WlrLayer.Overlay

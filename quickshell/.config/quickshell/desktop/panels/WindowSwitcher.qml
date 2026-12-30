@@ -24,9 +24,6 @@ PanelWindow {
     // the Tab that opens the switcher: an end that comes first is kept for a moment and applied on opening.
     property string early: ""
     property real earlyAt: 0
-    // Showing the window creates it, and Quickshell announces its screen again while visible is being set:
-    // read directly, that re-entered the visible binding (a binding loop). A string notifies only on a change.
-    readonly property string screenName: screen?.name ?? ""
 
     function candidates() {
         // Minimized windows take part, as on other desktops: choosing one restores it.
@@ -127,7 +124,7 @@ PanelWindow {
         windows = [];
     }
 
-    visible: open && !Tablet.remaps(screenName)
+    visible: open
     screen: Quickshell.screens[0]
     anchors {
         top: true

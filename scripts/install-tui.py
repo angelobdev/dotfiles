@@ -45,8 +45,7 @@ DESCRIPTIONS = {
     'hardware.firmware': 'Firmware updates (fwupd) and Thunderbolt devices (bolt).',
     'tablet': 'A 2-in-1: screen rotation, stylus, sign-in without the fingerprint reader while folded, touchscreen gestures.',
     'plugins': 'The Hyprland plugins, one by one, and the tools and headers building them needs.',
-    'plugins.hyprglass': 'Hyprglass: liquid glass on the shell and the windows.',
-    'plugins.desktop-hypr': 'Title bars with minimize, maximize and close on floating windows, the same for every application.',
+    'plugins.desktop-hypr': 'The glass of the shell and the windows, and title bars with minimize, maximize and close on floating windows.',
     'apps': 'Desktop apps, one by one.',
     'apps.zen': 'Zen Browser.',
     'apps.onepassword': '1Password, allowed to fill in Zen.',
@@ -126,7 +125,7 @@ def profile_status(plan, name):
     missing += install_steps.scripts_pending(one)
     links = [(package, path) for package in plan.table[name].get('stow', ()) for path in stow_files(package)]
     missing += [str(path.relative_to(REPO)) for package, path in links if not linked(package, path)]
-    # A part of plugins is its plugin too, built by hyprpm: hyprglass needs nothing else of its own.
+    # A part of plugins is its plugin too, built by hyprpm.
     plugins = [plugin for plugin, unit in bundle.PROFILE_OF.items() if unit == name and unit.startswith('plugins.')]
     state = bundle.repository_state() if plugins else {}
     missing += [plugin for plugin in plugins if state.get(plugin, {}).get('failed', True)]

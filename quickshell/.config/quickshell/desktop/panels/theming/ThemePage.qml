@@ -88,7 +88,7 @@ Item {
             }
             GlassCard {
                 width: parent.width
-                visible: !!Theming.glass && Installed.has("plugins", "hyprglass") && !page.panel.standalone
+                visible: !!Theming.glass && (Installed.has("plugins", "desktop-hypr") || Installed.has("tablet")) && !page.panel.standalone
                 onAdvanced: page.panel.showTab("glass")
             }
             Item {

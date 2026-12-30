@@ -3,7 +3,7 @@ import QtQuick.Window
 import ".."
 import "GlassLook.js" as GlassLook
 
-// A piece of frosted glass over other items of the same window, which Hyprglass cannot see: it only bends what is behind
+// A piece of frosted glass over other items of the same window, which desktop-hypr cannot see: it only bends what is behind
 // the whole surface. Other themes, and Reduce effects, draw a plain control instead (Theme.lens).
 Item {
     id: root

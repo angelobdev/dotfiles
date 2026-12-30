@@ -114,7 +114,7 @@ hl.on("monitor.layout_changed", desktop_fit_floating)
 hl.layer_rule({
     name = "desktop-glass",
     match = {
-        -- The same surfaces Hyprglass glasses (plugins.lua), plus the bar.
+        -- The same surfaces desktop-hypr makes glass (plugins.lua), plus the bar.
         namespace = "^desktop-(bar|dock|overlay|notifications|osd|osk|tray-menu|authentication)$"
     },
     blur = true,

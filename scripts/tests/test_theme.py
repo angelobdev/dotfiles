@@ -182,7 +182,7 @@ class ShippedThemeTests(unittest.TestCase):
 
     def test_the_glass_theme_reads_over_a_white_window(self):
         # What is behind its surfaces at worst: white through Hyprland's own blur, whose contrast is 0.8916 by default,
-        # and the scrim of the panels. Hyprglass, which not everyone has, darkens it far more.
+        # and the scrim of the panels. The glass, which not everyone has, darkens it far more.
         shell = theme_core.complete(GLASS)['shell']
         white = '#' + '%02x' % round(((1 - 0.5) * 0.8916 + 0.5) * 255) * 3
         behind = over(shell['scrim'], white)
@@ -376,8 +376,6 @@ class ReduceEffectsTests(unittest.TestCase):
         self.assertEqual(appearance.count('enabled = effects'), 3)
         plugins = (REPO / 'hypr/.config/hypr/config/plugins.lua').read_text(encoding='utf-8')
         self.assertIn('glass = theme.reduceEffects and 0 or 1,', plugins)
-        self.assertIn('enabled = not own and not theme.reduceEffects,', plugins)
-        self.assertIn('layers = { enabled = not own and not theme.reduceEffects,', plugins)
 
 
 class HerdrTests(unittest.TestCase):
@@ -950,28 +948,25 @@ GLASS = json.loads((REPO / 'shell/.local/share/desktop/themes/glass/theme.json')
 
 
 class GlassTuningTests(unittest.TestCase):
-    def test_defaults_match_the_liquid_preset(self):
+    def test_defaults_match_the_look_in_plugins_lua(self):
         # theme.py shows these as the defaults; plugins.lua must start from the same values.
         lua = (REPO / 'hypr/.config/hypr/config/plugins.lua').read_text(encoding='utf-8')
-        preset = lua[lua.index('local liquid = {'):lua.index('glass.preset("liquid"')]
+        look = {key: float(value) for key, value in re.findall(r'(\w+) = ([0-9.]+)', lua[lua.index('and {'):lua.index('} or {')])}
+        look['rim'] = float(re.search(r'look\.rim = ([0-9.]+)', lua)[1])
+        options = dict(re.findall(r'(\w+) = "(\w+)"', lua[lua.index('in pairs({'):lua.index('}) do')]))
         merged = theme_core.with_preferences(theme_core.complete(GLASS), {}, 'glass')
         rendered = theme_core.render_all(merged, TEMPLATES)['hyprland.lua']
         table = rendered[rendered.index('glassTuning = {'):].split('}')[0]
-        tuning = dict(re.findall(r'(\w+) = ([0-9.]+)', table))
-        self.assertIn('blur_strength', tuning)
-        # What density stands for goes out as the options of the plugin, which has none of that name.
+        tuning = {option: float(value) for option, value in re.findall(r'(\w+) = ([0-9.]+)', table)}
+        # What density stands for goes out as options of its own, of which none has that name.
         self.assertNotIn('density', tuning)
-        # The edge is that of desktop-hypr's lens, not of the preset of hyprglass; GlassLens.qml draws the same.
-        edge = {option: float(tuning.pop(option)) for option in ('edge_thickness_px', 'edge_height', 'fresnel_reflection')}
-        self.assertIn('look.rim = %d\n' % edge['edge_thickness_px'], lua)
-        self.assertIn('(tuning.edge_height or %d) / 40' % edge['edge_height'], lua)
-        self.assertIn('and %g or 0' % edge['fresnel_reflection'], lua)
+        self.assertIn('(tuning.edge_height or %g) / 40' % tuning.pop('edge_height'), lua)
+        self.assertIn('and %g or 0' % tuning.pop('fresnel_reflection'), lua)
+        self.assertEqual(set(tuning), set(options.values()))
+        for name, option in options.items():
+            self.assertAlmostEqual(look.get(name, 0.0), tuning[option], 3, option)
         lens = (REPO / 'quickshell/.config/quickshell/desktop/components/GlassLens.qml').read_text(encoding='utf-8')
-        self.assertIn('property real rim: %d\n' % edge['edge_thickness_px'], lens)
-        for option, value in tuning.items():
-            match = re.search(r'\b' + option + r' = ([0-9.]+),', preset)
-            self.assertIsNotNone(match, option)
-            self.assertAlmostEqual(float(match[1]), float(value), 3, option)
+        self.assertIn('property real rim: %d\n' % look['rim'], lens)
 
     def test_the_shell_draws_the_same_glass(self):
         # components/GlassLook.js, for the glass inside a window of the shell.

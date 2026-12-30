@@ -1,6 +1,6 @@
 #version 440
 // The light on the edge of a piece of glass and the shadow around it (components/GlassEdge.qml). The glass itself is
-// drawn behind the surface by Hyprglass, or by lens.frag inside a window of the shell.
+// drawn behind the surface by desktop-hypr, or by lens.frag inside a window of the shell.
 layout(location = 0) in vec2 qt_TexCoord0;
 layout(location = 0) out vec4 fragColor;
 layout(std140, binding = 0) uniform buf {

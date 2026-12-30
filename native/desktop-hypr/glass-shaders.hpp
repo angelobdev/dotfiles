@@ -1,6 +1,6 @@
 #pragma once
 
-// The look is that of Hyprglass (BSD-3, see LICENSE), with the same numbers; assets/shaders/lens.frag of the shell draws
+// The look began as that of Hyprglass (BSD-3, see LICENSE); assets/shaders/lens.frag of the shell draws
 // the same glass inside a window.
 namespace Glass::Shaders {
     inline constexpr const char* VERTEX = R"(#version 300 es

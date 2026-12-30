@@ -337,19 +337,15 @@ intel_ishtp_hid
 hid_sensor_hub
 '''
 
-# Building the Hyprland plugins: the tools and Hyprland's headers here, and each plugin as a part (scripts/hyprpm:
-# both are make). hyprland-devel stays installed: the login check reads its version.
+# Building the Hyprland plugins: the tools and Hyprland's headers here, and each plugin as a part (scripts/hyprpm,
+# with make). hyprland-devel stays installed: the login check reads its version.
 [fedora.plugins]
 packages = [
     'hyprland-devel', 'git', 'gcc-c++', 'make', 'pkgconf-pkg-config', 'cpio',
     'lua-devel', 'pango-devel', 'libXcursor-devel', 'json-devel',
 ]
 
-# Liquid glass on the shell and the windows.
-[fedora.plugins.parts.hyprglass]
-default = true
-
-# Title bars with minimize, maximize and close on floating windows that have none of their own (native/desktop-hypr, make),
+# The glass, and title bars with minimize, maximize and close on floating windows that have none of their own (native/desktop-hypr, make),
 # and the one Qt 6 applications draw (native/qt-title-bar), which needs Qt's private headers.
 [fedora.plugins.parts.desktop-hypr]
 default = true
@@ -792,9 +788,6 @@ hid_sensor_hub
 # packages.
 [arch.plugins]
 packages = ['git', 'gcc', 'make', 'pkgconf', 'cpio', 'lua', 'pango', 'libxcursor', 'nlohmann-json']
-
-[arch.plugins.parts.hyprglass]
-default = true
 
 # qt6-base has the private headers too.
 [arch.plugins.parts.desktop-hypr]

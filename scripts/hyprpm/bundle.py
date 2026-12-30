@@ -18,26 +18,27 @@ PACKAGING = Path(__file__).resolve().parent
 FILES = {name: PACKAGING / name for name in ('build.py', 'hyprpm.toml')}
 FILES.update((f'desktop-hypr/{path.name}', path) for path in sorted(build.SOURCE.iterdir()))
 REPOSITORY = 'dotfiles-desktop'
-# Builds of Hyprland and its headers the pins in build.py were verified against: Fedora's RPM, Arch's package.
+# Builds of Hyprland and its headers the plugins were verified against: Fedora's RPM, Arch's package.
 VERIFIED = ('0.57.1-1.fc45.x86_64', '0.57.2-1.fc45.x86_64', '0.57.2-2.fc45.x86_64', '0.57.2-3.fc45.x86_64', '0.57.2-4.fc45.x86_64', '0.57.2-5.fc45.x86_64', '0.57.1-1', '0.57.2-1', '0.57.2-2', '0.57.2-5')
 CACHE = Path('/var/cache/hyprpm') / getpass.getuser()
 STAMP = Path.home() / '.local/state/dotfiles/hypr-plugins.json'
 # The installer's record (install-desktop.py RECORD): its profiles say which plugins to build.
 RECORD = Path(os.environ.get('XDG_STATE_HOME') or Path.home() / '.local/state') / 'dotfiles/install.json'
 # The unit of the installer each plugin comes with: a part of plugins.
-PROFILE_OF = {'hyprglass': 'plugins.hyprglass', 'desktop-hypr': 'plugins.desktop-hypr'}
+PROFILE_OF = {'desktop-hypr': 'plugins.desktop-hypr'}
 # Another unit that needs it: the touchscreen gestures of a 2-in-1.
 ALSO_WITH = {'desktop-hypr': 'tablet'}
 # Records say which profiles they name. 2: tablet left hardware. 3: profiles have parts (profile.part), herdr became
 # assistant, media radio, codecs went into core, steam-hidpi into gaming, and apps split into apps and utils. 4: the
 # plugins are parts of plugins. 5: the title bars (hyprbars) joined them. 6: Hyprspace left, the overview is the shell's.
 # 7: HyprCapture left, the screenshots are the shell's. 8: hyprbars became desktop-hypr, the desktop's own plugin.
-PROFILES_VERSION = 8
+# 9: Hyprglass left, desktop-hypr draws the glass.
+PROFILES_VERSION = 9
 # Parts of plugins that left: a record that names them loses them.
 FORMER_PARTS = ('plugins.hyprspace', 'plugins.hyprcapture')
 # Parts of plugins under another name now.
-RENAMED_PARTS = {'plugins.hyprbars': 'plugins.desktop-hypr'}
-PLUGIN_PARTS = ['plugins.hyprglass', 'plugins.desktop-hypr']
+RENAMED_PARTS = {'plugins.hyprbars': 'plugins.desktop-hypr', 'plugins.hyprglass': 'plugins.desktop-hypr'}
+PLUGIN_PARTS = ['plugins.desktop-hypr']
 # A version 2 profile as the units of version 3 that hold what it installed.
 UNITS_OF_V2 = {
     'hardware': ['hardware', 'hardware.intel', 'hardware.audio', 'hardware.camera', 'hardware.fingerprint', 'hardware.firmware'],

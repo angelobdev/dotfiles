@@ -195,9 +195,9 @@ def status():
     selected = bundle.selected()
     in_use = loaded()
     plugins = []
-    for name, (repo, revision, _artifact) in build.PLUGINS.items():
+    for name in build.PLUGINS:
         built = name in state and not state[name].get('failed', True)
-        plugins.append({'name': name, 'repo': repo, 'revision': revision, 'profile': bundle.PROFILE_OF.get(name, 'core'),
+        plugins.append({'name': name, 'profile': bundle.PROFILE_OF.get(name, 'core'),
                         'selected': name in selected, 'built': built, 'loaded': name in in_use})
     entries = cache_entries()
     rebuilding = read_rebuild()

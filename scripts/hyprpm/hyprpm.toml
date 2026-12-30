@@ -2,13 +2,8 @@
 name = "dotfiles-desktop"
 authors = ["dotfiles"]
 
-[hyprglass]
-description = "Glass blur (hyprnux/hyprglass)"
-output = "out/hyprglass.so"
-build = ["python3 build.py hyprglass"]
-
-# Title bars on floating windows, by the application or by the desktop, and the touch gestures (ours: native/desktop-hypr).
+# Title bars on floating windows, by the application or by the desktop, the glass and the touch gestures (ours: native/desktop-hypr).
 [desktop-hypr]
-description = "Title bars, window requests and touch gestures of the desktop"
+description = "Title bars, window requests, glass and touch gestures of the desktop"
 output = "out/desktop-hypr.so"
 build = ["python3 build.py desktop-hypr"]

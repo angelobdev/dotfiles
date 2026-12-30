@@ -52,7 +52,7 @@ PanelWindow {
             done = done && tiles.itemAt(i)?.painted === true;
         Overview.setWaiting(screenName, !done);
     }
-    visible: Overview.shown && !Tablet.remaps(screenName)
+    visible: Overview.shown
     onVisibleChanged: {
         selected = "";
         dragged = "";
