@@ -47,7 +47,7 @@ APICALL EXPORT PLUGIN_DESCRIPTION_INFO PLUGIN_INIT(HANDLE handle) {
     TitleBar::init();
     TitleBars::init();
     HyprlandAPI::reloadConfig();
-    return {"desktop-hypr", "What the desktop needs inside the compositor", "dotfiles", "1.4"};
+    return {"desktop-hypr", "What the desktop needs inside the compositor", "dotfiles", "1.5"};
 }
 
 APICALL EXPORT void PLUGIN_EXIT() {

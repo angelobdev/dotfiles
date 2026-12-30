@@ -36,6 +36,7 @@
 #include <hyprland/src/protocols/ShortcutsInhibit.hpp>
 #include <hyprland/src/protocols/core/Seat.hpp>
 #include <hyprland/src/state/MonitorState.hpp>
+#include <hyprland/src/state/workspace/Resolver.hpp>
 
 #include "bar.hpp"
 #include "globals.hpp"
@@ -587,6 +588,85 @@ namespace {
         CFollowed m_overview;
     };
 
+    // The swipe between the workspaces, of the touchpad and of the touchscreen alike, for the pills of the bar
+    // (bar/widgets/WorkspacesWidget.qml): "desktop-workspaces MONITOR FROM TO PART" with each frame of it, PART of the way
+    // (to the left below 0), also while the workspaces come to rest once let go, and "desktop-workspaces MONITOR end".
+    class CSwipeTeller {
+      public:
+        ~CSwipeTeller() {
+            stop();
+        }
+        void onFrame(const PHLMONITOR& monitor) {
+            const auto&        SWIPE = *g_pUnifiedWorkspaceSwipe;
+            const PHLWORKSPACE BEGIN = SWIPE.m_workspaceBegin;
+            if (BEGIN && SWIPE.m_monitor == monitor && (m_from != BEGIN || m_monitor != monitor)) {
+                stop();
+                m_from    = BEGIN;
+                m_monitor = monitor;
+            }
+            if (m_from.expired() || m_monitor != monitor) {
+                if (m_monitor == monitor)
+                    stop();
+                return;
+            }
+            const auto FROM = m_from.lock();
+            const bool HELD = BEGIN == FROM;
+            if (HELD)
+                m_to = target(FROM, monitor);
+            // At rest, or on the way to another one.
+            else if (!FROM->m_renderOffset->isBeingAnimated() || (monitor->m_activeWorkspace != FROM && idOf(monitor->m_activeWorkspace) != m_to)) {
+                stop();
+                return;
+            }
+            static auto  GAP    = CConfigValue<Config::INTEGER>("general:gaps_workspaces");
+            const auto   OFFSET = FROM->m_renderOffset->value();
+            const double PART   = std::clamp(OFFSET.y != 0 ? -OFFSET.y / (monitor->m_size.y + *GAP) : -OFFSET.x / (monitor->m_size.x + *GAP), -1., 1.);
+            if (idOf(FROM) == 0 || std::abs(PART - m_sent) < 0.0005)
+                return;
+            m_sent = PART;
+            m_told = monitor->m_name;
+            tellShell(std::format("desktop-workspaces {} {} {} {:.4f}", m_told, idOf(FROM), m_to, PART));
+        }
+
+      private:
+        PHLWORKSPACEREF m_from;
+        PHLMONITORREF   m_monitor;
+        int64_t         m_to   = 0;
+        double          m_sent = 0;
+        // The monitor whose bar was told, until it is told of the end.
+        std::string m_told;
+
+        void        stop() {
+            if (!m_told.empty())
+                tellShell(std::format("desktop-workspaces {} end", m_told));
+            m_told.clear();
+            m_from.reset();
+            m_monitor.reset();
+            m_to   = 0;
+            m_sent = 0;
+        }
+
+        // 0 for one without a number.
+        static int64_t idOf(const PHLWORKSPACE& workspace) {
+            const auto ID = workspace ? workspace->numberedID() : std::nullopt;
+            return ID ? *ID : 0;
+        }
+
+        // Where the swipe is going: the workspace that comes in, or the new one it opens past the last.
+        static int64_t target(const PHLWORKSPACE& from, const PHLMONITOR& monitor) {
+            for (const auto& participant : g_pUnifiedWorkspaceSwipe->m_participants) {
+                if (const auto WORKSPACE = participant.workspace.lock(); WORKSPACE && WORKSPACE != from)
+                    return idOf(WORKSPACE);
+            }
+            if (g_pUnifiedWorkspaceSwipe->m_delta <= 0)
+                return 0;
+            const auto NEW = State::Workspace::resolver()->getWorkspaceTargetFromString("r+1", monitor);
+            const auto ID  = NEW.id ? std::get_if<Workspace::SWorkspaceNumberedID>(&*NEW.id) : nullptr;
+            return ID ? ID->value : 0;
+        }
+    };
+
+    UP<CSwipeTeller>                 swipeTeller;
     UP<CTouchscreen>                 touchscreen;
     UP<CTouchpad>                    touchpad;
     std::vector<CHyprSignalListener> listeners;
@@ -595,6 +675,7 @@ namespace {
 void Gestures::init() {
     touchscreen  = makeUnique<CTouchscreen>();
     touchpad     = makeUnique<CTouchpad>();
+    swipeTeller  = makeUnique<CSwipeTeller>();
     auto& events = Event::bus()->m_events;
     listeners.push_back(events.input.touch.down.listen([](ITouch::SDownEvent event, Event::SCallbackInfo& info) { touchscreen->onDown(event, info); }));
     listeners.push_back(events.input.touch.motion.listen([](ITouch::SMotionEvent event, Event::SCallbackInfo& info) { touchscreen->onMove(event, info); }));
@@ -602,10 +683,12 @@ void Gestures::init() {
     listeners.push_back(events.gesture.swipe.begin.listen([](IPointer::SSwipeBeginEvent event, Event::SCallbackInfo& info) { touchpad->onBegin(event, info); }));
     listeners.push_back(events.gesture.swipe.update.listen([](IPointer::SSwipeUpdateEvent event, Event::SCallbackInfo& info) { touchpad->onUpdate(event, info); }));
     listeners.push_back(events.gesture.swipe.end.listen([](IPointer::SSwipeEndEvent event, Event::SCallbackInfo&) { touchpad->onEnd(event); }));
+    listeners.push_back(events.render.pre.listen([](PHLMONITOR monitor) { swipeTeller->onFrame(monitor); }));
 }
 
 void Gestures::exit() {
     listeners.clear();
     touchscreen.reset();
     touchpad.reset();
+    swipeTeller.reset();
 }

@@ -85,6 +85,8 @@ Overview: `services/Overview.qml` holds the state and `overview/OverviewWindow.q
 
 Swipes from the edges of the touchscreen: `desktop-hypr` recognises the finger and sends `desktop-edge WHAT MONITOR ACTION [PIXELS]` as custom events; `services/EdgeSwipes.qml` holds the dock (`dock/DockWindow.qml`) or the panel (`components/Overlay.qml`, those with a `pullHeight`) under it. The name `Edges` is taken by Quickshell.
 
+The swipe between the workspaces is Hyprland's own on the touchpad, and `desktop-hypr` drives the same one from the touchscreen. With each frame of it, also while the workspaces come to rest, the plugin sends `desktop-workspaces MONITOR FROM TO PART` (`-1` to `1` of the way), then `desktop-workspaces MONITOR end`. The pills of the bar (`bar/WorkspaceStrip.qml`) share their width and colour between the two workspaces by that number; without the plugin they animate once the workspace changes.
+
 Screenshots: `services/Capture.qml` holds the state and `capture/CaptureWindow.qml` draws the editor on each monitor (`desktop-capture`, overlay layer). The layer opens transparent, without input or keyboard, so nothing on the screen changes until every monitor has its still `ScreencopyView`. Hyprland asks with the custom event `desktop-capture MODE`. Geometry and history are in `CaptureModel.js`, one drawn thing in `Mark.qml`. The file is rendered from the same scene with `cutout.frag`, which copies pixels without filtering; `capture.py` cuts it to size, saves, copies and announces it, or passes it to `desktop-area`.
 
 ## Installer

@@ -40,6 +40,26 @@ function build(workspaces, monitors, minimum) {
   return result;
 }
 
+// The slots drawn while a swipe goes from one workspace to another: also the new one it opens, and the one it left if that
+// went away meanwhile.
+function withSwipe(slots, swipe) {
+  if (!swipe) return slots;
+  const missing = [swipe.from, swipe.to].filter(
+    (id) => id > 0 && !slots.some((w) => w.id === id),
+  );
+  if (!missing.length) return slots;
+  return slots
+    .concat(missing.map((id) => ({ id: id, count: 0, urgent: false })))
+    .sort((a, b) => a.id - b.id);
+}
+
+// How much a workspace is the focused one, 0 to 1: shared between two while a swipe goes from one to the other.
+function share(id, activeId, swipe) {
+  if (!swipe) return id === activeId ? 1 : 0;
+  const part = Math.min(1, Math.abs(swipe.part));
+  return id === swipe.from ? 1 - part : id === swipe.to ? part : 0;
+}
+
 // The id of a workspace created past the last slot of a monitor: above that slot, so its pill lands at the
 // end of the strip, and free on every monitor, placeholders included.
 function newId(slots, name) {

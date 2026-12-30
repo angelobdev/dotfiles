@@ -45,9 +45,19 @@ WorkspaceStrip {
     Connections {
         target: Hyprland
         function onRawEvent(event) {
-            if (event.name !== "custom" || !event.data.startsWith("desktop-workspace-layout "))
+            if (event.name !== "custom")
                 return;
             const words = event.data.split(" ");
+            // A swipe on the touchpad or the touchscreen, frame by frame (native/desktop-hypr/gestures.cpp).
+            if (words[0] === "desktop-workspaces" && words[1] === root.bar.screen.name) {
+                if (words[2] === "end")
+                    root.release();
+                else
+                    root.follow(Number(words[2]), Number(words[3]), Number(words[4]));
+                return;
+            }
+            if (words[0] !== "desktop-workspace-layout")
+                return;
             const next = Object.assign({}, layoutsFile.modes);
             if (words[2] === "dwindle")
                 delete next[words[1]];

@@ -64,4 +64,20 @@ TestCase {
     function test_scrollWithoutANewIdStaysOnTheLastSlot() {
         compare(WorkspaceModel.scrollTarget([slot(1, 1), slot(2, 1)], 2, 1, -1), -1);
     }
+
+    function test_aSwipeSharesThePillBetweenTwo() {
+        const swipe = { from: 2, to: 3, part: 0.25 };
+        compare([1, 2, 3].map(id => WorkspaceModel.share(id, 2, swipe)), [0, 0.75, 0.25]);
+        // To the left, and further than the other one.
+        compare(WorkspaceModel.share(1, 2, { from: 2, to: 1, part: -0.5 }), 0.5);
+        compare(WorkspaceModel.share(1, 2, { from: 2, to: 1, part: -1.2 }), 1);
+        compare([1, 2].map(id => WorkspaceModel.share(id, 2, null)), [0, 1]);
+    }
+
+    function test_aSwipeDrawsTheWorkspaceItOpens() {
+        const slots = [slot(1, 1), slot(4, 1)];
+        compare(WorkspaceModel.withSwipe(slots, { from: 1, to: 2, part: 0.1 }).map(w => w.id), [1, 2, 4]);
+        compare(WorkspaceModel.withSwipe(slots, { from: 4, to: 0, part: 0 }), slots);
+        compare(WorkspaceModel.withSwipe(slots, null), slots);
+    }
 }

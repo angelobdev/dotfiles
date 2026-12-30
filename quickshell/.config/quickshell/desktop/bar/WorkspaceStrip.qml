@@ -20,7 +20,32 @@ RowLayout {
     property real accumulated: 0
     property bool pixelGesture: false
     signal activated(int id)
+    // The swipe between two workspaces that the pills follow, { from, to, part }, or null; held before it changes them,
+    // and let go before it ends, so that nothing jumps.
+    property var swipe: null
+    property bool held: false
+    // A workspace this swipe opens: its pill grows with it.
+    property int fresh: -1
+    readonly property var pills: WorkspaceModel.withSwipe(workspaces, swipe)
     spacing: 0
+    function follow(from, to, part) {
+        held = true;
+        if (swipe?.to !== to)
+            fresh = workspaces.some(w => w.id === to) ? -1 : to;
+        swipe = {
+            from: from,
+            to: to,
+            part: part
+        };
+    }
+    function release() {
+        held = false;
+        fresh = -1;
+        swipe = null;
+    }
+    function mix(from, to, part) {
+        return Qt.rgba(from.r + (to.r - from.r) * part, from.g + (to.g - from.g) * part, from.b + (to.b - from.b) * part, from.a + (to.a - from.a) * part);
+    }
     function scroll(angle, pixels) {
         if (!scrollEnabled || workspaces.length === 0)
             return;
@@ -59,16 +84,32 @@ RowLayout {
     Repeater {
         // Reuse pills by workspace id so updates do not rebuild them (and width animations run).
         model: ScriptModel {
-            values: root.workspaces
+            values: root.pills
             objectProp: "id"
         }
         Button {
             id: workspace
             required property var modelData
             readonly property bool active: root.activeId === modelData.id
+            // How much it is the focused one: everything drawn follows it.
+            property real share: WorkspaceModel.share(modelData.id, root.activeId, root.swipe)
+            Behavior on share {
+                enabled: !root.held
+                NumberAnimation {
+                    duration: Theme.motionFast
+                }
+            }
+            property real presence: root.fresh === modelData.id ? share : 1
+            Behavior on presence {
+                enabled: !root.held
+                NumberAnimation {
+                    duration: Theme.motionFast
+                }
+            }
+            readonly property color restColor: modelData.urgent ? Theme.danger : BarStyle.muted
             // A click would leave keyboard focus behind, and with it the focus background.
             focusPolicy: Qt.NoFocus
-            implicitWidth: active ? Theme.hit(46) : Theme.hit(28)
+            implicitWidth: Theme.hit(28) * presence + (Theme.hit(46) - Theme.hit(28)) * share
             implicitHeight: Theme.hit(28)
             readonly property string layout: root.layouts[String(modelData.id)] ?? ""
             Accessible.name: I18n.tr("workspaces.accessibleName", [modelData.id])
@@ -88,9 +129,10 @@ RowLayout {
             contentItem: Item {
                 // Not tiling: the glyph of its layout on the pill of the focused workspace.
                 Icon {
-                    visible: workspace.active && workspace.layout !== ""
+                    visible: workspace.share > 0 && workspace.layout !== ""
+                    opacity: workspace.share
                     name: workspace.layout === "scrolling" ? "split" : "window"
-                    color: workspace.active ? BarStyle.halo : BarStyle.muted
+                    color: BarStyle.halo
                     anchors.centerIn: parent
                     width: 10
                     height: 10
@@ -98,39 +140,30 @@ RowLayout {
                 }
                 Rectangle {
                     anchors.centerIn: parent
-                    width: workspace.active ? 28 : 8
+                    width: 8 * workspace.presence + 20 * workspace.share
                     height: 8
                     radius: 4
                     visible: !Config.workspaceNumbers
-                    color: workspace.active ? BarStyle.accent : workspace.modelData.urgent ? Theme.danger : BarStyle.muted
-                    Behavior on width {
-                        NumberAnimation {
-                            duration: Theme.motionFast
-                        }
-                    }
+                    color: root.mix(workspace.restColor, BarStyle.accent, workspace.share)
                 }
                 // With numbers on, the active pill becomes a taller badge and the others the bare number.
                 Rectangle {
                     anchors.centerIn: parent
-                    width: workspace.active ? 28 : 0
+                    width: 28 * workspace.share
                     height: Theme.textSize(11) + 6
                     radius: height / 2
                     visible: Config.workspaceNumbers
                     color: BarStyle.accent
-                    Behavior on width {
-                        NumberAnimation {
-                            duration: Theme.motionFast
-                        }
-                    }
                 }
                 Text {
                     anchors.centerIn: parent
                     visible: Config.workspaceNumbers
                     text: workspace.modelData.id
                     font.pixelSize: Theme.textSize(11)
-                    font.bold: workspace.active
+                    font.bold: workspace.share > 0.5
+                    opacity: workspace.presence
                     // The active number sits on the accent pill, so it takes the other bar text colour.
-                    color: workspace.active ? BarStyle.halo : workspace.modelData.urgent ? Theme.danger : BarStyle.muted
+                    color: root.mix(workspace.restColor, BarStyle.halo, workspace.share)
                 }
             }
             onClicked: root.activated(modelData.id)
