@@ -83,8 +83,9 @@ Singleton {
         id: sunset
         wanted: root.active
         name: "hyprsunset"
-        // Ends with the shell, even a killed one (setpriv: the kernel signals it).
-        command: ["setpriv", "--pdeathsig", "TERM", "--"].concat(["hyprsunset", "-t", String(root.temperature)])
+        // Ends with the shell, even a killed one (setpriv: the kernel signals it), and in a unit of its own that stops
+        // before Hyprland at logout: it crashes when the display goes first.
+        command: ["setpriv", "--pdeathsig", "TERM", "--", "systemd-run", "--user", "--scope", "--quiet", "--collect", "-p", "PartOf=graphical-session.target", "-p", "After=graphical-session.target", "hyprsunset", "-t", String(root.temperature)]
         stderr: StdioCollector {
             onStreamFinished: {
                 if (text.trim() !== "" && root.active)
