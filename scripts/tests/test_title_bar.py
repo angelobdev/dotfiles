@@ -33,7 +33,10 @@ class SameBarTests(unittest.TestCase):
                 self.assertEqual(ours[name], qt[name])
 
     def test_both_bars_have_the_colours_of_a_gtk_header_bar(self):
-        out = theme_core.render_all(theme_core.load('graphite'), TEMPLATES)
+        # Those of the repository: the computer of a check has none installed.
+        with mock.patch.object(theme_core.theme_paths, 'THEME_DIRS', (TEMPLATES.parent / 'themes',)):
+            graphite = theme_core.load('graphite')
+        out = theme_core.render_all(graphite, TEMPLATES)
         gtk = dict(re.findall(r'@define-color (\w+) (#\w+);', out['gtk.css']))
         qt = dict(re.findall(r'^(\w+)=(.*)$', out['title-bar.conf'], re.M))
         ours = dict(re.findall(r'(title\w+) = "?(?:rgba\((\w{6})ff\)|[^"\n]*)', out['hyprland.lua']))

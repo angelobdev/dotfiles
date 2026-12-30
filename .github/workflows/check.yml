@@ -27,7 +27,7 @@ jobs:
           dnf -y install dnf5-plugins
           dnf -y copr enable lionheartp/Hyprland
           dnf -y install --setopt=install_weak_deps=False \
-            7zip desktop-file-utils fd-find gcc git-core gjs hyprland lua matugen openssh python3 python3-cmarkgfm \
+            7zip desktop-file-utils fd-find gcc ImageMagick git-core gjs hyprland lua matugen openssh python3 python3-cmarkgfm \
             python3-gobject-base qt6-qtdeclarative-devel ripgrep shadow-utils stow util-linux zsh
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Run the checks
@@ -52,7 +52,7 @@ jobs:
       - name: Install the tools
         run: |
           pacman -Syu --noconfirm --needed \
-            7zip desktop-file-utils fd gcc git gjs hyprland lua matugen openssh python python-cmarkgfm python-gobject \
+            7zip desktop-file-utils fd gcc git gjs hyprland imagemagick lua matugen openssh python python-cmarkgfm python-gobject \
             qt6-declarative ripgrep stow zsh
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Run the checks
