@@ -4,6 +4,30 @@ What changed in each release of the desktop. The desktop shows the sections of t
 
 Releases are `vMAJOR.MINOR.PATCH`: a new minor version brings new features, a patch only fixes, and a new major version changes something you may have to act on (said in its notes). How a release is made: [Releasing](docs/development/releasing.md).
 
+## v2.5.0 - 2026-12-30
+
+After the update, log out and in again: the Hyprland plugin is rebuilt at login, which takes a moment. If you had chosen a blur for the Glass theme, set its density again in **Settings → Appearance**.
+
+### Added
+
+- **A new overview** (**Super + Tab**, three or four fingers up, or the top-left corner): your workspaces along the top and the windows of this one side by side. Drag a window onto another workspace, or type to search. It follows your fingers on the touchpad and the touchscreen.
+- **Swipes from the edges of the touchscreen, as on an iPad.** One finger from the bottom brings the dock, and further up the overview; from the top, the Control Center at the right end and the notifications elsewhere. Over a fullscreen app swipe twice. **Settings → Tablet and touch → Swipes from the edges** turns them off.
+- **New screenshots.** The screen freezes when you press **Print** or **Super + Shift + S**, open menus included. Choose an area, a window or a display, draw on it, then save and copy it, or read its text or QR code.
+- **Title bars that match.** Every floating window has the same minimize, maximize and close buttons, drawn by the app where it can.
+
+### Changed
+
+- **The Glass themes are frosted liquid glass**, with a lit edge that bends what is behind it. One density goes from clear to dense.
+- **The Control Center is made of separate pieces**, with every theme. A right click, a long press or the Menu key on a piece opens its details.
+- Settings and every other panel share one design, with the search in the header.
+- **The touchscreen has the gestures of the touchpad.** Three or four fingers: sideways for the workspaces, which stay under your fingers, up for the overview, down for the windows of the active app. Three fingers up and down no longer open the apps and the Control Center, and four fingers no longer move a window or open the notifications.
+- The desktop no longer uses plugins made by others: Hyprspace, HyprCapture, Hyprglass, Hyprgrass and hyprbars go with the update.
+
+### Fixed
+
+- **Screen sharing could stay off after logging out and in again**, with a warning about `xdg-desktop-portal-hyprland`. Logging out now closes the services of the desktop in order, so they no longer crash.
+- 1Password no longer crashes when you log out.
+
 ## v2.4.2 - 2026-12-28
 
 ### Fixed
