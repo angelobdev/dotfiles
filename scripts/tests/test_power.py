@@ -201,11 +201,21 @@ class Suspend(Power):
 
 class Session(Power):
     def test_the_other_actions(self):
-        for action, call in (('logout', 'hyprctl dispatch hl.dsp.exit()'), ('reboot', 'systemctl reboot'),
+        for action, call in (('reboot', 'systemctl reboot'),
                              ('poweroff', 'systemctl poweroff'), ('firmware', 'systemctl reboot --firmware-setup')):
             self.assertEqual(self.run_power(action).returncode, 0)
             self.assertEqual(self.called(), [call])
             self.calls.unlink()
+
+    def test_logout_stops_the_services_before_hyprland(self):
+        self.run_power('logout')
+        self.assertEqual(self.called(), ['hyprctl dispatch hl.dsp.exit()'])
+        # A session of uwsm, then one it does not know.
+        for active, call in ((0, 'uwsm stop'), (1, 'hyprctl dispatch hl.dsp.exit()')):
+            self.stand_in('uwsm', f'[[ $1 == check ]] && exit {active}\n' + RECORDS)
+            (self.root / 'calls').unlink(missing_ok=True)
+            self.run_power('logout')
+            self.assertEqual(self.called(), [call])
 
     def test_anything_else_is_a_usage_error(self):
         for arguments in ((), ('hibernate',)):

@@ -94,7 +94,14 @@ PY
         # Its before_sleep_cmd also covers lid close and externally requested sleep.
         exec systemctl suspend
         ;;
-    logout) exec hyprctl dispatch 'hl.dsp.exit()' ;;
+    logout)
+        # Under uwsm the services of the session stop first, then Hyprland. Leaving Hyprland alone took the display away
+        # from under them: they crashed, and the portal restarted until systemd refused it, at the next login too.
+        if command -v uwsm >/dev/null && uwsm check is-active >/dev/null 2>&1; then
+            exec uwsm stop
+        fi
+        exec hyprctl dispatch 'hl.dsp.exit()'
+        ;;
     reboot|poweroff) exec systemctl "$1" ;;
     # Restart into the UEFI firmware setup (the commands of the launcher, Alt on Restart).
     firmware) exec systemctl reboot --firmware-setup ;;

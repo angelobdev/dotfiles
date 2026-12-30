@@ -44,6 +44,10 @@ case "${1:-start}" in
         nice -n 19 python3 "$HOME/.local/libexec/desktop/qt_title_bar.py" >/dev/null &
         # X11 clients take DPI and cursor size from X resources matching the monitor scale.
         "$HOME/.local/bin/desktop-xwayland" apply >/dev/null || echo "XWayland profile not applied." >&2
+        # A session that ended with a crash of Hyprland leaves units that restarted too often, which systemd refuses to
+        # start again for a while.
+        systemctl --user reset-failed xdg-desktop-portal-hyprland.service xdg-desktop-portal-gtk.service \
+            xdg-desktop-portal.service hypridle.service hyprpaper.service desktop-udiskie.service 2>/dev/null || true
         systemctl --user start xdg-desktop-portal-hyprland.service xdg-desktop-portal-gtk.service xdg-desktop-portal.service ||
             echo "Portals not started." >&2
         # Apple devices expose AFC volumes, not UDisks block devices.

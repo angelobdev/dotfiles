@@ -28,6 +28,14 @@ started() {
     read -r -a fields <<<"${line##*) }"
     since=${fields[19]}
 }
+# Whether the Hyprland this was started in has ended. Its folder goes with it, or its lock file names a dead process.
+compositor_gone() {
+    local folder="${XDG_RUNTIME_DIR:-/tmp}/hypr/${HYPRLAND_INSTANCE_SIGNATURE:-}" pid=''
+    [[ -n ${HYPRLAND_INSTANCE_SIGNATURE:-} ]] || return 1
+    [[ -d $folder ]] || return 0
+    { read -r pid <"$folder/hyprland.lock"; } 2>/dev/null || true
+    [[ $pid =~ ^[0-9]+$ ]] && ! kill -0 "$pid" 2>/dev/null
+}
 case "${1:-start}" in
     start)
         rm -f "$stopped"
@@ -62,6 +70,8 @@ case "${1:-start}" in
                 start=$since
                 [[ -n $start ]] || pid=''
             fi
+            # A shell without a display only crashes.
+            compositor_gone && exit 0
             if [[ ! -e $stopped && -z $pid ]]; then
                 now=$(date +%s)
                 recent=()

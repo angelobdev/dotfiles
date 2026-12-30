@@ -1793,3 +1793,14 @@ Not tried: menus, the light theme in the shell itself, HDR, two monitors.
 - The surfaces of the shell are no longer mapped again after a rotation. In a nested Hyprland with a layer mapped before, the glass is upright at 90 and at 180 degrees, where that of hyprglass was upside down ([#32](https://github.com/angelobdev/dotfiles/issues/32)).
 
 Not tried: the login that builds the smaller bundle, a rotation of the real screen, the build in the Arch container.
+
+## Crashes at logout, 2026-12-30
+
+- **Cause:** logout left Hyprland alone (`hl.dsp.exit()`), and the services of the session lost the display while running. hyprpaper, hypridle and the Hyprland portal dumped core, the supervisor started a shell without a display, and the portal restarted five times in a second: systemd then refused it, also at a login a few seconds later, so screen sharing was off for that session.
+- **Now:** `uwsm stop`, `reset-failed` at login, and a supervisor that ends with its Hyprland.
+- In the live session: the portal started again after `reset-failed`; portal, hypridle and hyprpaper restarted by systemd, with Hyprland running, left no core dump.
+- `test_power.py` and the new `test_supervise.py`.
+
+- A logout from the session and a login six seconds later: the portals, hypridle and hyprpaper stopped before Hyprland, no core dump of the desktop, no failed unit, screen sharing available. 1Password ended with SIGILL when systemd stopped it, its own fault at exit.
+
+Not tried: a session without uwsm, a login after a crash of Hyprland.
