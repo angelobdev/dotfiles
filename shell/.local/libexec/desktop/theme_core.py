@@ -16,11 +16,11 @@ REQUIRED = ('bg', 'base', 'raised', 'border', 'fg', 'muted', 'dim', 'accent', 'a
 DEFAULT = 'graphite'
 
 
-# The Hyprglass options of the "liquid" look that the Theming panel changes, per theme: option, default
+# The glass options of the "liquid" look that the Theming panel changes, per theme: option, default
 # (the liquid preset in plugins.lua), minimum, maximum and step. A step of 1 is a whole number of px.
 GLASS_TUNING = (('density', 0.5, 0.0, 1.0, 0.05), ('refraction_strength', 0.8, 0.0, 3.0, 0.05),
-                ('chromatic_aberration', 0.3, 0.0, 1.0, 0.05), ('edge_thickness_px', 13, 0, 80, 1),
-                ('edge_height', 0, 0, 120, 1), ('fresnel_reflection', 0.0, 0.0, 1.0, 0.05),
+                ('chromatic_aberration', 0.3, 0.0, 1.0, 0.05), ('edge_thickness_px', 40, 0, 80, 1),
+                ('edge_height', 40, 0, 120, 1), ('fresnel_reflection', 0.25, 0.0, 1.0, 0.05),
                 ('specular_strength', 1.0, 0.0, 2.0, 0.05), ('bevel_strength', 0.5, 0.0, 1.0, 0.05),
                 ('noise_strength', 0.0, 0.0, 0.5, 0.01))
 

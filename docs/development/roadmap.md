@@ -96,7 +96,7 @@ Completed items indicate features present in the code; outstanding hardware chec
   - [x] The services run in tests (#335), and what they decide is in `.js` libraries.
 - [x] Frosted liquid glass (2026-12-28), from approved boards: Glass and Glass Light with one density from clear to dense, the Control Center in separate pieces on every theme, the launcher and the dock at the new sizes, Settings as a solid window with floating glass controls.
 - [x] Every panel in the design of Settings (2026-12-28): solid background, header on glass with the search in it, content on cards (`SolidCard`). The Control Center, the launcher, the window switcher, menus, OSD and toasts stay glass.
-- [ ] Leave the third-party Hyprland plugins, one at a time: [plan](plugins-plan.md). The glass waits for a decision.
+- [ ] Leave the third-party Hyprland plugins, one at a time: [plan](plugins-plan.md). The glass of desktop-hypr is written (2026-12-29); to try in daily use before hyprglass goes.
   - [x] Overview in the shell, in the place of Hyprspace, with `Super + Tab` (2026-12-28).
   - [x] Remove Hyprspace (2026-12-28).
   - [x] Screenshots in the shell, in the place of HyprCapture (2026-12-28).

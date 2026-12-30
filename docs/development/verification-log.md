@@ -1753,4 +1753,35 @@ Not recorded as tried one by one: the lock screen and the shell's surfaces under
 - `tablet` now builds desktop-hypr, with or without `plugins.desktop-hypr` (`test_plugins.py`).
 - Both plugins compiled from the new packaging in an empty home, without missing libraries.
 
-Not tried: the login that builds the smaller bundle, the build in the Arch container.
+The login that builds the smaller bundle worked: only hyprglass and desktop-hypr were loaded, without configuration errors.
+
+Not tried: the build in the Arch container.
+
+## Glass in desktop-hypr, 2026-12-29
+
+In a Hyprland nested in the live session (1712 × 1026, scale 2), on one scene: a picture with text and stripes, a translucent Kitty, four cards in a full-screen layer and a bar below. No crash.
+
+- Next to hyprglass with the values of the Glass theme, the pictures look the same by eye: blur, bend, colours, edge, corners. Not compared pixel by pixel.
+- GPU of the nested Hyprland, over 6 to 8 seconds, one run each: with nothing moving 0.8% against 18.9% (CPU about 0 against 9%), since hyprglass redraws all the time as configured; with a square moving behind 19% against 16 to 18%, and 23% with the plain blur of Hyprland.
+- Both plugins loaded with the real `plugins.lua`: one glass at a time, `desktop_glass()` changes it and back.
+- The values of Glass Light and Graphite, each next to hyprglass: the same by eye.
+- Rotated by 90 degrees: upright, without mapping the surfaces again. A window that closes keeps its glass while it fades. Unloading the plugin gives Hyprland its blur back, loading it again works.
+- **Found and fixed:** a surface not drawn yet has no texture filter and read as opaque, so its pieces had no edge.
+
+Not tried: the shell itself on this glass (Control Center, launcher, toasts, menus), HDR, two monitors, a login.
+
+## The lens of the glass, 2026-12-30
+
+After the login, the owner found the glass as before, and its refraction too weak next to two pictures of Liquid Glass.
+
+- **Cause:** the formula of hyprglass moved the picture by up to 24 px on an edge of 13, so it folded over itself, under one blur for the whole glass.
+- **Now:** an edge of 40 px (half of the piece at most) whose bend loses less than a pixel for each one inwards, sharper than the middle, with a fringe of six colours. `GlassLens.qml` has the same lens.
+- Nested session, a scene of branches and one of text: curved without mirroring, letters readable along the edge. A real quarter of a circle was tried first and mirrored 22 of 34 px.
+- Glass, Glass Light and Graphite with the real `plugins.lua`; rotated by 90 degrees, a window closed, the plugin unloaded and loaded again: no crash and no configuration errors.
+- GPU, one run of 6 seconds each: still 0.8% (hyprglass 18.8%, plain blur 0.9%); moving 21% (hyprglass 17.5%, plain blur 23%).
+- Four crashes of the nested Hyprland came from the script of the test, which linked an object compiled with an older `globals.hpp`; the `Makefile` compiles everything at once.
+
+- After the login, the shell itself over branches and text on an empty workspace (Control Center, launcher, dock, a toast, the OSD): the right shapes and bends, no configuration errors.
+- **Found there and fixed:** dark lines between a light and a dark thing behind the glass (the dimming taken from hyprglass made middle tones darker than their neighbours; it now keeps their order), and text behind low pieces sharp up to under their own (the sharp part is now nearer the edge). Seen fixed in the nested session, then in the shell after another login, with the header of Settings too.
+
+Not tried: menus, the light theme in the shell itself, HDR, two monitors.

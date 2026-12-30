@@ -4,7 +4,7 @@ import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Io
 
-// Whether Hyprglass draws the glass behind the surfaces of the shell. The surfaces of a theme of liquid glass are clear
+// Whether a plugin, desktop-hypr or hyprglass, draws the glass behind the surfaces of the shell. The surfaces of a theme of liquid glass are clear
 // only then: Hyprland's own blur alone would leave their text unreadable over a bright window (Theme.liquid).
 Singleton {
     id: root
@@ -25,14 +25,17 @@ Singleton {
     }
     Process {
         id: reader
-        command: ["hyprctl", "-j", "hyprglass", "status"]
+        command: ["sh", "-c", "hyprctl -j getoption plugin:desktop:glass; echo; echo ,; hyprctl -j hyprglass status"]
         stdout: StdioCollector {
             onStreamFinished: {
-                try {
-                    root.active = JSON.parse(text).features.layers.active === true;
-                } catch (failure) {
-                    root.active = false;
-                }
+                root.active = text.split("\n,\n").some(part => {
+                    try {
+                        const reply = JSON.parse(part);
+                        return reply.int === 1 || reply.features?.layers.active === true;
+                    } catch (failure) {
+                        return false;
+                    }
+                });
             }
         }
     }

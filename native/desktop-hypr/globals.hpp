@@ -4,6 +4,7 @@
 
 #include <hyprland/src/plugins/PluginAPI.hpp>
 #include <hyprland/src/config/values/types/ColorValue.hpp>
+#include <hyprland/src/config/values/types/FloatValue.hpp>
 #include <hyprland/src/config/values/types/IntValue.hpp>
 #include <hyprland/src/config/values/types/StringValue.hpp>
 
@@ -18,3 +19,12 @@ struct SOptions {
     SP<Config::Values::CIntValue>    fontSize;
 };
 inline SOptions g_options;
+
+// Set from plugins.lua, with the glass of the theme (theme_core.py glass_look).
+struct SGlassOptions {
+    SP<Config::Values::CIntValue>    enabled;
+    SP<Config::Values::CStringValue> layers;
+    SP<Config::Values::CColorValue>  tint;
+    SP<Config::Values::CFloatValue>  threshold, blur, refraction, rim, height, clarity, reflection, chroma, brightness, dim, boost, saturation, contrast, glow, shine, angle, bevel, bevelSize, bevelShadow, grain;
+};
+inline SGlassOptions g_glass;

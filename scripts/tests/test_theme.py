@@ -375,8 +375,9 @@ class ReduceEffectsTests(unittest.TestCase):
         self.assertIn('local effects = not theme.reduceEffects', appearance)
         self.assertEqual(appearance.count('enabled = effects'), 3)
         plugins = (REPO / 'hypr/.config/hypr/config/plugins.lua').read_text(encoding='utf-8')
-        self.assertIn('enabled = not theme.reduceEffects,', plugins)
-        self.assertIn('layers = { enabled = not theme.reduceEffects,', plugins)
+        self.assertIn('glass = theme.reduceEffects and 0 or 1,', plugins)
+        self.assertIn('enabled = not own and not theme.reduceEffects,', plugins)
+        self.assertIn('layers = { enabled = not own and not theme.reduceEffects,', plugins)
 
 
 class HerdrTests(unittest.TestCase):
@@ -960,6 +961,13 @@ class GlassTuningTests(unittest.TestCase):
         self.assertIn('blur_strength', tuning)
         # What density stands for goes out as the options of the plugin, which has none of that name.
         self.assertNotIn('density', tuning)
+        # The edge is that of desktop-hypr's lens, not of the preset of hyprglass; GlassLens.qml draws the same.
+        edge = {option: float(tuning.pop(option)) for option in ('edge_thickness_px', 'edge_height', 'fresnel_reflection')}
+        self.assertIn('look.rim = %d\n' % edge['edge_thickness_px'], lua)
+        self.assertIn('(tuning.edge_height or %d) / 40' % edge['edge_height'], lua)
+        self.assertIn('and %g or 0' % edge['fresnel_reflection'], lua)
+        lens = (REPO / 'quickshell/.config/quickshell/desktop/components/GlassLens.qml').read_text(encoding='utf-8')
+        self.assertIn('property real rim: %d\n' % edge['edge_thickness_px'], lens)
         for option, value in tuning.items():
             match = re.search(r'\b' + option + r' = ([0-9.]+),', preset)
             self.assertIsNotNone(match, option)

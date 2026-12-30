@@ -27,7 +27,8 @@ Item {
             readonly property real corner: root.corner
             readonly property real blurRadius: root.blur
             readonly property real refraction: 0.8
-            readonly property real rim: 13
+            readonly property real rim: 40
+            readonly property real clarity: 0.75
             readonly property real chroma: 0.3
             readonly property real glow: Theme.light ? 0.9 : 0.45
             readonly property real brightness: root.look.brightness
