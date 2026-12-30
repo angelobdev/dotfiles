@@ -66,7 +66,8 @@ case "${1:-start}" in
                 done
                 [[ $autostarted == 1 ]] ||
                     systemd-run --user --unit=desktop-1password --collect --quiet --slice=app.slice \
-                        -p PartOf=graphical-session.target -p After=graphical-session.target -p KillMode=mixed 1password --silent ||
+                        -p PartOf=graphical-session.target -p After=graphical-session.target -p KillMode=mixed \
+                        -p 'ExecStartPre=-gdbus wait --session --timeout 15 org.kde.StatusNotifierWatcher' 1password --silent ||
                     echo "1Password not started." >&2
             else
                 # No systemd graphical session (Hyprland started without uwsm): no XDG autostart either.

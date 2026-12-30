@@ -1823,7 +1823,7 @@ Not confirmed: a rotated screen, two monitors.
 - Tried with VS Code, also an Electron app, stopped by systemd three times each way: three core dumps with the default, none with `mixed`.
 - `check.yml` had failed since `282e604`: ImageMagick was missing there, and `test_title_bar.py` read a theme from the home folder.
 
-Not tried: 1Password itself at a logout.
+- 1Password itself, at a logout from the session: closed in 0.2 s, no core dump.
 
 ## Hyprland 0.57.2-6 on Arch, 2026-12-30
 
@@ -1831,3 +1831,11 @@ Not tried: 1Password itself at a logout.
 - In a fresh `archlinux:latest`: `desktop-hypr` 1.4 compiles with GCC 16.2.1, no library and no symbol of Hyprland missing, and so does the title bar for Qt 6.12.1.
 
 Not tried: loading them in an Arch session.
+
+## hyprsunset at logout and 1Password in the tray, 2026-12-30
+
+- hyprsunset, started by the shell in the unit of Hyprland, aborted at logout when the display went first. It has a scope of its own now, `PartOf` and `After` `graphical-session.target`, which stops before Hyprland, also at a restart or a shutdown.
+- 1Password had no icon after a login: it started while the shell still loaded, and it looks for `org.kde.StatusNotifierWatcher` only once. Its units wait for that name, 15 seconds at most.
+- Live session, the shell and 1Password started together as at a login: no icon without the wait, the icon twice out of two with it. hyprsunset stopped by systemd with Hyprland running: no core dump.
+
+- A logout with night shift on and a login: no core dump, the icon there, night shift back.
