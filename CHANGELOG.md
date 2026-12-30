@@ -4,6 +4,31 @@ What changed in each release of the desktop. The desktop shows the sections of t
 
 Releases are `vMAJOR.MINOR.PATCH`: a new minor version brings new features, a patch only fixes, and a new major version changes something you may have to act on (said in its notes). How a release is made: [Releasing](docs/development/releasing.md).
 
+## v2.6.0 - 2026-12-30
+
+After the update, log out and in again: the Hyprland plugin is rebuilt at login, which takes a moment.
+
+### Added
+
+- **A folder in the dock that opens as a fan**, with its latest files nearest to the dock. It is Downloads until you choose another one, from its menu or in **Settings → Desktop → Dock**.
+- **The trash in the dock**, always the last on the right. Click to open it, drag files onto it from the file manager, or empty it from its menu.
+- **Recent apps in the dock**: the last three you closed that are not pinned, after the open ones. The folder, the trash and the recent apps can each be turned off in **Settings → Desktop → Dock**.
+- **Resize the dock by dragging** its last separator up or down.
+- **The workspace pills in the bar follow your fingers** while you swipe between workspaces, on the touchpad and the touchscreen.
+- **Hours for Night shift in the Control Center**: right click on Night shift, in automatic mode.
+- **Keep awake for a while**: right click on it in the Control Center for 30 minutes, 1 or 2 hours, or no limit. A notification says when it ends.
+- **Super + Shift + L logs out**, after asking you to confirm.
+
+### Changed
+
+- **The keyboard shortcuts panel** (**Super + Shift + H**) is sorted into tabs: apps, windows, workspaces, system and, with a touchscreen, gestures. The search looks in all of them.
+- **The clipboard history is only in the launcher**, with **Super + Alt + Space**. Its separate panel and **Super + Ctrl + C** are gone.
+
+### Fixed
+
+- 1Password has its icon in the bar after you log in.
+- Night shift no longer crashes when you log out.
+
 ## v2.5.0 - 2026-12-30
 
 After the update, log out and in again: the Hyprland plugin is rebuilt at login, which takes a moment. If you had chosen a blur for the Glass theme, set its density again in **Settings → Appearance**.
