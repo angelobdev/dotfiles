@@ -14,6 +14,7 @@ singleton Apps 1.0 Apps.qml
 singleton DesktopFiles 1.0 DesktopFiles.qml
 singleton Capture 1.0 Capture.qml
 singleton Dock 1.0 Dock.qml
+singleton DockPlaces 1.0 DockPlaces.qml
 singleton Overview 1.0 Overview.qml
 singleton EdgeSwipes 1.0 EdgeSwipes.qml
 singleton Glass 1.0 Glass.qml

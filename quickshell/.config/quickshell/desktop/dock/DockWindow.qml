@@ -24,22 +24,23 @@ PanelWindow {
     property point dragPoint: Qt.point(0, 0)
     property bool shiftAnimated: true
     // Larger in tablet mode, like every hit target.
-    readonly property int iconSize: Theme.hit(Config.dockIconSize)
+    readonly property int iconSize: Theme.hit(Dock.iconSize)
     readonly property int cellWidth: iconSize + DockModel.CELL_PADDING
-    readonly property int separatorIndex: Dock.items.findIndex(i => i.separatorBefore)
+    readonly property var separators: Dock.items.map((item, index) => item.separatorBefore ? index : -1).filter(index => index !== -1)
     readonly property int dragFrom: dragKey === "" ? -1 : Dock.items.findIndex(i => i.key === dragKey)
-    readonly property int dragTarget: dragFrom === -1 ? -1 : DockModel.dropIndex(dragPoint.x - width / 2, Dock.items.filter(i => i.pinned).length, Dock.items.length, separatorIndex, cellWidth, DockModel.SEPARATOR)
+    readonly property int dragTarget: dragFrom === -1 ? -1 : DockModel.dropIndex(dragPoint.x - width / 2, Dock.items.filter(i => i.pinned).length, Dock.items.length, separators, cellWidth, DockModel.SEPARATOR)
     // Lifting a pin more than an icon above the shelf removes it on release.
     readonly property bool dragRemoving: dragFrom !== -1 && dragPoint.y < body.y - root.iconSize
     // Super+D hands the keyboard to this dock until Esc, Super+D, activation or an outside click.
-    readonly property bool keyboardMode: Dock.keyboardScreen === screen.name && shown && Dock.menuScreen === ""
+    readonly property bool keyboardMode: Dock.keyboardScreen === screen.name && shown && Dock.menuScreen === "" && !folderOpen
+    readonly property bool folderOpen: Dock.folderScreen === screen.name
     property int selection: 0
     // Returning from the context menu keeps the selection the menu was opened from.
     property bool selectionKept: false
     // Editing the bar has its hint and buttons where the dock is.
     readonly property bool barEdited: BarLayout.editingScreen === screen.name
     readonly property bool canShow: Config.dockEnabled && Dock.items.length > 0 && !fullscreen && !barEdited
-    readonly property bool shown: canShow && (hovered || dragKey !== "" || Dock.menuScreen === screen.name || request === true || request !== false && (Dock.peeks[screen.name] !== undefined || emptyWorkspace))
+    readonly property bool shown: canShow && (hovered || dragKey !== "" || Dock.resizing && visited || folderOpen || Dock.menuScreen === screen.name || request === true || request !== false && (Dock.peeks[screen.name] !== undefined || emptyWorkspace))
     readonly property int margin: 14
     // How far up a finger from the bottom edge holds it (services/EdgeSwipes.qml).
     readonly property real pull: canShow && !shown && EdgeSwipes.dockScreen === screen.name ? EdgeSwipes.dockTravel : 0
@@ -48,12 +49,15 @@ PanelWindow {
     readonly property bool magnifies: !Tablet.active
     // Room above the shelf for magnified icons.
     readonly property real rise: magnifies ? root.iconSize * Math.max(0, Config.dockMagnification - 1) : 0
+    // The surface has the height of the largest dock: one that changed while the last separator is dragged would move
+    // under the pointer.
+    readonly property int largest: Theme.hit(Dock.sizeOption.max)
     // The surface keeps enough transparent room above the shelf to draw a pin being dragged off; input
     // stays limited to the mask, so the room never blocks windows underneath.
-    readonly property real dragRoom: root.iconSize * 2.5
+    readonly property real dragRoom: root.largest * 2.5
     readonly property real pointerOffset: pointer.hovered ? pointer.point.position.x - width / 2 : NaN
     // Magnification eases in and out on entering and leaving; while moving it follows the pointer directly.
-    property real zoomAmount: magnifies && pointer.hovered && shown && dragKey === "" ? 1 : 0
+    property real zoomAmount: magnifies && pointer.hovered && shown && dragKey === "" && !Dock.resizing ? 1 : 0
     Behavior on zoomAmount {
         NumberAnimation {
             duration: Theme.motionFast
@@ -66,7 +70,7 @@ PanelWindow {
         left: true
         right: true
     }
-    implicitHeight: body.height + margin * 2 + Math.max(rise, dragRoom)
+    implicitHeight: largest + 30 + margin * 2 + dragRoom
     exclusiveZone: 0
     color: "transparent"
     WlrLayershell.layer: WlrLayer.Top
@@ -80,6 +84,17 @@ PanelWindow {
         selectionKept = false;
     }
     onShownChanged: Dock.setShown(screen.name, shown)
+    onFolderOpenChanged: {
+        const anchor = folderOpen ? placeItem("folder")?.anchorItem : null;
+        if (anchor)
+            fan.show(anchor);
+        else
+            fan.hide();
+    }
+    // The delegate of the folder or of the trash.
+    function placeItem(kind) {
+        return repeater.itemAt(Dock.items.findIndex(item => item.place?.kind === kind));
+    }
     // A new request lasts until the pointer visits the dock after it, not because of an earlier visit.
     onRequestChanged: visited = pointer.hovered
     Component.onCompleted: Dock.setShown(screen.name, shown)
@@ -115,6 +130,11 @@ PanelWindow {
         id: menu
         screen: root.screen
     }
+    DockFan {
+        id: fan
+        screen: root.screen
+        onFinished: Dock.closeFolder(root.screen.name)
+    }
     // The strip stays in the input region while shown: otherwise a pointer resting on the edge beside the
     // dock falls outside it, the dock hides, the strip reveals it again, and it bounces.
     Region {
@@ -127,7 +147,7 @@ PanelWindow {
     Timer {
         id: reveal
         interval: Config.dockRevealDelay
-        running: pointer.hovered && !root.hovered
+        running: (pointer.hovered || drop.containsDrag) && !root.hovered
         onTriggered: root.hovered = true
     }
     DockKeyboard {
@@ -156,7 +176,7 @@ PanelWindow {
     Timer {
         id: conceal
         interval: 400
-        running: !pointer.hovered && root.visited && !root.keyboardMode
+        running: !pointer.hovered && !drop.containsDrag && !Dock.resizing && root.visited && !root.keyboardMode
         onTriggered: {
             root.hovered = false;
             root.visited = false;
@@ -172,6 +192,36 @@ PanelWindow {
             id: pointer
             onHoveredChanged: if (hovered)
                 root.visited = true
+        }
+        // Files dragged to the bottom edge bring the dock up as the pointer does; dropped on the trash they go there.
+        DropArea {
+            id: drop
+            property bool overTrash: false
+            function look(x, y) {
+                const delegate = root.placeItem("trash");
+                overTrash = delegate !== null && root.shown && delegate.anchorItem.contains(delegate.anchorItem.mapFromItem(drop, x, y));
+            }
+            anchors.fill: parent
+            // Not by keys, which only drags of this program have.
+            onEntered: event => {
+                if (!event.hasUrls) {
+                    event.accepted = false;
+                    return;
+                }
+                root.visited = true;
+                look(event.x, event.y);
+            }
+            onPositionChanged: event => look(event.x, event.y)
+            onExited: overTrash = false
+            onDropped: event => {
+                look(event.x, event.y);
+                // A copy: the program they come from must not delete them itself.
+                if (overTrash && DockPlaces.discard(event.urls))
+                    event.accept(Qt.CopyAction);
+                else
+                    event.accepted = false;
+                overTrash = false;
+            }
         }
         // A thin strip along the bottom edge, clear of the corners, plus the dock down to the edge while shown.
         Item {
@@ -230,7 +280,8 @@ PanelWindow {
                         pointerOffset: root.pointerOffset
                         zoomAmount: root.zoomAmount
                         count: Dock.items.length
-                        separatorIndex: root.separatorIndex
+                        separators: root.separators
+                        dropping: drop.overTrash && modelData.place?.kind === "trash"
                         shift: DockModel.dragShift(index, root.dragFrom, root.dragTarget, root.cellWidth)
                         shiftAnimated: root.shiftAnimated && root.dragKey !== ""
                         dragged: index === root.dragFrom

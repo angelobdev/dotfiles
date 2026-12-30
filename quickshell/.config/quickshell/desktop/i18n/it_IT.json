@@ -715,7 +715,31 @@
       "minimized": "%1 (minimizzata)"
     },
     "remove": "Rimuovi",
-    "title": "Dock"
+    "title": "Dock",
+    "folder": {
+      "choose": "Scegli una cartella",
+      "change": "Un’altra cartella…",
+      "open": "Apri in File",
+      "more": {
+        "one": "%1 altro in File",
+        "other": "Altri %1 in File"
+      },
+      "missing": "Questa cartella non c’è più. Scegline un’altra",
+      "hide": "Rimuovi dalla dock"
+    },
+    "trash": {
+      "title": "Cestino",
+      "open": "Apri",
+      "empty": "Svuota il cestino…",
+      "confirm": {
+        "one": "Eliminare %1 elemento per sempre?",
+        "other": "Eliminare %1 elementi per sempre?"
+      },
+      "emptyNow": "Svuota il cestino",
+      "hide": "Rimuovi dalla dock"
+    },
+    "forget": "Rimuovi dalle app recenti",
+    "resize": "Trascina in su o in giù per ridimensionare la dock"
   },
   "globalMenu": {
     "title": "Menu globale",
@@ -1251,7 +1275,9 @@
       "touchpadDragLock": "Il trascinamento continua per un attimo dopo aver sollevato il dito, per arrivare più lontano.",
       "touchpadClickMethod": "Fai clic con due dita, oppure premi l'angolo in basso a destra.",
       "touchpadNaturalScroll": "Il contenuto si muove con le dita, come su uno schermo touch.",
-      "desktopIcons": "Sulla scrivania vuota di ogni monitor. Il doppio clic apre, trascinandole si spostano sulla griglia o in una cartella."
+      "desktopIcons": "Sulla scrivania vuota di ogni monitor. Il doppio clic apre, trascinandole si spostano sulla griglia o in una cartella.",
+      "dockRecents": "Le ultime tre che hai chiuso, dopo quelle aperte. Quelle fissate non contano.",
+      "dockFolder": "Un clic apre a ventaglio i file più recenti."
     },
     "hypr": {
       "add": "Aggiungi una scorciatoia",
@@ -1374,12 +1400,17 @@
       "touchpadScrollMethod": "Scorrimento",
       "touchpadScrollSpeed": "Velocità di scorrimento",
       "touchpadDisableWhileTyping": "Disattiva durante la digitazione",
-      "desktopIcons": "Mostra i file della cartella Scrivania"
+      "desktopIcons": "Mostra i file della cartella Scrivania",
+      "dockRecents": "Mostra le app recenti",
+      "dockFolder": "Mostra una cartella",
+      "dockFolderPath": "Cartella",
+      "dockTrash": "Mostra il cestino"
     },
     "pageDetailsHint": "Ctrl+F|cerca nelle impostazioni; Esc|indietro",
     "pageHint": "Ctrl+F|cerca nelle impostazioni; Esc|chiudi",
     "placeholders": {
-      "weatherCity": "Automatica"
+      "weatherCity": "Automatica",
+      "dockFolderPath": "Scaricati"
     },
     "reset": "Ripristina",
     "resetHint": "Torna al predefinito (%1)",

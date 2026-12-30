@@ -11,6 +11,8 @@ QtObject {
     property int osdTimeout: 1500
     property var calendarSources: []
     property var dockPinned: ["files"]
+    property int dockIconSize: 48
+    property bool dockRecents: true
     property string globalMenuFocus: "hover"
     property bool oskAutoShow: true
     property bool oskPrediction: true

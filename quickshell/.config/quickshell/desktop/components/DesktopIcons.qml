@@ -5,7 +5,6 @@ import Quickshell.Hyprland
 import ".."
 import "../services"
 import "../services/DesktopGrid.js" as Grid
-import "FileUrl.js" as FileUrl
 
 // The icons of the Desktop folder on one empty desktop, as on macOS: from the top right corner down, in cells they can
 // be dragged between (services/DesktopFiles.qml). A click selects, Ctrl + click adds, a drag from the empty desktop
@@ -166,7 +165,7 @@ Item {
                 color: icon.isTarget ? Theme.accent : "#40000000"
                 opacity: icon.isTarget ? 0.5 : 1
             }
-            Image {
+            FilePicture {
                 id: picture
                 anchors {
                     top: parent.top
@@ -175,19 +174,7 @@ Item {
                 }
                 width: Theme.hit(60)
                 height: width
-                asynchronous: true
-                fillMode: Image.PreserveAspectFit
-                sourceSize: Qt.size(width * 2, height * 2)
-                source: {
-                    if (icon.modelData.image)
-                        return FileUrl.of(icon.modelData.image);
-                    for (const name of icon.modelData.icons) {
-                        const found = name.startsWith("/") ? FileUrl.of(name) : Quickshell.iconPath(name, true);
-                        if (found !== "")
-                            return found;
-                    }
-                    return Quickshell.iconPath("text-x-generic", "application-x-executable");
-                }
+                file: icon.modelData
             }
             // Readable on any wallpaper: white with a shadow, on the accent while selected.
             Rectangle {

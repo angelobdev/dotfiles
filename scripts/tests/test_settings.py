@@ -72,7 +72,7 @@ class SchemaTests(unittest.TestCase):
             elif option['type'] == 'time':
                 self.assertRegex(fallback, r'^([01][0-9]|2[0-3]):[0-5][0-9]$', key)
             else:
-                self.assertEqual(option['type'], 'text', key)
+                self.assertIn(option['type'], ('text', 'folder'), key)
 
     def test_every_label_is_in_both_catalogs(self):
         keys = set()

@@ -15,7 +15,9 @@ Row {
     property real pointerOffset: NaN
     property real zoomAmount: 0
     property int count: 1
-    property int separatorIndex: -1
+    // The items with a separator before them, and whether the one before this item is the last: that one resizes the dock.
+    property var separators: []
+    readonly property bool resizes: modelData.separatorBefore && index === separators[separators.length - 1]
     // While a pin is dragged: how far this item slides aside, whether that slide animates, and whether
     // this item is the one being dragged (its slot stays empty; the window draws the moving icon).
     property real shift: 0
@@ -32,10 +34,19 @@ Row {
     property real pulse: 1
     // Where the window anchors the selection ring and the context menu.
     readonly property Item anchorItem: cell
-    readonly property int size: Theme.hit(Config.dockIconSize)
+    readonly property int size: Theme.hit(Dock.iconSize)
     readonly property int cellWidth: size + DockModel.CELL_PADDING
-    readonly property real zoom: 1 + (DockModel.magnify(pointerOffset - DockModel.baseOffset(index, count, separatorIndex, cellWidth, DockModel.SEPARATOR), cellWidth, Config.dockMagnification) - 1) * zoomAmount
-    readonly property string label: modelData.entry?.name || modelData.appId
+    readonly property real zoom: 1 + (DockModel.magnify(pointerOffset - DockModel.baseOffset(index, count, separators, cellWidth, DockModel.SEPARATOR), cellWidth, Config.dockMagnification) - 1) * zoomAmount
+    readonly property string label: Dock.labelOf(modelData)
+    // Files held over the trash.
+    property bool dropping: false
+    // Rendered once at the largest size, so magnifying never reloads the image, nor does resizing until it ends.
+    property int renderSize: 0
+    Binding {
+        root.renderSize: root.size * 2 * Math.max(1, Config.dockMagnification)
+        when: !Dock.resizing
+        restoreMode: Binding.RestoreNone
+    }
     signal menuRequested(var item, Item anchor)
     signal dragStarted(var item)
     signal dragMoved(point position)
@@ -53,7 +64,7 @@ Row {
             }
         }
     }
-    // Pinned apps and running-only apps are split by a hairline.
+    // Pinned apps, the others and the places are split by hairlines. The last one resizes the dock: a drag up or down.
     Item {
         visible: root.modelData.separatorBefore
         width: DockModel.SEPARATOR
@@ -62,7 +73,41 @@ Row {
             anchors.centerIn: parent
             width: 1
             height: root.size * 0.7
-            color: Theme.stroke
+            color: grip.containsMouse || grip.pressed ? Theme.muted : Theme.stroke
+        }
+        MouseArea {
+            id: grip
+            property int startSize: 0
+            property real startY: 0
+            anchors {
+                fill: parent
+                leftMargin: -3
+                rightMargin: -3
+            }
+            enabled: root.resizes
+            hoverEnabled: true
+            preventStealing: true
+            cursorShape: Qt.SizeVerCursor
+            Accessible.role: Accessible.Separator
+            Accessible.name: I18n.tr("dock.resize")
+            // In window coordinates, as the dock grows under the pointer; a tablet draws the icons larger.
+            onPressed: event => {
+                startSize = Dock.iconSize;
+                startY = mapToItem(null, event.x, event.y).y;
+                Dock.touched();
+            }
+            onPositionChanged: event => {
+                if (pressed)
+                    Dock.resize(startSize, (startY - mapToItem(null, event.x, event.y).y) * startSize / Theme.hit(startSize));
+            }
+            onReleased: Dock.endResize(true)
+            onCanceled: Dock.endResize(false)
+        }
+        HintTooltip {
+            target: grip
+            text: I18n.tr("dock.resize")
+            above: true
+            hovered: grip.containsMouse && !grip.pressed && !Tablet.active
         }
     }
     Item {
@@ -167,12 +212,11 @@ Row {
             y: 15 + root.size - height
             width: root.size * root.zoom
             height: root.size * root.zoom
-            source: Quickshell.iconPath(root.modelData.entry?.icon || root.modelData.appId, "application-x-executable")
-            // Rendered once at the largest size so magnifying never reloads the image.
-            sourceSize: Qt.size(root.size * 2 * Math.max(1, Config.dockMagnification), root.size * 2 * Math.max(1, Config.dockMagnification))
+            source: DockModel.iconOf(root.modelData, name => Quickshell.iconPath(name, true)) || Quickshell.iconPath("application-x-executable")
+            sourceSize: Qt.size(root.renderSize, root.renderSize)
             fillMode: Image.PreserveAspectFit
             opacity: root.dragged ? 0 : root.pulsing ? root.pulse : 1
-            scale: mouse.pressed && !mouse.moved ? 0.92 : 1
+            scale: mouse.pressed && !mouse.moved ? 0.92 : root.dropping ? 1.15 : 1
             Behavior on scale {
                 NumberAnimation {
                     duration: Theme.motionFast

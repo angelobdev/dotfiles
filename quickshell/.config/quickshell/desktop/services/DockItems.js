@@ -12,9 +12,14 @@ function appIdOf(toplevel) {
     return toplevel.wayland?.appId || toplevel.lastIpcObject?.class || "";
 }
 
-// Pinned entries in their saved order, then running apps that are not pinned, in window creation order.
+// The apps closed last that the dock shows, and how many are kept: some may be pinned or open again meanwhile.
+var RECENTS = 3;
+var KEPT = 10;
+
+// Pinned entries in their saved order, then running apps that are not pinned, in window creation order, then the
+// recent ones, last closed first, and at the end the places (DockPlaces.shown), after a separator of their own.
 // byId and lookup find a desktop entry by its id and by a window class; hidden: apps the dock leaves out.
-function items(pinned, toplevels, hidden, byId, lookup) {
+function items(pinned, toplevels, hidden, byId, lookup, recents, places) {
     const result = [];
     const byKey = {};
     for (const id of pinned) {
@@ -49,14 +54,46 @@ function items(pinned, toplevels, hidden, byId, lookup) {
         }
         byKey[key].toplevels.push(toplevel);
     }
+    let closed = 0;
+    for (const id of recents ?? []) {
+        const entry = byId(id);
+        if (closed === RECENTS || !entry || byKey[entry.id] || hidden.includes(entry.id))
+            continue;
+        closed++;
+        byKey[entry.id] = {
+            key: entry.id,
+            entry: entry,
+            appId: entry.id,
+            pinned: false,
+            recent: true,
+            toplevels: []
+        };
+        result.push(byKey[entry.id]);
+    }
+    const firstPlace = result.length;
+    for (const place of places ?? [])
+        result.push({
+            key: "place:" + place.kind,
+            place: place,
+            entry: null,
+            appId: "",
+            pinned: false,
+            toplevels: []
+        });
     const firstRunning = result.findIndex(item => !item.pinned);
     return result.map((item, index) => Object.assign(item, {
-            separatorBefore: index > 0 && index === firstRunning,
+            separatorBefore: index > 0 && (index === firstRunning || index === firstPlace),
             running: item.toplevels.length > 0,
             minimized: item.toplevels.length > 0 && item.toplevels.every(t => isMinimized(t)),
             active: item.toplevels.some(t => t.activated),
             urgent: item.toplevels.some(t => t.urgent)
         }));
+}
+
+// The recent apps once those of before that are not in now have closed: the last closed first.
+function closed(recents, before, now) {
+    const gone = before.filter(id => !now.includes(id));
+    return gone.length === 0 ? recents : gone.concat(recents.filter(id => !gone.includes(id))).slice(0, KEPT);
 }
 
 // The pins with id moved to slot, or null when nothing moves. slot counts the pins shown in the dock; pins whose app

@@ -7,7 +7,8 @@
 // settings.placeholders.<key> is the text of an empty text field (placeholder: true).
 // type: bool (switch), number (slider: min, max, step, unit), choice (options; labels from the assist
 // catalog with assist: true, the clock itself in that format with clock: true, settings.choices.<key>.<name>
-// with labels: true), text, time (HH:MM).
+// with labels: true), text, time (HH:MM), folder (a button that opens the file dialog; placeholder: the name of an
+// empty one).
 // pointer: true keeps an option for Hyprland (mouse, touchpad and touchscreen) under "hyprland" → "pointer" in shell.json (services/HyprSettings.qml,
 // rendered by hyprsettings.py), not as a property of Config.qml; its default is config/input.lua's. needs: "touchpad"
 // shows it only while a touchpad is connected.
@@ -27,6 +28,10 @@ const options = [
     { key: "dockMagnification", section: "desktop", group: "dock", type: "number", fallback: 1.4, min: 1, max: 2, step: 0.1, unit: "×", hint: true },
     { key: "dockRevealDelay", section: "desktop", group: "dock", type: "number", fallback: 120, min: 0, max: 1000, step: 20, unit: "ms" },
     { key: "dockTriggerHeight", section: "desktop", group: "dock", type: "number", fallback: 3, min: 1, max: 12, step: 1, unit: "px", hint: true },
+    { key: "dockRecents", section: "desktop", group: "dock", type: "bool", fallback: true, hint: true },
+    { key: "dockFolder", section: "desktop", group: "dock", type: "bool", fallback: true, hint: true },
+    { key: "dockFolderPath", section: "desktop", group: "dock", type: "folder", fallback: "", placeholder: true },
+    { key: "dockTrash", section: "desktop", group: "dock", type: "bool", fallback: true },
     { key: "desktopIcons", section: "desktop", group: "desktopIcons", type: "bool", fallback: true, hint: true },
     { key: "launcherFiles", section: "desktop", group: "launcher", type: "bool", fallback: true, hint: true },
     { key: "controlCenterWidth", section: "desktop", group: "controlCenter", type: "number", fallback: 400, min: 340, max: 560, step: 20, unit: "px" },

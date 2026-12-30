@@ -715,7 +715,31 @@
       "minimized": "%1 (minimized)"
     },
     "remove": "Remove",
-    "title": "Dock"
+    "title": "Dock",
+    "folder": {
+      "choose": "Choose a folder",
+      "change": "Another folder…",
+      "open": "Open in Files",
+      "more": {
+        "one": "%1 more in Files",
+        "other": "%1 more in Files"
+      },
+      "missing": "This folder is gone. Choose another",
+      "hide": "Remove from the dock"
+    },
+    "trash": {
+      "title": "Trash",
+      "open": "Open",
+      "empty": "Empty trash…",
+      "confirm": {
+        "one": "Delete %1 item for good?",
+        "other": "Delete %1 items for good?"
+      },
+      "emptyNow": "Empty trash",
+      "hide": "Remove from the dock"
+    },
+    "forget": "Remove from the recent apps",
+    "resize": "Drag up or down to resize the dock"
   },
   "globalMenu": {
     "title": "Global menu",
@@ -1251,7 +1275,9 @@
       "touchpadDragLock": "A drag goes on for a moment after the finger is lifted, to reach further.",
       "touchpadClickMethod": "Click with two fingers, or press the bottom right corner.",
       "touchpadNaturalScroll": "The content moves with the fingers, as on a touch screen.",
-      "desktopIcons": "On the empty desktop of every monitor. Double click opens, dragging moves them on the grid or into a folder."
+      "desktopIcons": "On the empty desktop of every monitor. Double click opens, dragging moves them on the grid or into a folder.",
+      "dockRecents": "The last three you closed, after those that are open. Pinned apps are not among them.",
+      "dockFolder": "A click opens its latest files as a fan."
     },
     "hypr": {
       "add": "Add a shortcut",
@@ -1374,12 +1400,17 @@
       "touchpadScrollMethod": "Scrolling",
       "touchpadScrollSpeed": "Scroll speed",
       "touchpadDisableWhileTyping": "Disable while typing",
-      "desktopIcons": "Show the files of the Desktop folder"
+      "desktopIcons": "Show the files of the Desktop folder",
+      "dockRecents": "Show recent apps",
+      "dockFolder": "Show a folder",
+      "dockFolderPath": "Folder",
+      "dockTrash": "Show the trash"
     },
     "pageDetailsHint": "Ctrl+F|search settings; Esc|back",
     "pageHint": "Ctrl+F|search settings; Esc|close",
     "placeholders": {
-      "weatherCity": "Automatic"
+      "weatherCity": "Automatic",
+      "dockFolderPath": "Downloads"
     },
     "reset": "Reset",
     "resetHint": "Back to the default (%1)",

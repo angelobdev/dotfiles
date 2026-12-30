@@ -13,7 +13,7 @@ MenuLayer {
     property bool confirming: false
     property point origin: Qt.point(0, 0)
     readonly property var item: Dock.items.find(i => i.key === key) ?? null
-    readonly property string label: item ? item.entry?.name || item.appId : ""
+    readonly property string label: item ? Dock.labelOf(item) : ""
     function open(dockItem, anchor) {
         key = dockItem.key;
         confirming = false;
@@ -39,9 +39,70 @@ MenuLayer {
         for (const toplevel of item?.toplevels ?? [])
             toplevel.wayland?.close();
     }
+    // The menu of the folder and of the trash.
+    function placeEntries() {
+        const heading = {
+            kind: "heading",
+            text: label
+        };
+        const separator = {
+            kind: "separator"
+        };
+        if (item.place.kind === "folder")
+            return [heading, separator,
+                {
+                    text: I18n.tr("dock.folder.open"),
+                    enabled: DockPlaces.folder.found,
+                    action: () => DockPlaces.openFolder()
+                },
+                {
+                    text: I18n.tr("dock.folder.change"),
+                    action: () => DockPlaces.choose()
+                }, separator,
+                {
+                    text: I18n.tr("dock.folder.hide"),
+                    action: () => Config.set("dockFolder", false, true)
+                }];
+        const count = DockPlaces.trashed ?? 0;
+        if (confirming)
+            return [
+                {
+                    kind: "heading",
+                    text: I18n.plural("dock.trash.confirm.one", "dock.trash.confirm.other", count)
+                },
+                {
+                    text: I18n.tr("dock.menu.cancel"),
+                    keepOpen: true,
+                    action: () => root.confirming = false
+                },
+                {
+                    text: I18n.tr("dock.trash.emptyNow"),
+                    destructive: true,
+                    action: () => DockPlaces.emptyTrash()
+                }
+            ];
+        return [heading, separator,
+            {
+                text: I18n.tr("dock.trash.open"),
+                action: () => DockPlaces.openTrash()
+            },
+            {
+                text: I18n.tr("dock.trash.empty"),
+                destructive: true,
+                enabled: count > 0,
+                keepOpen: true,
+                action: () => root.confirming = true
+            }, separator,
+            {
+                text: I18n.tr("dock.trash.hide"),
+                action: () => Config.set("dockTrash", false, true)
+            }];
+    }
     function entries() {
         if (!item)
             return [];
+        if (item.place)
+            return placeEntries();
         const count = item.toplevels.length;
         if (confirming)
             return [
@@ -90,6 +151,11 @@ MenuLayer {
                 text: I18n.tr(pinned ? "dock.menu.unpin" : "dock.menu.pin"),
                 action: () => pinned ? Dock.unpin(item.entry.id) : Dock.pin(item.entry.id)
             });
+            if (item.recent)
+                general.push({
+                    text: I18n.tr("dock.forget"),
+                    action: () => Dock.forget(item.entry.id)
+                });
         }
         if (count === 1)
             general.push({

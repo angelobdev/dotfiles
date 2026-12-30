@@ -1847,3 +1847,9 @@ Not tried: loading them in an Arch session.
 - `Super + Alt + Space`, `Super + Shift + L` (asks first) and the tabs of Hints with simulated keys.
 
 - After a login with plugin 1.5, built by hyprpm: loaded, no core dump, no failed unit, no configuration error; tried by hand.
+
+## Dock: folder, trash, recent apps, resize, 2026-12-30
+
+- Live session, simulated pointer and keys: the fan with its keys, the menus of the folder and of the trash, the file dialog, the last separator dragged (9 px up: from 48 to 56 px, saved), kitty opened and closed among the recent apps, the new rows of Settings.
+- A file dragged from Files to the trash: the dock came up at the edge and the file was in `trash:///`. From `/tmp` GIO refuses and a notification says so. `DropArea.keys` matches only drags of the same program: files of others are recognised by their URLs.
+- Not tried: emptying the trash (`gio trash --empty`), a finger on the last separator, a second monitor.

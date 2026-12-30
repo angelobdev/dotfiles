@@ -41,6 +41,8 @@ Item {
             adjust(1);
         else if (option.type === "text" || option.type === "time")
             control.item?.forceActiveFocus();
+        else if (option.type === "folder")
+            DockPlaces.choose();
     }
     // Left and right: a step of a slider, the previous or next choice, a switch off or on.
     function adjust(step) {
@@ -71,6 +73,8 @@ Item {
         return (String(option.step ?? 1).split(".")[1] || "").length;
     }
     function shown(value) {
+        if (option.type === "folder")
+            return value === "" ? DockPlaces.chosen === "" && DockPlaces.folder.name || I18n.tr(Schema.placeholderKey(option)) : value.replace(/\/+$/, "").split("/").pop() || "/";
         const text = typeof value === "number" ? Number(value).toFixed(decimals()) : String(value);
         return option.unit ? (option.unit === "×" || option.unit === "%" ? text + option.unit : text + " " + option.unit) : text;
     }
@@ -116,13 +120,13 @@ Item {
             visible: row.changed
             compact: true
             text: I18n.tr("settings.reset")
-            tooltip: I18n.tr("settings.resetHint", [row.option.labels ? row.choiceLabel(row.option.fallback) : row.shown(row.option.fallback === "" ? "—" : row.option.fallback)])
+            tooltip: I18n.tr("settings.resetHint", [row.option.labels ? row.choiceLabel(row.option.fallback) : row.shown(row.option.fallback === "" && row.option.type !== "folder" ? "—" : row.option.fallback)])
             onClicked: row.reset()
         }
         Loader {
             id: control
             Layout.alignment: Qt.AlignVCenter | Qt.AlignRight
-            sourceComponent: row.option.type === "bool" ? switchControl : row.option.type === "number" ? sliderControl : row.option.type === "choice" ? choiceControl : textControl
+            sourceComponent: row.option.type === "bool" ? switchControl : row.option.type === "number" ? sliderControl : row.option.type === "choice" ? choiceControl : row.option.type === "folder" ? folderControl : textControl
         }
     }
     Component {
@@ -171,6 +175,18 @@ Item {
                     }))
             current: String(row.value)
             onChosen: name => row.apply(typeof row.option.fallback === "number" ? Number(name) : name)
+        }
+    }
+    Component {
+        id: folderControl
+        ActionButton {
+            compact: true
+            outlined: true
+            iconName: "folder"
+            text: row.shown(row.value)
+            tooltip: row.value || I18n.tr("dock.folder.choose")
+            Accessible.name: I18n.tr(Schema.labelKey(row.option))
+            onClicked: DockPlaces.choose()
         }
     }
     // Text and times: written when the field is left or Enter is pressed; a time must be HH:MM.

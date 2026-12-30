@@ -1,6 +1,6 @@
 .pragma library
 
-// The gap of the separator between pins and running apps, and the padding of each cell around its icon:
+// The gap of a separator (between pins and other apps, and before the folder and the trash), and the padding of each cell around its icon:
 // the drawn layout (DockWindow, DockItem) and this maths read the same values.
 var SEPARATOR = 13;
 var CELL_PADDING = 12;
@@ -8,11 +8,10 @@ var CELL_PADDING = 12;
 // Pure layout helpers for the dock, kept apart so scripts/tests can exercise them without a compositor.
 
 // Centre of an item in the unmagnified row, relative to the row's centre. Using the resting layout keeps
-// magnification from feeding back into the distances it is computed from.
-function baseOffset(index, count, separatorIndex, cell, gap) {
-    const separators = separatorIndex > 0 ? 1 : 0;
-    const width = count * cell + separators * gap;
-    const left = index * cell + (separatorIndex > 0 && index >= separatorIndex ? gap : 0);
+// magnification from feeding back into the distances it is computed from. separators: the items with one before them.
+function baseOffset(index, count, separators, cell, gap) {
+    const width = count * cell + separators.length * gap;
+    const left = index * cell + separators.filter(at => index >= at).length * gap;
     return left + cell / 2 - width / 2;
 }
 
@@ -28,10 +27,10 @@ function magnify(distance, cell, magnification) {
 }
 
 // Pinned slot nearest to the pointer while dragging a pin, in the resting layout.
-function dropIndex(pointerOffset, pinnedCount, count, separatorIndex, cell, gap) {
+function dropIndex(pointerOffset, pinnedCount, count, separators, cell, gap) {
     let best = 0;
     for (let i = 1; i < pinnedCount; i++) {
-        if (Math.abs(baseOffset(i, count, separatorIndex, cell, gap) - pointerOffset) < Math.abs(baseOffset(best, count, separatorIndex, cell, gap) - pointerOffset))
+        if (Math.abs(baseOffset(i, count, separators, cell, gap) - pointerOffset) < Math.abs(baseOffset(best, count, separators, cell, gap) - pointerOffset))
             best = i;
     }
     return best;
@@ -49,4 +48,14 @@ function dragShift(index, from, target, cell) {
     if (target < from && index >= target && index < from)
         return cell;
     return 0;
+}
+
+// The icon of an item: that of the app, or the first of a place's that the theme has. path gives the image of a name.
+function iconOf(item, path) {
+    for (const name of item.place ? item.place.icons : [item.entry?.icon || item.appId]) {
+        const found = path(name);
+        if (found)
+            return found;
+    }
+    return "";
 }

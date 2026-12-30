@@ -155,6 +155,12 @@ Singleton {
     readonly property real dockMagnification: pick("dockMagnification", 1.4)
     readonly property int dockTriggerHeight: pick("dockTriggerHeight", 3)
     readonly property int dockRevealDelay: pick("dockRevealDelay", 120)
+    // After the apps that run: the last ones closed that are not pinned.
+    readonly property bool dockRecents: pick("dockRecents", true)
+    // At the end of the dock: a folder that opens as a fan ("" is Downloads) and the trash.
+    readonly property bool dockFolder: pick("dockFolder", true)
+    readonly property string dockFolderPath: pick("dockFolderPath", "")
+    readonly property bool dockTrash: pick("dockTrash", true)
     // Assist button (touch): the pages of its menu with their actions in order (names in services/Assist.qml:
     // also window, the window menu), and what a long press on the button runs.
     readonly property var assistPages: pick("assistPages", [

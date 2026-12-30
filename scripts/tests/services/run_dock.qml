@@ -59,6 +59,10 @@ TestCase {
             },
             {
                 id: "desktop-ai"
+            },
+            {
+                id: "file-dialog",
+                noDisplay: true
             }
         ];
         Hyprland.focusedMonitor = {
@@ -156,5 +160,84 @@ TestCase {
         ];
         compare([Object.keys(Dock.requested).length, Dock.touchScreen, Dock.shown.B], [0, "", true]);
         verify(Dock.peeks.B > 0);
+    }
+
+    function test_5_recentApps() {
+        const file = Stand.file("dock.json");
+        file.load({
+            pinned: ["files"],
+            recent: []
+        });
+        show([window("page", "zen"), window("m", "mail")]);
+        wait(0);
+        // Closed one after the other: the last first, and none twice.
+        show([window("m", "mail")]);
+        wait(0);
+        compare(keys(), ["files", "mail|", "zen-browser"]);
+        show([]);
+        wait(0);
+        compare(keys(), ["files", "mail|", "zen-browser"]);
+        compare([item("mail").recent, item("mail").running], [true, false]);
+        show([window("page", "zen")]);
+        wait(0);
+        compare(keys(), ["files", "zen-browser|", "mail"]);
+        // The dialog of another program is not an app.
+        show([window("page", "zen"), window("Open", "file-dialog")]);
+        wait(0);
+        show([window("page", "zen")]);
+        wait(0);
+        compare(keys(), ["files", "zen-browser|", "mail"]);
+        // A pinned app does not become a recent one when it closes.
+        Dock.pin("zen-browser");
+        show([]);
+        wait(0);
+        compare(keys(), ["files", "zen-browser", "mail|"]);
+        Dock.forget("mail");
+        compare(keys(), ["files", "zen-browser"]);
+        Dock.unpin("zen-browser");
+        compare(keys(), ["files", "zen-browser|"]);
+        Config.dockRecents = false;
+        compare(keys(), ["files"]);
+        Config.dockRecents = true;
+    }
+
+    function test_6_folderAndTrash() {
+        Dock.forget("zen-browser");
+        DockPlaces.shown = [
+            {
+                kind: "folder",
+                name: "Downloads",
+                icons: []
+            },
+            {
+                kind: "trash",
+                name: "Trash",
+                icons: []
+            }
+        ];
+        show([window("m", "mail")]);
+        wait(0);
+        compare(keys(), ["files", "mail|", "place:folder|", "place:trash"]);
+        compare(Dock.labelOf(item("place:trash")), "Trash");
+        Dock.activate(item("place:folder"));
+        compare(Dock.folderScreen, "A");
+        Dock.closeFolder("A");
+        compare(Dock.folderScreen, "");
+        clicked("place:trash");
+        compare(Stand.took("open the trash"), 1);
+        DockPlaces.shown = [];
+    }
+
+    function test_7_resizing() {
+        Dock.resize(48, 5.4);
+        compare(Dock.iconSize, 53);
+        Dock.resize(48, 90);
+        compare(Dock.iconSize, 64);
+        Dock.endResize(false);
+        compare([Dock.iconSize, Config.user.dockIconSize], [48, undefined]);
+        // On a step of the setting.
+        Dock.resize(48, -5);
+        Dock.endResize(true);
+        compare(Config.user.dockIconSize, 44);
     }
 }

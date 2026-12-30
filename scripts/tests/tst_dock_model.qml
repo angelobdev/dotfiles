@@ -7,16 +7,22 @@ TestCase {
 
     function test_baseOffsetIsSymmetric() {
         // Five 52 px cells, no separator: the middle one is centred and the ends mirror each other.
-        compare(DockModel.baseOffset(2, 5, -1, 52, 13), 0);
-        compare(DockModel.baseOffset(0, 5, -1, 52, 13), -DockModel.baseOffset(4, 5, -1, 52, 13));
+        compare(DockModel.baseOffset(2, 5, [], 52, 13), 0);
+        compare(DockModel.baseOffset(0, 5, [], 52, 13), -DockModel.baseOffset(4, 5, [], 52, 13));
     }
 
     function test_baseOffsetCountsTheSeparator() {
         // A separator before item 3 of 5 widens the row by 13 px and shifts items from it onward.
-        const before = DockModel.baseOffset(2, 5, 3, 52, 13);
-        const after = DockModel.baseOffset(3, 5, 3, 52, 13);
+        const before = DockModel.baseOffset(2, 5, [3], 52, 13);
+        const after = DockModel.baseOffset(3, 5, [3], 52, 13);
         compare(after - before, 52 + 13);
-        compare(DockModel.baseOffset(0, 5, 3, 52, 13), -(5 * 52 + 13) / 2 + 26);
+        compare(DockModel.baseOffset(0, 5, [3], 52, 13), -(5 * 52 + 13) / 2 + 26);
+    }
+
+    function test_baseOffsetCountsBothSeparators() {
+        // Before items 3 and 5 of 6: the last one is past both, and the row stays centred.
+        compare(DockModel.baseOffset(5, 6, [3, 5], 52, 13), 5 * 52 + 26 + 26 - (6 * 52 + 26) / 2);
+        compare(DockModel.baseOffset(5, 6, [3, 5], 52, 13) - DockModel.baseOffset(4, 6, [3, 5], 52, 13), 52 + 13);
     }
 
     function test_magnifyPeaksUnderThePointer() {
@@ -34,11 +40,11 @@ TestCase {
 
     function test_dropIndexPicksNearestPinnedSlot() {
         // Seven items, four pinned, separator before item 4.
-        compare(DockModel.dropIndex(DockModel.baseOffset(2, 7, 4, 52, 13), 4, 7, 4, 52, 13), 2);
-        compare(DockModel.dropIndex(DockModel.baseOffset(1, 7, 4, 52, 13) + 20, 4, 7, 4, 52, 13), 1);
+        compare(DockModel.dropIndex(DockModel.baseOffset(2, 7, [4], 52, 13), 4, 7, [4], 52, 13), 2);
+        compare(DockModel.dropIndex(DockModel.baseOffset(1, 7, [4], 52, 13) + 20, 4, 7, [4], 52, 13), 1);
         // Beyond either end, the drop clamps to the first or last pinned slot.
-        compare(DockModel.dropIndex(-1000, 4, 7, 4, 52, 13), 0);
-        compare(DockModel.dropIndex(1000, 4, 7, 4, 52, 13), 3);
+        compare(DockModel.dropIndex(-1000, 4, 7, [4], 52, 13), 0);
+        compare(DockModel.dropIndex(1000, 4, 7, [4], 52, 13), 3);
     }
 
     function test_dragShiftOpensTheGapAtTheTarget() {
