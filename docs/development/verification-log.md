@@ -1804,3 +1804,14 @@ Not tried: the login that builds the smaller bundle, a rotation of the real scre
 - A logout from the session and a login six seconds later: the portals, hypridle and hyprpaper stopped before Hyprland, no core dump of the desktop, no failed unit, screen sharing available. 1Password ended with SIGILL when systemd stopped it, its own fault at exit.
 
 Not tried: a session without uwsm, a login after a crash of Hyprland.
+
+## Swipes from the edges, 2026-12-30
+
+- `desktop-hypr` 1.4 (`version()` 5): one finger from the bottom has the dock, then the overview; from the top the Control Center or the notifications. `services/EdgeSwipes.qml` moves them.
+- `test_touch.cpp`, `run_edge_swipes.qml` and `test_hyprsettings.py` cover what is recognised, what the shell does with it, and the switch.
+- Nested Hyprland with simulated touches: each edge, along the edge, a tap, a slow finger, a fullscreen window (first and second swipe), switched off; and a panel brought down, taken away from beside it, flicked back.
+- Live session, with the events sent by hand: the real Control Center, notifications and dock, held and let go.
+
+- After a login, tried by the user with real fingers: works.
+
+Not confirmed: a rotated screen, two monitors.

@@ -5,6 +5,7 @@
 #include <cstdint>
 #include <deque>
 #include <optional>
+#include <utility>
 #include <vector>
 
 // What the fingers on the touchscreen mean, without anything of Hyprland, so that scripts/tests/test_touch.cpp can try
@@ -29,6 +30,10 @@ namespace Touch {
     // How long a finger waits to see whether others follow, before the window gets it.
     constexpr uint32_t WAIT = 40;
     constexpr uint32_t HOLD = 400;
+    // One that landed this close to the top or the bottom of the screen may come in from there. It waits longer, for a
+    // finger that slides in slowly.
+    constexpr double   EDGE      = 16;
+    constexpr uint32_t EDGE_WAIT = 120;
     // The speed of the fingers is that of this last stretch.
     constexpr uint32_t RECENT = 80;
     // A flick decides by its direction, in widths of the screen a second.
@@ -40,6 +45,14 @@ namespace Touch {
         PINCH_IN,  // the fingers come together
         PINCH_OUT,
         HELD,      // still for HOLD, then they may drag
+        FROM_TOP,  // one finger, from that edge inwards
+        FROM_BOTTOM,
+    };
+
+    enum eEdge : uint8_t {
+        NO_EDGE,
+        TOP,
+        BOTTOM,
     };
 
     struct SStart {
@@ -116,14 +129,16 @@ namespace Touch {
 
         bool idle() const { return m_fingers.empty(); }
 
-        bool down(int id, const SPoint& at, uint32_t time, bool canWait) {
+        bool down(int id, const SPoint& at, uint32_t time, bool canWait, eEdge edge = NO_EDGE) {
             // A finger that never left: its up was lost, and with it what the others were doing.
             if (find(id))
                 forget();
             if (m_fingers.empty()) {
-                m_state = canWait ? WAITING : DELIVERED;
+                m_state = canWait || edge != NO_EDGE ? WAITING : DELIVERED;
+                m_edge  = edge;
                 m_still = true;
-            }
+            } else
+                m_edge = NO_EDGE;
             m_fingers.push_back({id, at, at});
             if (m_state == ACTIVE || m_state == CLAIMED)
                 return true;
@@ -157,7 +172,18 @@ namespace Touch {
             }
             if (m_state == CLAIMED)
                 return true;
-            if ((at - FINGER->start).length() > SLOP)
+            const auto MOVED = at - FINGER->start;
+            // Also when the window has it already, after a wait: it is taken back.
+            if (m_edge != NO_EDGE && MOVED.length() >= SLOP) {
+                const auto   FROM   = std::exchange(m_edge, NO_EDGE);
+                const double INWARD = FROM == TOP ? MOVED.y : -MOVED.y;
+                m_still             = false;
+                if (INWARD > std::abs(MOVED.x) && start({FROM == TOP ? FROM_TOP : FROM_BOTTOM, 1, at, MOVED}, time)) {
+                    schedule(time);
+                    return true;
+                }
+            }
+            if (MOVED.length() > SLOP)
                 m_still = false;
             if (m_state == WAITING && !m_still)
                 deliver();
@@ -216,10 +242,11 @@ namespace Touch {
         }
 
         void tick(uint32_t time) {
-            if (m_state == WAITING && m_fingers.size() == 1 && time - m_since >= WAIT)
+            if (m_state == WAITING && m_fingers.size() == 1 && time - m_since >= wait())
                 deliver();
             if (m_still && time - m_since >= HOLD && !m_fingers.empty()) {
                 m_still = false;
+                m_edge  = NO_EDGE;
                 const bool HAS = start({HELD, count(), center(&SFinger::at), {}}, time);
                 if (!HAS && m_state == WAITING)
                     deliver();
@@ -246,10 +273,13 @@ namespace Touch {
         std::vector<SFinger> m_fingers;
         eState               m_state = DELIVERED;
         bool                 m_still = false;
+        // Where its only finger may be coming in from.
+        eEdge                m_edge = NO_EDGE;
         // When the last finger landed.
         uint32_t             m_since = 0;
         CSpeed               m_speed;
 
+        uint32_t             wait() const { return m_edge == NO_EDGE ? WAIT : EDGE_WAIT; }
         int                  count() const { return static_cast<int>(m_fingers.size()); }
 
         SFinger*             find(int id) {
@@ -329,7 +359,7 @@ namespace Touch {
         void schedule(uint32_t time) {
             const bool OPEN = !m_fingers.empty() && m_state != ACTIVE && m_state != CLAIMED;
             if (OPEN && m_state == WAITING && m_fingers.size() == 1)
-                m_host.wake(m_since + WAIT, time);
+                m_host.wake(m_since + wait(), time);
             else if (OPEN && m_still)
                 m_host.wake(m_since + HOLD, time);
             else

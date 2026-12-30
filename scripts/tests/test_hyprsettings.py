@@ -97,6 +97,11 @@ class RenderTests(unittest.TestCase):
         self.assertNotIn('hl.config', text)
         self.assertIn('require("config.input").touchpads({ enabled = false, sensitivity = -0.5 }, {})', text)
 
+    def test_the_edges_of_the_touchscreen(self):
+        text, skipped = hyprsettings.render({'pointer': {'edgeSwipes': False}})
+        self.assertEqual(skipped, [])
+        self.assertIn('require("config.input").edge_swipes(false)', text)
+
     def test_pointer_values_out_of_range_or_type_are_left_out(self):
         for pointer in ({'mouseSpeed': 2}, {'mouseSpeed': True}, {'mouseSpeed': '0.5'}, {'mouseSpeed': float('nan')},
                         {'touchpadDragLock': 1}, {'mousePrimary': 'middle'}, {'mouseNaturalScroll': 'yes'},

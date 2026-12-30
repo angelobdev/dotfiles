@@ -76,6 +76,13 @@ Singleton {
             peeks = DockItems.assigned(peeks, name, undefined);
         return true;
     }
+    // Brought up by a finger from the bottom edge (services/EdgeSwipes.qml), as by the assist button.
+    function raise(name) {
+        keyboardScreen = "";
+        touchScreen = name;
+        requested = DockItems.assigned(requested, name, true);
+        touchTimer.restart();
+    }
     // Leaving keyboard mode: Esc keeps the dock down like "hide", an outside click returns it to normal.
     function endKeyboard(name, hide) {
         if (keyboardScreen === name)

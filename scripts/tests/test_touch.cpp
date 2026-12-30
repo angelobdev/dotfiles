@@ -189,6 +189,56 @@ int main() {
         CHECK(desk.touch.down(0, {20, 10}, 400, true) && !desk.touch.up(0, 410) && desk.touch.idle());
         CHECK(!desk.touch.up(5, 500) && !desk.touch.move(5, {}, 500));
     }
+    {
+        // One finger from an edge inwards, over a window or the shell alike, followed to the end.
+        for (const bool OVER_WINDOW : {true, false}) {
+            SDesk desk;
+            CHECK(desk.touch.down(0, {500, 1078}, 0, OVER_WINDOW, BOTTOM));
+            CHECK(desk.touch.move(0, {502, 1070}, 10) && desk.log.empty());
+            CHECK(desk.touch.move(0, {503, 1060}, 20) && desk.log == "begin claim " && desk.last.gesture == FROM_BOTTOM && desk.last.center.y == 1060);
+            CHECK(!desk.wakes && desk.touch.move(0, {503, 960}, 30) && desk.travel.y == -100);
+            CHECK(desk.touch.up(0, 40) && desk.log == "begin claim end " && desk.speed.y < 0 && desk.touch.idle());
+        }
+        SDesk top;
+        top.touch.down(0, {500, 3}, 0, false, TOP);
+        CHECK(top.touch.move(0, {500, 20}, 10) && top.last.gesture == FROM_TOP);
+    }
+    {
+        // Along the edge, or out of it, is for what is there; so is a tap.
+        for (const SPoint TO : {SPoint{530, 5}, SPoint{520, 20}, SPoint{500, -10}}) {
+            SDesk desk;
+            desk.touch.down(0, {500, 5}, 0, true, TOP);
+            CHECK(!desk.touch.move(0, TO, 10) && desk.log == "deliver ");
+            CHECK(!desk.touch.move(0, {500, 300}, 20) && desk.log == "deliver ");
+        }
+        SDesk tap;
+        tap.touch.down(0, {500, 5}, 0, false, TOP);
+        CHECK(!tap.touch.up(0, 30) && tap.log == "deliver " && tap.touch.idle());
+    }
+    {
+        // Slow: the window has it after a while, and gives it back.
+        SDesk desk;
+        desk.touch.down(0, {500, 5}, 0, true, TOP);
+        CHECK(desk.wakes == EDGE_WAIT);
+        desk.pass(EDGE_WAIT);
+        CHECK(desk.log == "deliver " && !desk.touch.move(0, {500, 12}, 200));
+        CHECK(desk.touch.move(0, {500, 18}, 300) && desk.log == "deliver begin claim ");
+        // Not after resting there, when nobody wants it (off, or the lock screen), nor with a second finger.
+        SDesk rests;
+        rests.wants = false;
+        rests.touch.down(0, {500, 5}, 0, true, TOP);
+        rests.pass(HOLD);
+        rests.wants = true;
+        CHECK(!rests.touch.move(0, {500, 60}, 500) && rests.log == "deliver ");
+        SDesk refused;
+        refused.wants = false;
+        refused.touch.down(0, {500, 5}, 0, true, TOP);
+        CHECK(!refused.touch.move(0, {500, 60}, 10) && refused.log == "deliver ");
+        SDesk two;
+        two.touch.down(0, {500, 5}, 0, true, TOP);
+        two.touch.down(1, {600, 5}, 5, true, TOP);
+        CHECK(!two.touch.move(0, {500, 60}, 10) && two.log == "deliver ");
+    }
     CHECK(goesOn(0.6, 0) && !goesOn(0.4, 0) && goesOn(-0.6, 0.1) && goesOn(0.1, 2) && !goesOn(0.9, -2) && goesOn(-0.1, -2));
     std::cout << "test_touch.cpp: OK\n";
 }

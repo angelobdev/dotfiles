@@ -15,9 +15,10 @@ APICALL EXPORT std::string PLUGIN_API_VERSION() {
     return HYPRLAND_API_VERSION;
 }
 
-// hl.plugin.desktop is how the configuration knows the plugin is there, and what it does: 2 has the gestures, 3 the glass.
+// hl.plugin.desktop is how the configuration knows the plugin is there, and what it does: 2 has the gestures, 3 the glass,
+// 5 the swipes from the edges.
 static int version(lua_State* L) {
-    lua_pushinteger(L, 4);
+    lua_pushinteger(L, 5);
     return 1;
 }
 
@@ -33,6 +34,7 @@ APICALL EXPORT PLUGIN_DESCRIPTION_INFO PLUGIN_INIT(HANDLE handle) {
     add(g_options.text = makeShared<CColorValue>("plugin:desktop:title_text", "Its title and its buttons", 0xffffffff));
     add(g_options.font = makeShared<CStringValue>("plugin:desktop:title_font", "The font of the title", "Sans"));
     add(g_options.fontSize = makeShared<CIntValue>("plugin:desktop:title_font_size", "Its size", 11));
+    add(g_options.edgeSwipes = makeShared<CIntValue>("plugin:desktop:edge_swipes", "One finger from an edge of the touchscreen brings the dock, the overview and the panels", 1));
 
     constexpr const char* ICONS[] = {"plugin:desktop:icon_close", "plugin:desktop:icon_maximize", "plugin:desktop:icon_minimize"};
     for (size_t i = 0; i < g_options.icons.size(); ++i)
@@ -45,7 +47,7 @@ APICALL EXPORT PLUGIN_DESCRIPTION_INFO PLUGIN_INIT(HANDLE handle) {
     TitleBar::init();
     TitleBars::init();
     HyprlandAPI::reloadConfig();
-    return {"desktop-hypr", "What the desktop needs inside the compositor", "dotfiles", "1.3"};
+    return {"desktop-hypr", "What the desktop needs inside the compositor", "dotfiles", "1.4"};
 }
 
 APICALL EXPORT void PLUGIN_EXIT() {

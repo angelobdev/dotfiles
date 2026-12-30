@@ -15,7 +15,20 @@ Overlay {
     property var bindings: []
     // The touchscreen gestures (hypr/config/input.lua) and touch interactions of the shell: first in
     // tablet mode, after the shortcuts otherwise, and left out on a computer without a touchscreen.
-    readonly property var gestures: [
+    readonly property var gestures: (HyprSettings.pointer.edgeSwipes === false ? [] : [
+        {
+            keys: I18n.tr("hints.gestures.fromBottom"),
+            name: I18n.tr("hints.gestures.dockOverview")
+        },
+        {
+            keys: I18n.tr("hints.gestures.fromTopRight"),
+            name: I18n.tr("controlCenter.title")
+        },
+        {
+            keys: I18n.tr("hints.gestures.fromTop"),
+            name: I18n.tr("notifications.title")
+        }
+    ]).concat([
         {
             keys: I18n.tr("hints.gestures.sideways"),
             name: I18n.tr("hints.gestures.workspace")
@@ -60,7 +73,7 @@ Overlay {
             keys: I18n.tr("hints.gestures.swipeTabs"),
             name: I18n.tr("hints.gestures.nextTab")
         }
-    ].map(g => Object.assign(g, {
+    ]).map(g => Object.assign(g, {
             submap: "",
             release: false,
             category: I18n.tr("hints.categories.gestures")

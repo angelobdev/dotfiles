@@ -48,8 +48,16 @@ namespace {
     // workspaces take workspace_swipe_distance, 300, on a pad that is wider than tall).
     constexpr double OVERVIEW_SCREEN   = 0.4;
     constexpr double OVERVIEW_TOUCHPAD = 220;
+    // One finger from the bottom has the dock, and from this part of the height of the screen on the overview.
+    constexpr double DOCK_SCREEN = 0.2;
+    // From the top it has the Control Center in this last part of the width, the notifications in the rest.
+    constexpr double CONTROLS_SCREEN = 2. / 3;
+    // Over a fullscreen window the first swipe only announces itself, and the next one within this time counts.
+    constexpr uint32_t AGAIN = 3000;
     // A touchpad gesture has a direction after this much, as for Hyprland.
     constexpr double TOUCHPAD_SWIPE = 5;
+
+    constexpr const char* OVERVIEW_EVENT = "desktop-overview";
 
     bool             locked() {
         return g_pSessionLockManager->isSessionLocked();
@@ -64,24 +72,31 @@ namespace {
             LOG(Log::ERR, "[desktop-hypr] gesture {}: {}", name, *ERROR);
     }
 
-    // The overview of the shell (services/Overview.qml) follows the fingers: 1 is all the way, up opens it.
-    class COverview {
-      public:
-        static bool shown() {
-            for (const auto& monitor : State::monitorState()->monitors()) {
-                for (const auto& level : monitor->m_layerSurfaceLayers) {
-                    for (const auto& layer : level) {
-                        if (layer && layer->mapped() && layer->m_namespace == "desktop-overview")
-                            return true;
-                    }
+    bool overviewShown() {
+        for (const auto& monitor : State::monitorState()->monitors()) {
+            for (const auto& level : monitor->m_layerSurfaceLayers) {
+                for (const auto& layer : level) {
+                    if (layer && layer->mapped() && layer->m_namespace == "desktop-overview")
+                        return true;
                 }
             }
-            return false;
         }
-        void begin() {
-            m_sent = 0;
+        return false;
+    }
+
+    void tellShell(const std::string& what) {
+        IPC::Socket2::sock()->postEvent({.event = "custom", .data = what});
+    }
+
+    // Something of the shell that follows the fingers. The overview (services/Overview.qml): 1 is all the way, up opens
+    // it. What comes from an edge (services/EdgeSwipes.qml): pixels from there.
+    class CFollowed {
+      public:
+        void begin(const std::string& what, const std::string& verb = "follow", double at = 0) {
+            m_what = what;
+            m_by   = at;
             m_wait = 0;
-            send(0);
+            send(at, verb);
         }
         // The fingers of the screen come one by one: one message for all of them.
         void move(double by, uint32_t time) {
@@ -94,19 +109,19 @@ namespace {
         void end(double speed) {
             if (m_by != m_sent)
                 send(m_by);
-            post(std::format("release {:.3f}", speed));
+            tellShell(std::format("{} release {:.3f}", m_what, speed));
             m_by = 0;
         }
 
       private:
-        double   m_by = 0, m_sent = 0;
-        uint32_t m_wait = 0;
+        std::string m_what;
+        double      m_by = 0, m_sent = 0;
+        uint32_t    m_wait = 0;
 
-        void     send(double by) {
+        void        send(double by, const std::string& verb = "follow") {
             m_sent = by;
-            post(std::format("follow {:.4f}", by));
+            tellShell(std::format("{} {} {:.4f}", m_what, verb, by));
         }
-        static void post(const std::string& what) { IPC::Socket2::sock()->postEvent({.event = "custom", .data = "desktop-overview " + what}); }
     };
 
     // The workspaces, with what Hyprland has for the touchpad, but as wide as the screen: they stay under the fingers.
@@ -231,7 +246,7 @@ namespace {
                     m_pointer.begin(AT);
             } else
                 m_pointer.end(event.timeMs, false);
-            info.cancelled = m_fingers.down(event.touchID, {AT.x, AT.y}, event.timeMs, !OF_SHELL);
+            info.cancelled = m_fingers.down(event.touchID, {AT.x, AT.y}, event.timeMs, !OF_SHELL, FIRST ? edgeAt(AT) : NO_EDGE);
             if (!info.cancelled) {
                 m_held.clear();
                 ++m_delivered;
@@ -284,6 +299,7 @@ namespace {
 
         bool begin(const SStart& start) override {
             m_doing  = NOTHING;
+            m_from   = 0;
             m_center = {start.center.x, start.center.y};
             if (locked() || !m_monitor)
                 return false;
@@ -292,22 +308,34 @@ namespace {
                     m_doing = WORKSPACES;
                     return m_workspaces.begin(m_monitor.lock());
                 case SWIPE_Y:
-                    if (start.travel.y < 0 || COverview::shown()) {
+                    if (start.travel.y < 0 || overviewShown()) {
                         m_doing = OVERVIEW;
-                        m_overview.begin();
+                        m_followed.begin(OVERVIEW_EVENT);
                     } else
                         call("down", start.fingers);
                     return true;
                 case PINCH_IN: call("together", start.fingers); return true;
                 case PINCH_OUT: call("apart", start.fingers); return true;
                 case HELD: return hold(start.fingers);
+                case FROM_TOP:
+                case FROM_BOTTOM: return comeIn(start.gesture == FROM_TOP ? TOP : BOTTOM);
             }
             return false;
         }
         void move(const SPoint& travel, uint32_t time) override {
             switch (m_doing) {
                 case WORKSPACES: m_workspaces.move(travel.x); break;
-                case OVERVIEW: m_overview.move(-travel.y / height(), time); break;
+                case OVERVIEW: m_followed.move((m_from - travel.y) / height(), time); break;
+                case PANEL: m_followed.move(m_inside + travel.y, time); break;
+                case DOCK:
+                    m_followed.move(m_inside - travel.y, time);
+                    if (m_monitor && m_inside - travel.y > m_monitor->m_size.y * DOCK_SCREEN) {
+                        tellShell(std::format("desktop-edge dock {} leave", m_monitor->m_name));
+                        m_doing = OVERVIEW;
+                        m_from  = travel.y;
+                        m_followed.begin(OVERVIEW_EVENT);
+                    }
+                    break;
                 case WINDOW:
                 case BORDER: point(m_center + Vector2D{travel.x, travel.y}); break;
                 case NOTHING: break;
@@ -316,7 +344,9 @@ namespace {
         void end(const SPoint& speed, bool cancelled) override {
             switch (std::exchange(m_doing, NOTHING)) {
                 case WORKSPACES: m_workspaces.end(speed.x, cancelled); break;
-                case OVERVIEW: m_overview.end(-speed.y / height()); break;
+                case OVERVIEW: m_followed.end(-speed.y / height()); break;
+                case PANEL: m_followed.end(speed.y); break;
+                case DOCK: m_followed.end(-speed.y); break;
                 case BORDER: call("resized", 1); [[fallthrough]];
                 case WINDOW:
                     if (g_layoutManager->dragController()->target())
@@ -335,17 +365,24 @@ namespace {
             NOTHING,
             WORKSPACES,
             OVERVIEW,
+            DOCK,   // from the bottom, until it is the overview
+            PANEL,  // from the top
             WINDOW, // dragged by two fingers
             BORDER, // of a window, resized
         };
 
         CRecognizer                     m_fingers{*this};
-        COverview                       m_overview;
+        CFollowed                       m_followed;
         CWorkspaces                     m_workspaces;
         CPointer                        m_pointer;
         eDoing                          m_doing = NOTHING;
         PHLMONITORREF                   m_monitor;
         Vector2D                        m_center;
+        // How far from its edge the finger was when it was recognised, and where the overview took over from the dock.
+        double                          m_inside = 0, m_from = 0;
+        // The swipe a fullscreen window let pass, and when.
+        eEdge                           m_announced   = NO_EDGE;
+        uint32_t                        m_announcedAt = 0;
         std::vector<ITouch::SDownEvent> m_held;
         bool                            m_replaying = false;
         // How many the window has.
@@ -357,6 +394,54 @@ namespace {
 
         Vector2D                        global(const Vector2D& at) const { return m_monitor->m_position + at * m_monitor->m_size; }
         double                          height() const { return m_monitor ? m_monitor->m_size.y * OVERVIEW_SCREEN : 1; }
+
+        // The edge a finger here may be coming in from. The keyboard has its keys there, and a password or a screenshot are
+        // not left by accident.
+        eEdge edgeAt(const Vector2D& at) const {
+            const auto MONITOR = m_monitor.lock();
+            const auto FROM    = at.y - MONITOR->m_position.y;
+            const auto EDGE_OF = FROM < EDGE ? TOP : FROM >= MONITOR->m_size.y - EDGE ? BOTTOM : NO_EDGE;
+            if (EDGE_OF == NO_EDGE || !g_options.edgeSwipes->value())
+                return NO_EDGE;
+            Vector2D local;
+            PHLLS    found;
+            for (const auto LEVEL : {ZWLR_LAYER_SHELL_V1_LAYER_OVERLAY, ZWLR_LAYER_SHELL_V1_LAYER_TOP}) {
+                if (!Desktop::viewState()->hitTest().layerSurfaceAt(at, &MONITOR->m_layerSurfaceLayers[LEVEL], &local, &found) || !found)
+                    continue;
+                const auto& NAME = found->m_namespace;
+                return NAME == "desktop-osk" || NAME == "desktop-capture" || NAME == "desktop-authentication" || NAME == "desktop-bluetooth-auth" ? NO_EDGE : EDGE_OF;
+            }
+            return EDGE_OF;
+        }
+
+        // One finger came in from an edge, and is at m_center.
+        bool comeIn(eEdge edge) {
+            const bool OVERVIEW_SHOWN = overviewShown();
+            if (edge == BOTTOM && OVERVIEW_SHOWN)
+                return false;
+            const auto& NAME       = m_monitor->m_name;
+            const auto  AT         = m_center - m_monitor->m_position;
+            const bool  FULLSCREEN = !OVERVIEW_SHOWN && Fullscreen::controller()->hasFullscreen(m_monitor.lock());
+            m_inside               = edge == TOP ? AT.y : m_monitor->m_size.y - AT.y;
+            if (FULLSCREEN && (std::exchange(m_announced, edge) != edge || m_time - m_announcedAt > AGAIN)) {
+                m_announcedAt = m_time;
+                tellShell(std::format("desktop-edge {} {} announce", edge == TOP ? "top" : "bottom", NAME));
+                return true;
+            }
+            m_announced = NO_EDGE;
+            if (edge == TOP) {
+                m_doing = PANEL;
+                m_followed.begin(std::format("desktop-edge {} {}", AT.x > m_monitor->m_size.x * CONTROLS_SCREEN ? "controls" : "notifications", NAME), "start", m_inside);
+            } else if (FULLSCREEN) {
+                // The dock stays under a fullscreen window.
+                m_doing = OVERVIEW;
+                m_followed.begin(OVERVIEW_EVENT);
+            } else {
+                m_doing = DOCK;
+                m_followed.begin("desktop-edge dock " + NAME, "start", m_inside);
+            }
+            return true;
+        }
 
         // The lock screen takes every touch as it is, and what was going on ends there.
         bool passes() {
@@ -471,14 +556,14 @@ namespace {
                     return;
                 const bool VERTICAL = std::abs(m_travel.y) >= std::abs(m_travel.x);
                 const bool ALONE    = g_pInputManager->getModsFromAllKBs() == Input::ModifierMask{0} && (*GRABS || !PROTO::shortcutsInhibit->isInhibited());
-                if (!VERTICAL || !ALONE || (m_travel.y > 0 && !COverview::shown())) {
+                if (!VERTICAL || !ALONE || (m_travel.y > 0 && !overviewShown())) {
                     m_state = NOT_OURS;
                     return;
                 }
                 m_state  = FOLLOWS;
                 m_travel = {};
                 m_speed.clear();
-                m_overview.begin();
+                m_overview.begin(OVERVIEW_EVENT);
             }
             info.cancelled = true;
             m_speed.add(m_travel, event.timeMs);
@@ -499,7 +584,7 @@ namespace {
         eState    m_state = NOT_OURS;
         SPoint    m_travel;
         CSpeed    m_speed;
-        COverview m_overview;
+        CFollowed m_overview;
     };
 
     UP<CTouchscreen>                 touchscreen;

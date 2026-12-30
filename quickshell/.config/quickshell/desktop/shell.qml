@@ -351,6 +351,10 @@ ShellRoot {
         }
     }
     OsdPopup {}
+    LazyLoader {
+        active: EdgeSwipes.announced !== ""
+        EdgeHint {}
+    }
     AssistWindow {}
     KeyboardWindow {}
     BluetoothAuthentication {}

@@ -17,6 +17,8 @@ struct SOptions {
     // The symbolic icons of the buttons, closest to the edge first; without one the bar draws it.
     std::array<SP<Config::Values::CStringValue>, 3> icons;
     SP<Config::Values::CIntValue>    fontSize;
+    // Set from input.lua: one finger from the top or the bottom of the touchscreen.
+    SP<Config::Values::CIntValue>    edgeSwipes;
 };
 inline SOptions g_options;
 

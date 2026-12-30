@@ -38,8 +38,11 @@ PanelWindow {
     property bool selectionKept: false
     // Editing the bar has its hint and buttons where the dock is.
     readonly property bool barEdited: BarLayout.editingScreen === screen.name
-    readonly property bool shown: Config.dockEnabled && Dock.items.length > 0 && !fullscreen && !barEdited && (hovered || dragKey !== "" || Dock.menuScreen === screen.name || request === true || request !== false && (Dock.peeks[screen.name] !== undefined || emptyWorkspace))
+    readonly property bool canShow: Config.dockEnabled && Dock.items.length > 0 && !fullscreen && !barEdited
+    readonly property bool shown: canShow && (hovered || dragKey !== "" || Dock.menuScreen === screen.name || request === true || request !== false && (Dock.peeks[screen.name] !== undefined || emptyWorkspace))
     readonly property int margin: 14
+    // How far up a finger from the bottom edge holds it (services/EdgeSwipes.qml).
+    readonly property real pull: canShow && !shown && EdgeSwipes.dockScreen === screen.name ? EdgeSwipes.dockTravel : 0
     // Hover magnification is for the mouse. In tablet mode a touch can also leave the pointer under the finger
     // (desktop-hypr), so the icons would grow and slide under a tap; there they stay still.
     readonly property bool magnifies: !Tablet.active
@@ -188,15 +191,16 @@ PanelWindow {
         Rectangle {
             id: body
             anchors.horizontalCenter: parent.horizontalCenter
-            y: root.shown ? root.height - height - root.margin : root.height + 2
+            y: root.shown ? root.height - height - root.margin : root.pull > 0 ? root.height - Math.min(root.pull, height + root.margin) : root.height + 2
             width: row.implicitWidth + 28
             height: root.iconSize + 30
             radius: Theme.curve(28)
             color: Theme.surface
             border.width: Theme.frameWidth
             border.color: Theme.frameInactive
-            opacity: root.shown ? 1 : 0
+            opacity: root.shown || root.pull > 0 ? 1 : 0
             Behavior on y {
+                enabled: !EdgeSwipes.dockHeld
                 NumberAnimation {
                     duration: Theme.motionNormal
                     easing.type: Easing.BezierSpline
@@ -204,6 +208,7 @@ PanelWindow {
                 }
             }
             Behavior on opacity {
+                enabled: !EdgeSwipes.dockHeld
                 NumberAnimation {
                     duration: Theme.motionNormal
                     easing.type: Easing.BezierSpline
@@ -221,7 +226,7 @@ PanelWindow {
                         objectProp: "key"
                     }
                     DockItem {
-                        onScreen: root.shown
+                        onScreen: root.shown || root.pull > 0
                         pointerOffset: root.pointerOffset
                         zoomAmount: root.zoomAmount
                         count: Dock.items.length

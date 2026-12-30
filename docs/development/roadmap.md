@@ -85,6 +85,8 @@ Completed items indicate features present in the code; outstanding hardware chec
 - [x] Launcher like Spotlight (2026-12-27): a search field with buttons for Apps, Files, Toggles and System that spreads from the middle, grows into the results as you type, a grid of apps and a search in the contents of files.
   - [ ] Try it by touch and in tablet mode; take a new `docs/screenshots/launcher.webp`.
 - [x] Launcher (2026-12-27): the clipboard history as a fifth button and with `Super + Alt + Space`, a shadow, and clicks on the buttons.
+- [x] Swipes from the edges of the touchscreen, as on an iPad (2026-12-30): dock and overview, Control Center, notifications.
+  - [ ] Try them on a rotated screen and with two monitors.
 - [x] Touchpad gestures of macOS (2026-12-28), with App Exposé, Show desktop and icons for the files of the Desktop folder.
   - [ ] Try them on the touchpad; dragging files between the desktop and apps.
 - [x] Review of 2026-12-28 (#301 to #337): a `radio.json` that cannot be read is never written over, a ring for the keyboard focus, tests for `desktop-power`, `network.py` and the root broker, no skipped tests in CI, the firewall zone, updates that can check a signature.

@@ -29,6 +29,8 @@ Overlay {
         clearButton.forceActiveFocus();
     }
     panelName: "notifications"
+    // With the shadow.
+    pullHeight: card.y + card.height + 24
     onOpened: confirmClear = false
     // Cleared here or closed one by one by their apps: nothing is left to ask about.
     onEmptyChanged: if (empty && confirmClear) {

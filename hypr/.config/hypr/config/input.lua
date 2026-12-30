@@ -139,4 +139,11 @@ end
 hl.gesture({ fingers = 4, direction = "pinchout", action = function() gestures.together(4) end })
 hl.gesture({ fingers = 4, direction = "pinchin", action = function() gestures.apart(4) end })
 
+-- Settings → Tablet and touch: one finger from the edges of the touchscreen (gestures.cpp), on unless turned off there.
+function M.edge_swipes(enabled)
+    if desktop and desktop.version() >= 5 then
+        hl.config({ plugin = { desktop = { edge_swipes = enabled and 1 or 0 } } })
+    end
+end
+
 return M

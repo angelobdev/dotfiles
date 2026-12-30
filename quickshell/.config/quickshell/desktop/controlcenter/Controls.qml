@@ -9,6 +9,7 @@ import "../services"
 Overlay {
     id: root
     panelName: "controls"
+    pullHeight: view.y + view.height
     solid: false
     readonly property var modules: Config.controlCenterModules
     function has(name) {

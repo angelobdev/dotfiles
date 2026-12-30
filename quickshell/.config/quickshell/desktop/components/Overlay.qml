@@ -21,18 +21,23 @@ PanelWindow {
     // 0 closed .. 1 open; the window stays mapped until the closing animation reaches 0. It starts at 0, so a
     // panel created open (LazyPanel) still animates in.
     property real reveal: 0
+    // Held by a finger from the top edge, or let go by it and still on its way (services/EdgeSwipes.qml): the panel slides in
+    // whole, its lower end under the finger, instead of the animation of `reveal`.
+    readonly property bool held: EdgeSwipes.panel === panelName
+    // The lower end of what the panel draws, for those a finger can hold (0: it cannot).
+    property real pullHeight: 0
     property Scale motionScale: Scale {
         // Side panels grow from the top of their card (SidePanelCard: 20 px under the bar, 12 from the edge).
         origin.x: root.dialog ? root.width / 2 : root.width - 12 - Math.min(Config.controlCenterWidth, root.width - 24) / 2
         origin.y: root.dialog ? root.height / 2 : Theme.barReserved + 20
-        xScale: ShellState.navigation !== 0 ? 1 : 0.97 + 0.03 * root.reveal
+        xScale: root.held || ShellState.navigation !== 0 ? 1 : 0.97 + 0.03 * root.reveal
         yScale: xScale
     }
     // Moving between the Control Center and a sub-panel pushes sideways: the new panel comes in from the
     // direction of travel while the old one leaves the other way.
     property Translate motionShift: Translate {
         x: ShellState.navigation === 0 ? 0 : (root.open ? 1 : -1) * ShellState.navigation * 24 * (1 - root.reveal)
-        y: root.dialog || ShellState.navigation !== 0 ? 0 : -10 * (1 - root.reveal)
+        y: root.held ? -(1 - EdgeSwipes.progress) * root.pullHeight : root.dialog || ShellState.navigation !== 0 ? 0 : -10 * (1 - root.reveal)
     }
     signal opened
     // Panels place their card in this area, which is their parent: the screen above the docked on-screen
@@ -60,7 +65,7 @@ PanelWindow {
         right: true
     }
     exclusionMode: ExclusionMode.Ignore
-    color: Qt.rgba(Theme.scrim.r, Theme.scrim.g, Theme.scrim.b, Theme.scrim.a * reveal)
+    color: Qt.rgba(Theme.scrim.r, Theme.scrim.g, Theme.scrim.b, Theme.scrim.a * (held ? EdgeSwipes.progress : reveal))
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.namespace: layerName
     // A closing panel must not keep the keyboard or swallow clicks while it fades out. In tablet mode an open
@@ -69,6 +74,7 @@ PanelWindow {
     WlrLayershell.keyboardFocus: !open ? WlrKeyboardFocus.None : Tablet.active ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.Exclusive
     mask: !open ? passThrough : Keyboard.areaVisible && Keyboard.screenName === screen?.name ? aroundKeyboard : null
     Behavior on reveal {
+        enabled: !root.held
         NumberAnimation {
             duration: root.open ? Theme.motionNormal : Theme.motionFast
             easing.type: Easing.BezierSpline
@@ -90,7 +96,7 @@ PanelWindow {
         }
         contentItem.transform = [motionScale, motionShift];
         // Reach full opacity early so the blur behind the card does not pop in late.
-        contentItem.opacity = Qt.binding(() => Math.min(1, root.reveal * 2));
+        contentItem.opacity = Qt.binding(() => root.held ? 1 : Math.min(1, root.reveal * 2));
     }
     // Esc goes one step back: inside the panel when it has a step to go back from (goBack, which a panel with inner
     // views replaces and which says whether it went back), then to the Control Center for a panel it opened (Network,
@@ -118,8 +124,38 @@ PanelWindow {
         id: aroundKeyboard
         content: root.contentItem
     }
+    Binding {
+        target: EdgeSwipes
+        property: "distance"
+        value: root.pullHeight
+        when: root.open && root.pullHeight > 0
+        restoreMode: Binding.RestoreNone
+    }
     MouseArea {
         anchors.fill: parent
         onClicked: ShellState.close()
+        // One finger up, from beside the panel, takes it away as it came.
+        DragHandler {
+            id: takeAway
+            property bool holds: false
+            target: null
+            enabled: root.open && root.pullHeight > 0 && HyprSettings.pointer.edgeSwipes !== false
+            acceptedDevices: PointerDevice.TouchScreen
+            xAxis.enabled: false
+            onActiveChanged: {
+                if (active)
+                    holds = EdgeSwipes.take(root.panelName);
+                else if (holds) {
+                    holds = false;
+                    EdgeSwipes.release(speed);
+                }
+            }
+            // The speed of the last movement: that of the centroid is gone once the finger has left.
+            property real speed: 0
+            onTranslationChanged: if (holds) {
+                speed = centroid.velocity.y;
+                EdgeSwipes.follow(root.pullHeight + Math.min(0, translation.y));
+            }
+        }
     }
 }
