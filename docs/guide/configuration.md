@@ -44,7 +44,7 @@ Under `quickshell/.config/quickshell/desktop/`, `shell.qml` is the desktop entry
 | --- | --- |
 | `bar/` | Bar, workspaces, and bar buttons; `tray/` contains tray menus. |
 | `controlcenter/` | Control Center panel and modules loaded from configuration. |
-| `panels/` | Launcher, network, Bluetooth, audio, battery, calendar, Hints, clipboard, recording, and wallpapers. |
+| `panels/` | Launcher, network, Bluetooth, audio, battery, calendar, Hints, recording, and wallpapers. |
 | `notifications/` | Notification center, popups, and notification-specific components. |
 | `session/` | Power menu and Polkit/Bluetooth authentication prompts. |
 | `osd/` | Temporary volume and brightness indicators. |
@@ -97,7 +97,7 @@ To add text, add the same path to both files and use `I18n.tr("clipboard.deleteI
 ## Saved shell state
 
 `~/.local/state/desktop-shell/`:
-- **`session.json`** `{"keepAwake", "quiet", "rotationLock", "oskFloating", "oskExtra", "oskTouch", "nightShiftMode", "nightShiftTemperature"}`: Keep awake, Do Not Disturb, rotation lock and the on-screen keyboard form (`services/SessionState.qml`). A missing file means all off.
+- **`session.json`** `{"keepAwake", "keepAwakeUntil", "keepAwakeMinutes", "quiet", "rotationLock", "oskFloating", "oskExtra", "oskTouch", "nightShiftMode", "nightShiftTemperature"}`: Keep awake, Do Not Disturb, rotation lock and the on-screen keyboard form (`services/SessionState.qml`). A missing file means all off.
 - **`notifications.json`** `{"entries": [...]}`: the notification history (app name and icon, summary, body, arrival time, and `live` for copies of notifications that were open). On load, live copies wait 1.5 s for the server to restore its notifications after a config reload: a copy that matches one (id, app, summary and body, as ids restart at 1 in every Quickshell process) is dropped and gives back its arrival time; one that does not was open in a process that has gone and joins the archive. Duplicates are dropped. It is rewritten 500 ms after a notification arrives or closes and after Delete or Clear all. Entries are capped at 50 and dropped after 7 days on load. Icons a notification served itself (`image://`) are not kept.
 - **`dock.json`**: dock pins.
 - **`launches.json`** `{"apps": {...}}`: when apps were opened from the launcher and the dock, for the launcher order ([launcher](#launcher)).
@@ -150,7 +150,7 @@ readonly property var brightnessDevices: ({})
 
 Removing a name takes its piece away; the places are fixed, so the order of the list does not matter. `switches` stands for Do Not Disturb, Keep awake, Night shift and Rotation lock; `doNotDisturb`, `idle` and `rotation` ask for one of them alone. Rotation lock shows only in tablet mode, on a machine with an accelerometer. The pieces are a little narrower than the other side panels (87% of `controlCenterWidth`, at least 348 px).
 
-Night shift (`services/NightShift.qml`) runs `hyprsunset -t <K>` while it is on and stops it to turn it off (the compositor drops the gamma ramp of a client that goes). A temperature change while on goes through `hyprctl hyprsunset temperature`. `Config.qml` sets `nightShiftTemperature` (4000, until changed in the Control Center), `nightShiftStart` and `nightShiftEnd`; `session.json` keeps `nightShiftMode` and `nightShiftTemperature`. It needs `sudo dnf install hyprsunset` (same COPR as Hyprland); without it the tile says so. Unknown and duplicate names are ignored. The panel scrolls when the details of a piece exceed the available space. If the primary monitor is disconnected, the first connected display is used.
+Night shift (`services/NightShift.qml`) runs `hyprsunset -t <K>` while it is on and stops it to turn it off (the compositor drops the gamma ramp of a client that goes). A temperature change while on goes through `hyprctl hyprsunset temperature`. `Config.qml` sets `nightShiftTemperature` (4000, until changed in the Control Center), `nightShiftStart` and `nightShiftEnd`, which the Control Center and Settings write to `shell.json`; `session.json` keeps `nightShiftMode` and `nightShiftTemperature`. It needs `sudo dnf install hyprsunset` (same COPR as Hyprland); without it the tile says so. Unknown and duplicate names are ignored. The panel scrolls when the details of a piece exceed the available space. If the primary monitor is disconnected, the first connected display is used.
 
 Brightness uses hardware control: a single eDP/LVDS/DSI panel backlight is detected automatically and controlled through `brightnessctl`. Brightness keys retain control of the built-in backlight. For multiple backlights or external monitors, explicitly associate the name returned by `hyprctl monitors` with a device:
 

@@ -36,4 +36,13 @@ TestCase {
         compare(Schedule.minutes("x"), 0);
         compare(Schedule.minutes("07:30"), 450);
     }
+
+    function test_shiftGoesToTheNextQuarter() {
+        compare(Schedule.shift("20:00", 15), "20:15");
+        compare(Schedule.shift("20:07", 15), "20:15");
+        compare(Schedule.shift("20:07", -15), "20:00");
+        compare(Schedule.shift("20:00", -15), "19:45");
+        compare(Schedule.shift("23:50", 15), "00:00");
+        compare(Schedule.shift("00:00", -15), "23:45");
+    }
 }

@@ -8,8 +8,40 @@ Singleton {
     id: root
     // The choice is saved, so it survives shell restarts and logins until changed.
     readonly property bool keepAwake: SessionState.keepAwake
+    // On for a set time (Control Center), then off with a notification.
+    readonly property real until: keepAwake ? SessionState.keepAwakeUntil : 0
+    readonly property bool timed: until > 0
+    property real now: Date.now()
+    readonly property int minutesLeft: timed ? Math.max(1, Math.ceil((until - now) / 60000)) : 0
+    readonly property string timeLeft: minutesLeft < 60 ? I18n.tr("idle.minutesLeft", [minutesLeft]) : I18n.tr("idle.hoursLeft", [Math.floor(minutesLeft / 60), minutesLeft % 60])
+    // Without a limit.
     function setKeepAwake(value) {
-        SessionState.set("keepAwake", value);
+        SessionState.setMany({
+            keepAwakeUntil: 0,
+            keepAwake: value
+        });
+    }
+    function start(minutes) {
+        now = Date.now();
+        SessionState.setMany({
+            keepAwakeMinutes: minutes,
+            keepAwakeUntil: now + minutes * 60000,
+            keepAwake: true
+        });
+    }
+    Timer {
+        // One that ended while the shell was off, or the computer asleep, ends at the first tick.
+        running: root.timed
+        interval: 1000
+        repeat: true
+        triggeredOnStart: true
+        onTriggered: {
+            root.now = Date.now();
+            if (root.until > root.now)
+                return;
+            root.setKeepAwake(false);
+            Quickshell.execDetached(["notify-send", "--app-name=" + I18n.tr("idle.keepAwake"), "--app-icon=alarm-symbolic", I18n.tr("idle.finished"), I18n.tr("idle.finishedBody")]);
+        }
     }
     // IPC and the shortcut: "toggle", "on" or "off", with an OSD of the new state.
     function request(action) {

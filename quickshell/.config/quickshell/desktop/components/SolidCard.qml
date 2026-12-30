@@ -27,8 +27,12 @@ Item {
     property alias actions: header.actions
     property alias search: header.search
     property alias searchable: header.searchable
+    // Tabs in a row of their own under the header (FloatingTabs.qml): [{ name, label }], and the chosen one.
+    property alias tabs: tabRow.options
+    property alias tab: tabRow.current
+    signal tabChosen(string name)
     // What the header takes of the content at rest.
-    readonly property real covered: header.visible ? 14 + header.size + 16 : padding
+    readonly property real covered: header.visible ? 14 + header.size + (tabGlass.visible ? 8 + tabGlass.height : 0) + 16 : padding
     // What is added around the content, for a panel as tall as that.
     readonly property real chrome: scrollsUnder ? 0 : covered + padding
     signal back
@@ -104,6 +108,23 @@ Item {
             root.closed();
             if (root.closesPanel)
                 ShellState.close();
+        }
+    }
+    GlassLens {
+        id: tabGlass
+        visible: header.visible && tabRow.options.length > 0
+        under: underTop
+        origin: Qt.point(x, y)
+        x: root.padding
+        y: 14 + header.size + 8
+        width: root.width - 2 * root.padding
+        height: header.size
+        blur: 6
+        shadow: 0.16
+        FloatingTabs {
+            id: tabRow
+            anchors.fill: parent
+            onChosen: name => root.tabChosen(name)
         }
     }
 }

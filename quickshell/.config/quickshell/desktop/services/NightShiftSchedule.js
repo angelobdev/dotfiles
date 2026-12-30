@@ -13,6 +13,14 @@ function inWindow(date, start, end) {
     return from <= to ? now >= from && now < to : now >= from || now < to;
 }
 
+// "HH:MM" that many minutes later, to the next whole step of them; the day goes round.
+function shift(text, by) {
+    var step = Math.abs(by), now = minutes(text);
+    var next = (by > 0 ? Math.floor(now / step) + 1 : Math.ceil(now / step) - 1) * step;
+    next = (next + 1440) % 1440;
+    return String(Math.floor(next / 60)).padStart(2, "0") + ":" + String(next % 60).padStart(2, "0");
+}
+
 // The next start or end after date, in ms since the epoch.
 function nextBoundary(date, start, end) {
     var now = date.getHours() * 60 + date.getMinutes();

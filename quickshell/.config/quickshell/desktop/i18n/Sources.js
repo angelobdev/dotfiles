@@ -62,8 +62,7 @@ var bindKeys = {
     "Keep awake": "idle.keepAwake",
     "Session menu": "session.menuTitle",
     "Dock": "dock.title",
-    "Clipboard · History": "clipboard.historyTitle",
-    "Clipboard · Launcher": "launcher.clipboardTitle",
+    "Clipboard": "clipboard.title",
     "Screen recording": "recording.title",
     "Color picker": "colorPicker.title",
     "Emoji": "emoji.title",
@@ -86,6 +85,7 @@ var bindKeys = {
     "Brightness up": "bindings.brightnessUp",
     "Brightness down": "bindings.brightnessDown",
     "Lock screen": "session.lock",
+    "Log out": "commands.system.logout",
     "Suspend": "bindings.suspend"
 };
 

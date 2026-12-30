@@ -415,10 +415,6 @@ ShellRoot {
             UpdatesPanel {}
         }
         LazyPanel {
-            name: "clipboard"
-            ClipboardPanel {}
-        }
-        LazyPanel {
             name: "wallpaper"
             WallpaperPicker {}
         }

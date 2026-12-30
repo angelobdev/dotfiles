@@ -7,14 +7,15 @@ import ".."
 import "../services"
 import "../components"
 import "../services/BindKeys.js" as BindKeys
+import "HintsModel.js" as HintsModel
 
 Overlay {
     id: root
     panelName: "hints"
     dialog: true
     property var bindings: []
-    // The touchscreen gestures (hypr/config/input.lua) and touch interactions of the shell: first in
-    // tablet mode, after the shortcuts otherwise, and left out on a computer without a touchscreen.
+    // The touchscreen gestures (hypr/config/input.lua) and touch interactions of the shell: a tab of their own, the first
+    // to show in tablet mode, and left out on a computer without a touchscreen.
     readonly property var gestures: (HyprSettings.pointer.edgeSwipes === false ? [] : [
         {
             keys: I18n.tr("hints.gestures.fromBottom"),
@@ -76,39 +77,61 @@ Overlay {
     ]).map(g => Object.assign(g, {
             submap: "",
             release: false,
-            category: I18n.tr("hints.categories.gestures")
+            words: "",
+            tab: "gestures",
+            section: I18n.tr("hints.sections.gestures")
         }))
     property string error: ""
-    readonly property var categories: [I18n.tr("launcher.title"), I18n.tr("hints.categories.shell"), I18n.tr("hints.categories.screenCapture"), I18n.tr("hints.categories.windows"), I18n.tr("hints.categories.workspaces"), I18n.tr("hints.categories.mouse"), I18n.tr("hints.categories.audioBrightness"), I18n.tr("session.title"), I18n.tr("hints.categories.other")]
-    function category(bind) {
-        const name = (bind.description || "").toLowerCase();
-        if ((bind.key || "").startsWith("XF86Audio") || (bind.key || "").startsWith("XF86MonBrightness"))
-            return I18n.tr("hints.categories.audioBrightness");
-        if ((bind.key || "").startsWith("mouse:"))
-            return I18n.tr("hints.categories.mouse");
-        if (/screenshot|recording|screen area/.test(name))
-            return I18n.tr("hints.categories.screenCapture");
-        if (/^ai assistant/.test(name))
-            return I18n.tr("hints.categories.other");
-        if (/workspace|scratchpad|^shelf/.test(name))
-            return I18n.tr("hints.categories.workspaces");
-        if (/lock|suspend|logout|reboot|shut down|session/.test(name))
-            return I18n.tr("session.title");
-        if (/applications|control center|notifications|quickshell|network|wi-fi|sound.*devices|battery|calendar|hints|wallpaper|clipboard|theming|switch theme|do not disturb|keep awake|^dock|color picker|focus session|^emoji$|zoom|^displays$/.test(name))
-            return I18n.tr("hints.categories.shell");
-        if (/browser|terminal|kitty|1password|password manager|file manager|calculator/.test(name))
-            return I18n.tr("launcher.title");
-        if (/window|focus|floating|fullscreen|^move |tiling|split|pseudo|switch windows/.test(name))
-            return I18n.tr("hints.categories.windows");
-        return I18n.tr("hints.categories.other");
+    property string tab: "apps"
+    // A search looks in every tab.
+    readonly property bool searching: search.text.trim() !== ""
+    readonly property var entries: HintsModel.rows(bindings).map(row => ({
+                keys: row.series !== "" ? seriesKeys(row) : row.binds.map(bind => bind.keys).filter((keys, i, all) => all.indexOf(keys) === i).join("   ·   "),
+                name: row.series !== "" ? seriesName(row) : row.binds[0].name,
+                submap: row.binds[0].submap,
+                release: row.binds[0].release,
+                tab: row.tab,
+                section: I18n.tr(HintsModel.sectionKey(row.section)),
+                // Each one of a series is found too.
+                words: row.binds.map(bind => bind.keys + " " + bind.name).join(" ")
+            })).concat(Tablet.touchscreen ? gestures : [])
+    readonly property var tabs: HintsModel.TABS.filter(name => name !== "gestures" || Tablet.touchscreen).map(name => ({
+                name: name,
+                label: I18n.tr(HintsModel.tabKey(name))
+            }))
+    readonly property var shown: {
+        const wanted = search.text.trim().toLowerCase();
+        return entries.filter(row => wanted === "" ? row.tab === tab : [row.keys, row.name, row.submap, row.section, row.words].join(" ").toLowerCase().includes(wanted));
     }
-    function shortcut(bind) {
-        if (BindKeys.isCopilot(bind))
-            return I18n.tr("keys.copilot");
+    function choose(name) {
+        search.clear();
+        tab = name;
+        list.positionViewAtBeginning();
+    }
+    function step(by) {
+        const at = tabs.findIndex(entry => entry.name === tab);
+        choose(tabs[(at + by + tabs.length) % tabs.length].name);
+    }
+    // "Super + 1 … 0", "Super + ← ↑ ↓ →".
+    function seriesKeys(row) {
+        const labels = row.binds.map(bind => BindKeys.keyName(bind.key, (key, args) => I18n.tr(key, args)));
+        const keys = HintsModel.numbered(row.series) ? labels[0] + " … " + labels[labels.length - 1] : labels.join(" ");
+        return modifiers(row.binds[0]).concat(keys).join(" + ");
+    }
+    function seriesName(row) {
+        return I18n.tr(HintsModel.SERIES[row.series], HintsModel.numbered(row.series) ? [HintsModel.span(row.binds)] : []);
+    }
+    function modifiers(bind) {
         const parts = [];
         for (const [mask, label] of [[64, I18n.tr("hints.keys.super")], [4, I18n.tr("hints.keys.ctrl")], [1, I18n.tr("hints.keys.shift")], [8, I18n.tr("hints.keys.alt")], [128, I18n.tr("hints.keys.altgr")]])
             if ((bind.modmask & mask) !== 0)
                 parts.push(label);
+        return parts;
+    }
+    function shortcut(bind) {
+        if (BindKeys.isCopilot(bind))
+            return I18n.tr("keys.copilot");
+        const parts = modifiers(bind);
         parts.push(bind.key ? BindKeys.keyName(bind.key, (key, args) => I18n.tr(key, args)) : "code:" + bind.keycode);
         return parts.join(" + ");
     }
@@ -141,6 +164,7 @@ Overlay {
     onOpened: {
         search.clear();
         error = "";
+        tab = Tablet.active && Tablet.touchscreen ? "gestures" : "apps";
         // In tablet mode the search field waits for a tap: focused, it would open the keyboard just to browse.
         if (!Tablet.active)
             search.forceActiveFocus();
@@ -152,14 +176,11 @@ Overlay {
         stdout: StdioCollector {
             onStreamFinished: {
                 try {
-                    // Switch binds (the tablet mode switch) are not shortcuts.
-                    root.bindings = JSON.parse(text).filter(b => !(b.key || "").startsWith("switch:")).map(b => ({
+                    root.bindings = JSON.parse(text).map(b => Object.assign(b, {
                                 keys: root.shortcut(b),
                                 name: I18n.bindDescription(b.description || b.dispatcher),
-                                submap: b.submap || "",
-                                release: b.release,
-                                category: root.category(b)
-                            })).sort((a, b) => root.categories.indexOf(a.category) - root.categories.indexOf(b.category));
+                                submap: b.submap || ""
+                            }));
                 } catch (e) {
                     root.error = I18n.tr("hints.errors.readFailed");
                 }
@@ -176,8 +197,23 @@ Overlay {
             id: search
             anchors.fill: parent
             placeholderText: I18n.tr("hints.searchPlaceholder")
+            onTextChanged: list.positionViewAtBeginning()
+            // The tabs, while there is no text for the arrows to move in.
+            Keys.onLeftPressed: event => {
+                event.accepted = !root.searching;
+                if (event.accepted)
+                    root.step(-1);
+            }
+            Keys.onRightPressed: event => {
+                event.accepted = !root.searching;
+                if (event.accepted)
+                    root.step(1);
+            }
         }
         scrollsUnder: true
+        tabs: root.tabs
+        tab: root.searching ? "" : root.tab
+        onTabChosen: name => root.choose(name)
         title: Tablet.active ? I18n.tr("hints.titleTablet") : I18n.tr("hints.title")
         anchors.centerIn: parent
         width: Math.min(Theme.dialogWide, parent.width - 48)
@@ -195,8 +231,12 @@ Overlay {
                     width: 1
                     height: card.covered - 10
                 }
-                model: (Tablet.active ? root.gestures.concat(root.bindings) : Tablet.touchscreen ? root.bindings.concat(root.gestures) : root.bindings).filter(b => (!b.unit || Installed.has(b.unit[0], b.unit[1])) && (b.keys + " " + b.name + " " + b.submap + " " + b.category).toLowerCase().includes(search.text.toLowerCase()))
-                section.property: "category"
+                footer: Item {
+                    width: 1
+                    height: 14
+                }
+                model: root.shown
+                section.property: "section"
                 section.criteria: ViewSection.FullString
                 section.delegate: Item {
                     required property string section
@@ -275,12 +315,6 @@ Overlay {
                 visible: !reader.running && list.count === 0 && !root.error
                 text: I18n.tr("hints.empty")
                 color: Theme.muted
-            }
-            Text {
-                Layout.bottomMargin: 14
-                text: I18n.plural("hints.shortcutCount.one", "hints.shortcutCount.other", root.bindings.length)
-                color: Theme.muted
-                font.pixelSize: Theme.textSize(12)
             }
         }
     }

@@ -15,7 +15,7 @@ Singleton {
     property bool inLauncher: false
     onInLauncherChanged: if (inLauncher)
         refresh()
-    readonly property bool shown: ShellState.panel === "clipboard" || inLauncher
+    readonly property bool shown: inLauncher
     function matching(text) {
         const wanted = text.toLowerCase();
         return entries.filter(entry => (entry.preview + "\n" + label(entry)).toLowerCase().includes(wanted));

@@ -4,7 +4,7 @@ import ".."
 import "../components"
 import "../services"
 
-// The mode and the temperature of Night shift.
+// The mode, the hours of automatic and the temperature of Night shift.
 DetailsPiece {
     title: I18n.tr("nightShift.title")
     ChoiceChips {
@@ -25,9 +25,24 @@ DetailsPiece {
         current: NightShift.mode
         onChosen: name => NightShift.setMode(name)
     }
-    Text {
+    TimeStepper {
+        visible: NightShift.mode === "auto"
         Layout.fillWidth: true
-        text: I18n.tr("nightShift.schedule", [Config.nightShiftStart, Config.nightShiftEnd])
+        label: I18n.tr("nightShift.start")
+        value: Config.nightShiftStart
+        onChanged: value => NightShift.setTime("nightShiftStart", value)
+    }
+    TimeStepper {
+        visible: NightShift.mode === "auto"
+        Layout.fillWidth: true
+        label: I18n.tr("nightShift.end")
+        value: Config.nightShiftEnd
+        onChanged: value => NightShift.setTime("nightShiftEnd", value)
+    }
+    Text {
+        visible: NightShift.mode === "auto"
+        Layout.fillWidth: true
+        text: I18n.tr("nightShift.schedule")
         wrapMode: Text.WordWrap
         font.family: Theme.font
         font.pixelSize: Theme.textSize(11)

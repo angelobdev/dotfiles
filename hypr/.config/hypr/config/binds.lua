@@ -262,8 +262,7 @@ for i = 1, 9 do
 end
 
 -- System (Extensions)
-bind("SUPER + CTRL + C", hl.dsp.exec_cmd(shell .. " toggle clipboard"), "Clipboard · History")
-bind("SUPER + ALT + Space", hl.dsp.exec_cmd(shell .. " toggle launcher clipboard"), "Clipboard · Launcher")
+bind("SUPER + ALT + Space", hl.dsp.exec_cmd(shell .. " toggle launcher clipboard"), "Clipboard")
 bind("SUPER + CTRL + R", hl.dsp.exec_cmd(shell .. " toggle recording"), "Screen recording")
 if installed("radio") then
     bind("SUPER + M", hl.dsp.exec_cmd(shell .. " toggle radio"), "Radio & music")
@@ -389,4 +388,6 @@ bind("XF86MonBrightnessDown", hl.dsp.exec_cmd(brightness .. "-"), "Brightness do
 -- Power Management
 local power = util.bin("desktop-power")
 bind("SUPER + L", hl.dsp.exec_cmd(power .. " lock"), "Lock screen")
+-- Asks first, in the session menu.
+bind("SUPER + SHIFT + L", hl.dsp.exec_cmd(shell .. " commands system.logout"), "Log out")
 bind("XF86Sleep", hl.dsp.exec_cmd(power .. " suspend"), "Suspend")

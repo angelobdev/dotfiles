@@ -4,6 +4,7 @@ import Quickshell
 import Quickshell.Io
 import ".."
 import "NightShiftSchedule.js" as NightShiftSchedule
+import "../SettingsSchema.js" as Schema
 
 // Night shift through hyprsunset, which warms the colours while it is running; when it exits the compositor drops
 // its gamma ramp, so the colours return. Off, on, or automatic between Config.nightShiftStart and
@@ -37,6 +38,13 @@ Singleton {
     }
     function setTemperature(value) {
         SessionState.set("nightShiftTemperature", Math.round(value / 100) * 100);
+    }
+    // The hours of automatic, as Settings writes them: "nightShiftStart" or "nightShiftEnd".
+    function setTime(key, value) {
+        if (!Config.set(key, value, Schema.options.find(option => option.key === key).fallback))
+            return;
+        // A tap counted until one of the old hours.
+        SessionState.set("nightShiftOverrideUntil", 0);
     }
     // The tile: off and on swap; automatic keeps its schedule and turns the other way until the next mark.
     function toggle() {

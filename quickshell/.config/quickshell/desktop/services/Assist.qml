@@ -129,7 +129,7 @@ Singleton {
             clipboard: {
                 icon: "clipboard",
                 label: I18n.tr("assist.actions.clipboard"),
-                panel: "clipboard"
+                commands: "clipboard"
             },
             theming: {
                 icon: "palette",
@@ -229,6 +229,10 @@ Singleton {
     function run(name) {
         menuOpen = false;
         const action = catalog[name];
+        if (action?.commands) {
+            Commands.toggle(action.commands);
+            return true;
+        }
         if (action?.panel) {
             ShellState.toggle(action.panel);
             return true;

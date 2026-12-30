@@ -38,6 +38,19 @@ class BindTests(unittest.TestCase):
         self.assertEqual(missing, [], 'bind descriptions without a key in i18n/Sources.js')
         unknown = sorted({keys[text] for text in listed if text in keys and not isinstance(lookup(english, keys[text]), str)})
         self.assertEqual(unknown, [], 'Sources.js keys missing from the catalog')
+        # And a place in a tab of Hints, where only the shortcuts of the user are under the others.
+        model = (SHELL / 'panels/HintsModel.js').read_text(encoding='utf-8')
+        placed = set(re.findall(r'"([^"]+)"', model[model.index('const SECTIONS'):model.index('const TABS')]))
+        names = re.findall(r'^    (\w+): \{ tab: "(\w+)"', model, re.MULTILINE)
+        self.assertGreater(len(names), 5)
+        for language in ('en_US', 'it_IT'):
+            catalog = json.loads((SHELL / f'i18n/{language}.json').read_text(encoding='utf-8'))
+            for section, tab in names:
+                self.assertIsInstance(lookup(catalog, f'hints.sections.{section}'), str)
+                self.assertIsInstance(lookup(catalog, f'hints.tabs.{tab}'), str)
+        homeless = [text for text in listed if text not in placed and not any(re.fullmatch(pattern, text) for pattern in PATTERNS)
+                    and not re.fullmatch(r'Window (narrower|shorter|taller|wider)', text)]
+        self.assertEqual(homeless, [], 'bind descriptions without a section in panels/HintsModel.js')
 
 
 if __name__ == '__main__':

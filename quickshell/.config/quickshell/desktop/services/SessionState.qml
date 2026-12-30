@@ -9,6 +9,9 @@ Singleton {
     id: root
     readonly property string stateDir: (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state") + "/desktop-shell"
     readonly property bool keepAwake: state.keepAwake === true
+    // When Keep awake turns off by itself (ms since epoch), 0 for never, and the length chosen.
+    readonly property real keepAwakeUntil: state.keepAwakeUntil
+    readonly property int keepAwakeMinutes: state.keepAwakeMinutes
     readonly property bool quiet: state.quiet === true
     readonly property bool rotationLock: state.rotationLock === true
     readonly property bool oskFloating: state.oskFloating === true
@@ -54,6 +57,8 @@ Singleton {
         adapter: JsonAdapter {
             id: state
             property bool keepAwake: false
+            property real keepAwakeUntil: 0
+            property int keepAwakeMinutes: 0
             property bool quiet: false
             property bool rotationLock: false
             property bool oskFloating: false

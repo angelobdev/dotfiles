@@ -19,6 +19,8 @@ Overlay {
     readonly property bool showRotation: (has("switches") || has("rotation")) && Tablet.available && Tablet.active
     property bool focusDetails: ShellState.recall("controls/focusDetails", false)
     onFocusDetailsChanged: ShellState.remember("controls/focusDetails", focusDetails)
+    property bool idleDetails: ShellState.recall("controls/idleDetails", false)
+    onIdleDetailsChanged: ShellState.remember("controls/idleDetails", idleDetails)
     property bool nightDetails: ShellState.recall("controls/switchDetails", false)
     onNightDetailsChanged: ShellState.remember("controls/switchDetails", nightDetails)
     property bool mediaDetails: ShellState.recall("controls/mediaExpanded", false)
@@ -27,6 +29,12 @@ Overlay {
     onBrightnessDetailsChanged: ShellState.remember("controls/brightnessExpanded", brightnessDetails)
     property bool audioDetails: ShellState.recall("controls/audioExpanded", Config.expandAudioDevices)
     onAudioDetailsChanged: ShellState.remember("controls/audioExpanded", audioDetails)
+    // The details of the switches, one at a time.
+    function unroll(name) {
+        focusDetails = name === "focus" && !focusDetails;
+        idleDetails = name === "idle" && !idleDetails;
+        nightDetails = name === "night" && !nightDetails;
+    }
     function nightStatus() {
         if (!NightShift.available)
             return I18n.tr("nightShift.missing");
@@ -105,10 +113,7 @@ Overlay {
                 tooltip: Notices.quiet ? I18n.tr("notifications.silenced") : I18n.tr("notifications.enabled")
                 hasDetails: true
                 onTriggered: Notices.setQuiet(!Notices.quiet)
-                onDetailsRequested: {
-                    root.focusDetails = !root.focusDetails;
-                    root.nightDetails = false;
-                }
+                onDetailsRequested: root.unroll("focus")
             }
             RowLayout {
                 visible: root.has("switches") || root.has("idle")
@@ -119,8 +124,10 @@ Overlay {
                     Layout.fillWidth: true
                     icon: "coffee"
                     title: I18n.tr("idle.keepAwake")
-                    status: Idle.keepAwake ? I18n.tr("idle.inhibited") : I18n.tr("idle.automatic")
+                    status: Idle.timed ? Idle.timeLeft : Idle.keepAwake ? I18n.tr("idle.inhibited") : I18n.tr("idle.automatic")
                     checked: Idle.keepAwake
+                    hasDetails: true
+                    onDetailsRequested: root.unroll("idle")
                     onTriggered: Idle.setKeepAwake(!Idle.keepAwake)
                 }
                 CirclePiece {
@@ -133,16 +140,18 @@ Overlay {
                     available: NightShift.available
                     hasDetails: NightShift.available
                     onTriggered: NightShift.toggle()
-                    onDetailsRequested: {
-                        root.nightDetails = !root.nightDetails;
-                        root.focusDetails = false;
-                    }
+                    onDetailsRequested: root.unroll("night")
                 }
             }
             FocusDetails {
                 Layout.columnSpan: 2
                 Layout.fillWidth: true
                 expanded: root.focusDetails && (root.has("switches") || root.has("doNotDisturb"))
+            }
+            IdleDetails {
+                Layout.columnSpan: 2
+                Layout.fillWidth: true
+                expanded: root.idleDetails && (root.has("switches") || root.has("idle"))
             }
             NightShiftDetails {
                 Layout.columnSpan: 2

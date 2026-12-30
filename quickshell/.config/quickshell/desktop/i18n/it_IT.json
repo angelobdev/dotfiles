@@ -568,11 +568,8 @@
       "invalidId": "Identificatore clipboard non valido",
       "operationFailed": "Operazione clipboard non riuscita. Verifica cliphist e wl-clipboard."
     },
-    "historyNote": "Lo storico è salvato sul disco.",
-    "historyTitle": "Clipboard · Storico",
     "image": "Immagine · %1×%2 · %3",
     "imageSize": "Immagine · %1",
-    "navigationHint": "↑↓|seleziona; Invio|copia; Esc|chiudi",
     "pause": "Sospendi storico",
     "paused": "Raccolta sospesa. Lo storico rimane disponibile.",
     "resume": "Riprendi storico",
@@ -630,7 +627,6 @@
     },
     "tools": {
       "title": "Strumenti",
-      "clipboard": "Cronologia degli appunti",
       "emoji": "Emoji",
       "reminders": "Promemoria",
       "colorPicker": "Selettore di colore",
@@ -771,14 +767,7 @@
   "hints": {
     "actionColumn": "Azione",
     "categories": {
-      "audioBrightness": "Audio e luminosità",
-      "mouse": "Mouse",
-      "other": "Altro",
-      "screenCapture": "Cattura schermo",
-      "shell": "Shell e pannelli",
-      "windows": "Finestre",
-      "workspaces": "Workspace",
-      "gestures": "Gesture touch"
+      "windows": "Finestre"
     },
     "empty": "Nessuna scorciatoia trovata",
     "errors": {
@@ -788,10 +777,6 @@
     "releaseSuffix": " · al rilascio",
     "searchPlaceholder": "Cerca una scorciatoia o un’azione…",
     "shortcutColumn": "Scorciatoia",
-    "shortcutCount": {
-      "one": "%1 scorciatoia dalla sessione attiva",
-      "other": "%1 scorciatoie dalla sessione attiva"
-    },
     "title": "Suggerimenti · Scorciatoie da tastiera",
     "tooltip": "Hints · Scorciatoie",
     "titleTablet": "Suggerimenti · Gesture e scorciatoie",
@@ -828,12 +813,49 @@
       "shift": "Maiusc",
       "alt": "Alt",
       "altgr": "AltGr"
+    },
+    "tabs": {
+      "apps": "App e strumenti",
+      "windows": "Finestre",
+      "workspaces": "Workspace",
+      "system": "Sistema",
+      "gestures": "Gesture"
+    },
+    "sections": {
+      "open": "Apri",
+      "dock": "Dock",
+      "capture": "Cattura schermo",
+      "tools": "Appunti, testo e zoom",
+      "own": "Altre scorciatoie",
+      "reach": "Raggiungi una finestra",
+      "arrange": "Sposta e ridimensiona",
+      "state": "Chiudi e ingrandisci",
+      "workspaces": "Workspace",
+      "desktop": "Scrivania e mensola",
+      "panels": "Pannelli",
+      "session": "Sessione",
+      "focus": "Notifiche e standby",
+      "appearance": "Aspetto",
+      "media": "Audio e luminosità",
+      "gestures": "Gesture touch"
+    },
+    "series": {
+      "focus": "Porta il focus sulla finestra da quel lato",
+      "move": "Sposta la finestra da quel lato",
+      "window": "Ridimensiona la finestra"
     }
   },
   "idle": {
     "automatic": "Inattività automatica",
     "inhibited": "Inattività sospesa",
-    "keepAwake": "Resta attivo"
+    "keepAwake": "Resta attivo",
+    "hours": "%1 h",
+    "always": "Senza limite",
+    "minutesLeft": "ancora %1 min",
+    "hoursLeft": "ancora %1 h %2 min",
+    "details": "Finito il tempo, lo schermo torna a spegnersi da solo.",
+    "finished": "Resta attivo è terminato",
+    "finishedBody": "Lo schermo torna a bloccarsi e spegnersi da solo."
   },
   "keys": {
     "airplaneMode": "Modalità aereo",
@@ -886,7 +908,6 @@
   "launcher": {
     "empty": "Nessuna applicazione",
     "clipboardHint": "↑↓|seleziona; Invio|copia; Canc|elimina; ←|indietro; Esc|chiudi",
-    "clipboardTitle": "Clipboard · Launcher",
     "commandsPlaceholder": "Cerca un comando…",
     "searchPlaceholder": "Cerca app e comandi…",
     "terminalSuffix": "  [terminale]",
@@ -1920,13 +1941,17 @@
     "kelvin": "%1 K",
     "until": "Attiva fino alle %1",
     "from": "Dalle %1",
-    "schedule": "In automatico scalda i colori dalle %1 alle %2; un tocco sulla tile la inverte fino al prossimo di questi orari.",
+    "schedule": "Un tocco sulla tile la inverte fino al prossimo di questi orari.",
     "temperature": "Temperatura colore",
     "modes": {
       "off": "Spenta",
       "on": "Accesa",
       "auto": "Automatica"
-    }
+    },
+    "start": "Dalle",
+    "end": "Alle",
+    "earlier": "%1: 15 minuti prima",
+    "later": "%1: 15 minuti dopo"
   },
   "lockScreen": {
     "password": "Password",

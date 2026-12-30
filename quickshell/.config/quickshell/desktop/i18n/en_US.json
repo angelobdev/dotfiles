@@ -568,11 +568,8 @@
       "invalidId": "Invalid clipboard ID",
       "operationFailed": "Clipboard operation failed. Check cliphist and wl-clipboard."
     },
-    "historyNote": "History is saved to disk.",
-    "historyTitle": "Clipboard · History",
     "image": "Image · %1×%2 · %3",
     "imageSize": "Image · %1",
-    "navigationHint": "↑↓|select; Enter|copy; Esc|close",
     "pause": "Pause history",
     "paused": "Collection paused. Existing history remains available.",
     "resume": "Resume history",
@@ -630,7 +627,6 @@
     },
     "tools": {
       "title": "Tools",
-      "clipboard": "Clipboard history",
       "emoji": "Emoji",
       "reminders": "Reminders",
       "colorPicker": "Color picker",
@@ -771,14 +767,7 @@
   "hints": {
     "actionColumn": "Action",
     "categories": {
-      "audioBrightness": "Audio & brightness",
-      "mouse": "Mouse",
-      "other": "Other",
-      "screenCapture": "Screen capture",
-      "shell": "Shell & panels",
-      "windows": "Windows",
-      "workspaces": "Workspaces",
-      "gestures": "Touch gestures"
+      "windows": "Windows"
     },
     "empty": "No shortcuts found",
     "errors": {
@@ -788,10 +777,6 @@
     "releaseSuffix": " · on release",
     "searchPlaceholder": "Search shortcuts or actions…",
     "shortcutColumn": "Shortcut",
-    "shortcutCount": {
-      "one": "%1 keybinding from the current session",
-      "other": "%1 keybindings from the current session"
-    },
     "title": "Hints · Keyboard shortcuts",
     "tooltip": "Hints · Shortcuts",
     "titleTablet": "Hints · Gestures and shortcuts",
@@ -828,12 +813,49 @@
       "shift": "Shift",
       "alt": "Alt",
       "altgr": "AltGr"
+    },
+    "tabs": {
+      "apps": "Apps & tools",
+      "windows": "Windows",
+      "workspaces": "Workspaces",
+      "system": "System",
+      "gestures": "Gestures"
+    },
+    "sections": {
+      "open": "Open",
+      "dock": "Dock",
+      "capture": "Screen capture",
+      "tools": "Clipboard, text & zoom",
+      "own": "Other shortcuts",
+      "reach": "Reach a window",
+      "arrange": "Move & resize",
+      "state": "Close & enlarge",
+      "workspaces": "Workspaces",
+      "desktop": "Desktop & shelf",
+      "panels": "Panels",
+      "session": "Session",
+      "focus": "Notifications & standby",
+      "appearance": "Appearance",
+      "media": "Audio & brightness",
+      "gestures": "Touchscreen gestures"
+    },
+    "series": {
+      "focus": "Focus the window on that side",
+      "move": "Move the window to that side",
+      "window": "Resize the window"
     }
   },
   "idle": {
     "automatic": "Automatic idle",
     "inhibited": "Idle suspended",
-    "keepAwake": "Keep awake"
+    "keepAwake": "Keep awake",
+    "hours": "%1 h",
+    "always": "No limit",
+    "minutesLeft": "%1 min left",
+    "hoursLeft": "%1 h %2 min left",
+    "details": "Once the time is over, the screen turns off by itself again.",
+    "finished": "Keep awake is over",
+    "finishedBody": "The screen locks and turns off by itself again."
   },
   "keys": {
     "airplaneMode": "Airplane mode",
@@ -886,7 +908,6 @@
   "launcher": {
     "empty": "No applications",
     "clipboardHint": "↑↓|select; Enter|copy; Del|delete; ←|back; Esc|close",
-    "clipboardTitle": "Clipboard · Launcher",
     "commandsPlaceholder": "Search commands…",
     "searchPlaceholder": "Search apps and commands…",
     "terminalSuffix": "  [terminal]",
@@ -1920,13 +1941,17 @@
     "kelvin": "%1 K",
     "until": "On until %1",
     "from": "From %1",
-    "schedule": "Automatic warms the screen from %1 to %2; a tap on the tile switches it until the next of those times.",
+    "schedule": "A tap on the tile switches it until the next of these times.",
     "temperature": "Colour temperature",
     "modes": {
       "off": "Off",
       "on": "On",
       "auto": "Automatic"
-    }
+    },
+    "start": "From",
+    "end": "To",
+    "earlier": "%1: 15 minutes earlier",
+    "later": "%1: 15 minutes later"
   },
   "lockScreen": {
     "password": "Password",

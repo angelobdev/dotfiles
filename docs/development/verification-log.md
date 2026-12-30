@@ -1839,3 +1839,11 @@ Not tried: loading them in an Arch session.
 - Live session, the shell and 1Password started together as at a login: no icon without the wait, the icon twice out of two with it. hyprsunset stopped by systemd with Hyprland running: no core dump.
 
 - A logout with night shift on and a login: no core dump, the icon there, night shift back.
+
+## Small improvements, 2026-12-30
+
+- Workspace pills that follow the swipe: nested session with the new plugin, simulated fingers and touchpad. One message a frame, up to the rest and back when let go early; nothing for a change by key. The pills were drawn in the live session from the same events, also for a workspace the swipe opens.
+- Control Center: the hours of Night shift by button and typed, Keep awake for 30 minutes and with no limit. The end of the time is in `run_idle.qml`.
+- `Super + Alt + Space`, `Super + Shift + L` (asks first) and the tabs of Hints with simulated keys.
+
+- After a login with plugin 1.5, built by hyprpm: loaded, no core dump, no failed unit, no configuration error; tried by hand.
